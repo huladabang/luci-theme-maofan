@@ -37,7 +37,9 @@ var EXTRA_ICONS = {
 	ac: 'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6zM6 9h12M8 16c0 1.4-1 2.2-1 3.5M12 16c0 1.4-1 2.2-1 3.5M16 16c0 1.4-1 2.2-1 3.5',
 	docker: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5',
 	game: 'M6 9h12a4 4 0 0 1 3.9 4.8l-.8 3.6A2.5 2.5 0 0 1 18.7 19c-.9 0-1.7-.4-2.2-1.1L15 16H9l-1.5 1.9A2.7 2.7 0 0 1 5.3 19a2.5 2.5 0 0 1-2.4-1.6l-.8-3.6A4 4 0 0 1 6 9zM8 12v3M6.5 13.5h3M15.5 12.5h.01M17.5 14.5h.01',
-	iot: 'M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5zM9.5 15a3.5 3.5 0 0 1 5 0M12 17.5h.01'
+	iot: 'M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5zM9.5 15a3.5 3.5 0 0 1 5 0M12 17.5h.01',
+	graph: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h3A1.5 1.5 0 0 1 10 5.5v3A1.5 1.5 0 0 1 8.5 10h-3A1.5 1.5 0 0 1 4 8.5v-3zM4 15.5A1.5 1.5 0 0 1 5.5 14h3A1.5 1.5 0 0 1 10 15.5v3A1.5 1.5 0 0 1 8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3zM14 10.5A1.5 1.5 0 0 1 15.5 9h3A1.5 1.5 0 0 1 20 10.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5v-3zM10 7c2 0 2 5 4 5M10 17c2 0 2-5 4-5',
+	list: 'M4 6h16M4 12h16M4 18h16'
 };
 
 function el(tag, cls, text) {
@@ -54,6 +56,11 @@ function add(parent, children) {
 		if (n)
 			parent.appendChild(n);
 	});
+	return parent;
+}
+
+function setChildren(parent, children) {
+	parent.replaceChildren.apply(parent, (children || []).filter(Boolean));
 	return parent;
 }
 
@@ -394,17 +401,73 @@ function createConnectionsModal(hostRoot, api, helpers) {
 	var loading = false;
 	var timer = null;
 	var searchTimer = null;
-	var state = { ip: '', proto: 'all', status: 'all', q: '' };
+	var requestSeq = 0;
+	var refetchQueued = false;
+	var viewMode = 'graph';
+	try {
+		var savedView = localStorage.getItem('maofan.connView');
+		if (savedView === 'list' || savedView === 'graph')
+			viewMode = savedView;
+	} catch (e) {}
+	var graphInteracting = false;
+	var pendingData = null;
+	var warmupUsed = false;
+	var lastPollMs = 3000;
+	var lastRes = null;
+	var stickyLayout = {
+		left: { slots: [], cache: Object.create(null), misses: Object.create(null) },
+		right: { slots: [], cache: Object.create(null), misses: Object.create(null) },
+		initialized: false,
+		rateSynced: false
+	};
+	function resetStickyLayout() {
+		stickyLayout.left = { slots: [], cache: Object.create(null), misses: Object.create(null) };
+		stickyLayout.right = { slots: [], cache: Object.create(null), misses: Object.create(null) };
+		stickyLayout.initialized = false;
+		stickyLayout.rateSynced = false;
+	}
+	var state = {
+		ip: '',
+		proto: 'all',
+		status: 'all',
+		q: '',
+		group_by: 'ip',
+		scope: 'external',
+		weight: 'rate'
+	};
 
 	var backdrop = el('div', 'mf-overlay-backdrop mf-modal-backdrop');
 	backdrop.style.display = 'none';
-	var modal = el('div', 'mf-modal');
+	var modal = el('div', 'mf-modal mf-cm-modal');
 	modal.setAttribute('role', 'dialog');
 	modal.setAttribute('aria-modal', 'true');
 	modal.setAttribute('aria-label', '实时连接监控');
 
 	// Header
 	var totalPill = el('span', 'mf-pill-muted', '共 — 条');
+	var viewSeg = el('div', 'mf-seg mf-cm-view-seg');
+	var viewBtns = {};
+	[['graph', '关系图', 'graph'], ['list', '连接列表', 'list']].forEach(function(item) {
+		var b = el('button', 'mf-seg-btn' + (item[0] === viewMode ? ' is-active' : ''));
+		b.type = 'button';
+		add(b, [helpers.icon(item[2], 'mf-btn-ico'), el('span', '', item[1])]);
+		b.onclick = function() {
+			if (viewMode === item[0])
+				return;
+			viewMode = item[0];
+			try {
+				localStorage.setItem('maofan.connView', viewMode);
+			} catch (e) {}
+			graphInteracting = false;
+			pendingData = null;
+			resetStickyLayout();
+			updateViewMode();
+			fetchData();
+		};
+		viewBtns[item[0]] = b;
+		viewSeg.appendChild(b);
+	});
+
 	var pauseBtn = el('button', 'mf-btn mf-btn-sm');
 	pauseBtn.type = 'button';
 	var refreshBtn = el('button', 'mf-btn mf-btn-sm');
@@ -421,7 +484,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 			el('h3', '', '实时连接监控'),
 			totalPill
 		]),
-		add(el('div', 'mf-modal-actions'), [pauseBtn, refreshBtn, closeBtn])
+		add(el('div', 'mf-modal-actions'), [viewSeg, pauseBtn, refreshBtn, closeBtn])
 	]);
 
 	// 4 protocol summary mini-cards
@@ -458,6 +521,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		b.type = 'button';
 		b.onclick = function() {
 			state.proto = item[0];
+			resetStickyLayout();
 			updateFilterButtons();
 			fetchData();
 		};
@@ -472,6 +536,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		b.type = 'button';
 		b.onclick = function() {
 			state.status = item[0];
+			resetStickyLayout();
 			updateFilterButtons();
 			fetchData();
 		};
@@ -484,6 +549,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 	searchInput.placeholder = '搜索设备名、IP 或端口…';
 	searchInput.oninput = function() {
 		state.q = searchInput.value.trim();
+		resetStickyLayout();
 		clearTimeout(searchTimer);
 		searchTimer = setTimeout(fetchData, 220);
 	};
@@ -496,6 +562,59 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		add(el('div', 'mf-cm-filters'), [protoSeg, stateSeg]),
 		searchBox
 	]);
+
+	// Graph options sub-bar (visible in graph mode)
+	function makeGraphGroup(label, items, stateKey) {
+		var seg = el('div', 'mf-seg mf-seg-sm');
+		var btns = {};
+		items.forEach(function(item) {
+			var b = el('button', 'mf-seg-btn' + (state[stateKey] === item[0] ? ' is-active' : ''), item[1]);
+			b.type = 'button';
+			b.onclick = function() {
+				if (state[stateKey] === item[0])
+					return;
+				state[stateKey] = item[0];
+				resetStickyLayout();
+				updateFilterButtons();
+				fetchData();
+			};
+			btns[item[0]] = b;
+			seg.appendChild(b);
+		});
+		return {
+			wrap: add(el('div', 'mf-cm-gbar-group'), [el('span', 'mf-cm-gbar-label', label), seg]),
+			btns: btns
+		};
+	}
+
+	var groupByGrp = makeGraphGroup('聚合', [['ip', '目标 IP'], ['ip_port', 'IP:端口'], ['subnet', '/24 网段']], 'group_by');
+	var weightGrp = makeGraphGroup('粗细', [['rate', '按速率'], ['count', '按连接数'], ['bytes', '按流量']], 'weight');
+	var scopeGrp = makeGraphGroup('范围', [['external', '仅外网'], ['all', '含内网']], 'scope');
+	var resortBtn = el('button', 'mf-btn mf-btn-xs mf-cm-resort-btn', '重新排序');
+	resortBtn.type = 'button';
+	resortBtn.title = '按当前实时速率或连接数重新排列节点位置';
+	resortBtn.onclick = function() {
+		resetStickyLayout();
+		if (lastRes && lastRes.graph) {
+			pendingData = null;
+			renderConnectionsGraph(lastRes.graph);
+		} else {
+			fetchData();
+		}
+	};
+	var graphBar = add(el('div', 'mf-cm-graph-bar'), [
+		groupByGrp.wrap,
+		weightGrp.wrap,
+		scopeGrp.wrap,
+		resortBtn
+	]);
+
+	// Graph view container
+	var graphStage = el('div', 'mf-cm-graph-stage');
+	var graphTip = el('div', 'mf-cg-tooltip');
+	graphTip.style.display = 'none';
+	var graphLegend = el('div', 'mf-cm-graph-legend');
+	var graphWrap = add(el('div', 'mf-cm-graph-wrap'), [graphStage, graphLegend]);
 
 	// Connections table
 	var table = el('table', 'mf-table mf-cm-table');
@@ -510,7 +629,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 
 	var footerNote = el('div', 'mf-cm-footer', '正在读取实时连接…');
 
-	add(modal, [header, summaryRow, devSection, toolbar, tableWrap, footerNote]);
+	add(modal, [header, summaryRow, devSection, toolbar, graphBar, graphWrap, tableWrap, footerNote]);
 	backdrop.appendChild(modal);
 	hostRoot.appendChild(backdrop);
 
@@ -523,6 +642,18 @@ function createConnectionsModal(hostRoot, api, helpers) {
 	}
 	updatePauseBtn();
 
+	function updateViewMode() {
+		Object.keys(viewBtns).forEach(function(k) {
+			viewBtns[k].classList.toggle('is-active', viewMode === k);
+		});
+		var isGraph = viewMode === 'graph';
+		modal.classList.toggle('is-graph', isGraph);
+		graphBar.style.display = isGraph ? '' : 'none';
+		graphWrap.style.display = isGraph ? 'flex' : 'none';
+		tableWrap.style.display = isGraph ? 'none' : '';
+	}
+	updateViewMode();
+
 	function updateFilterButtons() {
 		Object.keys(protoBtns).forEach(function(k) {
 			protoBtns[k].classList.toggle('is-active', state.proto === k);
@@ -530,7 +661,17 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		Object.keys(stateBtns).forEach(function(k) {
 			stateBtns[k].classList.toggle('is-active', state.status === k);
 		});
+		Object.keys(groupByGrp.btns).forEach(function(k) {
+			groupByGrp.btns[k].classList.toggle('is-active', state.group_by === k);
+		});
+		Object.keys(weightGrp.btns).forEach(function(k) {
+			weightGrp.btns[k].classList.toggle('is-active', state.weight === k);
+		});
+		Object.keys(scopeGrp.btns).forEach(function(k) {
+			scopeGrp.btns[k].classList.toggle('is-active', state.scope === k);
+		});
 	}
+	updateFilterButtons();
 
 	pauseBtn.onclick = function() {
 		paused = !paused;
@@ -551,6 +692,803 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		if (ev.target === backdrop)
 			close();
 	};
+
+	function onVisibilityChange() {
+		if (!isOpen || paused)
+			return;
+		if (document.hidden) {
+			clearTimeout(timer);
+		} else {
+			fetchData();
+		}
+	}
+	document.addEventListener('visibilitychange', onVisibilityChange);
+
+	function clipText(str, maxChars) {
+		var s = String(str || '');
+		if (s.length <= maxChars)
+			return s;
+		return s.slice(0, Math.max(1, maxChars - 1)) + '…';
+	}
+
+	function edgeStrokeStyle(status) {
+		if (status === 'connecting')
+			return '6 4';
+		if (status === 'closing')
+			return '2 4';
+		return '';
+	}
+
+	function edgeColor(status) {
+		if (status === 'downloading')
+			return 'var(--mf-down)';
+		if (status === 'uploading')
+			return 'var(--mf-up)';
+		if (status === 'connecting')
+			return 'var(--mf-warn)';
+		if (status === 'closing')
+			return 'var(--mf-muted)';
+		return 'var(--mf-ok-fg)';
+	}
+
+	function edgeOpacity(status) {
+		if (status === 'downloading' || status === 'uploading')
+			return '0.84';
+		if (status === 'connecting')
+			return '0.72';
+		if (status === 'closing')
+			return '0.24';
+		return '0.40';
+	}
+
+	function edgeWidth(edge, meta) {
+		var mode = (meta && meta.weight) || 'rate';
+		if (mode === 'rate' && meta && meta.has_rate) {
+			var bps = edge.bps || 0;
+			if (bps >= 10485760) return 7.5;
+			if (bps >= 1048576) return 5.6;
+			if (bps >= 102400) return 4.0;
+			if (bps >= 10240) return 2.8;
+			if (bps >= 128) return 1.9;
+			return edge.count >= 25 ? 2.5 : (edge.count >= 8 ? 2.0 : (edge.count >= 3 ? 1.6 : 1.3));
+		}
+		if (mode === 'bytes' && meta && meta.has_bytes) {
+			var b = edge.bytes || 0;
+			if (b >= 104857600) return 7.5;
+			if (b >= 10485760) return 5.8;
+			if (b >= 1048576) return 4.4;
+			if (b >= 102400) return 3.0;
+			if (b > 0) return 2.0;
+			return 1.3;
+		}
+		var cnt = edge.count || 0;
+		if (cnt > 60) return 7.5;
+		if (cnt >= 26) return 6.2;
+		if (cnt >= 11) return 4.6;
+		if (cnt >= 5) return 3.2;
+		if (cnt >= 2) return 2.2;
+		return 1.3;
+	}
+
+	function edgeFlowDuration(bps) {
+		if (bps >= 10485760) return '0.75s';
+		if (bps >= 1048576) return '1.05s';
+		if (bps >= 102400) return '1.4s';
+		if (bps >= 10240) return '1.8s';
+		return '2.2s';
+	}
+
+	function formatEdgePill(e) {
+		if (e.bps >= 128) {
+			return e.status === 'uploading'
+				? ('↑ ' + core.rate(e.tx_bps))
+				: ('↓ ' + core.rate(e.rx_bps));
+		}
+		if (e.offload > 0)
+			return '加速 ×' + e.count;
+		if (e.status === 'connecting')
+			return '连接中 ×' + e.count;
+		return '×' + e.count;
+	}
+
+	function edgeStatusText(e) {
+		if (e.status === 'downloading') return { text: '高速下行中', cls: 'down' };
+		if (e.status === 'uploading') return { text: '上行传输中', cls: 'up' };
+		if (e.status === 'connecting') return { text: '连接握手中', cls: 'warn' };
+		if (e.status === 'closing') return { text: '等待关闭', cls: 'muted' };
+		return { text: '已建立空闲', cls: 'ok' };
+	}
+
+	function evalCubic(t, x0, y0, x1, y1, x2, y2, x3, y3) {
+		var u = 1 - t;
+		var uu = u * u, tt = t * t;
+		var uuu = uu * u, ttt = tt * t;
+		return {
+			x: uuu * x0 + 3 * uu * t * x1 + 3 * u * tt * x2 + ttt * x3,
+			y: uuu * y0 + 3 * uu * t * y1 + 3 * u * tt * y2 + ttt * y3
+		};
+	}
+
+	function createInlineIcon(name, x, y, size) {
+		var svgEl = helpers.icon(name, 'mf-cg-node-ico');
+		svgEl.setAttribute('x', x);
+		svgEl.setAttribute('y', y);
+		svgEl.setAttribute('width', size);
+		svgEl.setAttribute('height', size);
+		return svgEl;
+	}
+
+	function reconcileSide(incoming, side, maxSlots, isFresh) {
+		if (isFresh) {
+			side.slots = incoming.map(function(n) { return n.id; });
+			side.cache = Object.create(null);
+			side.misses = Object.create(null);
+			return incoming.map(function(n, idx) {
+				side.cache[n.id] = n;
+				side.misses[n.id] = 0;
+				return { slotIdx: idx, node: n, fading: false };
+			});
+		}
+
+		var inMap = Object.create(null);
+		incoming.forEach(function(n) { inMap[n.id] = n; });
+
+		var present = Object.create(null);
+		for (var i = 0; i < side.slots.length; i++) {
+			var id = side.slots[i];
+			if (!id)
+				continue;
+			if (inMap[id]) {
+				side.cache[id] = inMap[id];
+				side.misses[id] = 0;
+				present[id] = true;
+			} else {
+				var m = (side.misses[id] || 0) + 1;
+				if (m <= 1 && side.cache[id]) {
+					side.misses[id] = m;
+					present[id] = true;
+				} else {
+					side.slots[i] = null;
+					delete side.cache[id];
+					delete side.misses[id];
+				}
+			}
+		}
+
+		var newcomers = incoming.filter(function(n) { return !present[n.id]; });
+		for (var k = 0; k < side.slots.length && newcomers.length; k++) {
+			if (!side.slots[k]) {
+				var nw = newcomers.shift();
+				side.slots[k] = nw.id;
+				side.cache[nw.id] = nw;
+				side.misses[nw.id] = 0;
+			}
+		}
+		while (newcomers.length && side.slots.length < maxSlots) {
+			var tail = newcomers.shift();
+			side.slots.push(tail.id);
+			side.cache[tail.id] = tail;
+			side.misses[tail.id] = 0;
+		}
+		if (newcomers.length) {
+			var seated = Object.create(null);
+			for (var fIdx = side.slots.length - 1; fIdx >= 0 && newcomers.length; fIdx--) {
+				var fid = side.slots[fIdx];
+				if (fid && !inMap[fid]) {
+					var rep = newcomers.shift();
+					delete side.cache[fid];
+					delete side.misses[fid];
+					side.slots[fIdx] = rep.id;
+					side.cache[rep.id] = rep;
+					side.misses[rep.id] = 0;
+					seated[fIdx] = true;
+				}
+			}
+			for (var nIdx = 0; nIdx < newcomers.length; nIdx++) {
+				var hotNew = newcomers[nIdx];
+				if ((hotNew.bps || 0) < 8192)
+					continue;
+				for (var sIdx = side.slots.length - 1; sIdx >= 0; sIdx--) {
+					if (seated[sIdx])
+						continue;
+					var curId = side.slots[sIdx];
+					var curNode = curId && side.cache[curId];
+					if (curNode && (curNode.bps || 0) < 128) {
+						delete side.cache[curId];
+						delete side.misses[curId];
+						side.slots[sIdx] = hotNew.id;
+						side.cache[hotNew.id] = hotNew;
+						side.misses[hotNew.id] = 0;
+						seated[sIdx] = true;
+						break;
+					}
+				}
+			}
+		}
+		while (side.slots.length && !side.slots[side.slots.length - 1])
+			side.slots.pop();
+
+		var out = [];
+		for (var j = 0; j < side.slots.length; j++) {
+			var sid = side.slots[j];
+			if (!sid || !side.cache[sid])
+				continue;
+			out.push({
+				slotIdx: j,
+				node: side.cache[sid],
+				fading: !inMap[sid]
+			});
+		}
+		return out;
+	}
+
+	function renderConnectionsGraph(graph) {
+		graphTip.style.display = 'none';
+
+		var nodes = (graph && graph.nodes) || {};
+		var left = nodes.left || [];
+		var right = nodes.right || [];
+		var edges = (graph && graph.edges) || [];
+		var meta = (graph && graph.meta) || {};
+
+		if (!left.length || !right.length || !edges.length) {
+			var emptyBox = el('div', 'mf-cg-empty');
+			emptyBox.appendChild(el('div', 'mf-cg-empty-title', '当前筛选条件下没有可展示的连接关系'));
+			emptyBox.appendChild(el('div', 'mf-cg-empty-sub', '可调整协议、状态、搜索词或范围条件'));
+			if (state.scope === 'external') {
+				var swBtn = el('button', 'mf-btn mf-btn-sm', '切换到「含内网」');
+				swBtn.type = 'button';
+				swBtn.onclick = function() {
+					state.scope = 'all';
+					resetStickyLayout();
+					updateFilterButtons();
+					fetchData();
+				};
+				emptyBox.appendChild(swBtn);
+			}
+			graphStage.replaceChildren(emptyBox);
+			graphLegend.replaceChildren();
+			return;
+		}
+
+		var isFresh = false;
+		if (!stickyLayout.initialized) {
+			isFresh = true;
+			stickyLayout.initialized = true;
+			stickyLayout.rateSynced = !!(meta.rate_ready && meta.has_rate);
+		} else if (!stickyLayout.rateSynced && meta.rate_ready && meta.has_rate) {
+			isFresh = true;
+			stickyLayout.rateSynced = true;
+		}
+
+		var leftSlots = reconcileSide(left, stickyLayout.left, Math.max(14, left.length), isFresh);
+		var rightSlots = reconcileSide(right, stickyLayout.right, Math.max(22, right.length), isFresh);
+
+		var W = 1240;
+		var leftX = 14, leftW = 276;
+		var rightX = 936, rightW = 290;
+		var nodeH = 44, gap = 8, padY = 14;
+		var maxRows = Math.max(stickyLayout.left.slots.length, stickyLayout.right.slots.length, 1);
+		var H = Math.max(320, maxRows * (nodeH + gap) + padY * 2 - gap);
+
+		var leftMap = Object.create(null);
+		var leftPos = Object.create(null);
+		var leftFading = Object.create(null);
+		leftSlots.forEach(function(item) {
+			var d = item.node;
+			var y = padY + item.slotIdx * (nodeH + gap);
+			leftMap[d.id] = d;
+			leftPos[d.id] = { x: leftX, y: y, cy: y + nodeH / 2 };
+			leftFading[d.id] = item.fading;
+		});
+
+		var rightMap = Object.create(null);
+		var rightPos = Object.create(null);
+		var rightFading = Object.create(null);
+		rightSlots.forEach(function(item) {
+			var r = item.node;
+			var y = padY + item.slotIdx * (nodeH + gap);
+			rightMap[r.id] = r;
+			rightPos[r.id] = { x: rightX, y: y, cy: y + nodeH / 2 };
+			rightFading[r.id] = item.fading;
+		});
+
+		var activeEdges = edges.filter(function(e) {
+			return leftPos[e.source] && rightPos[e.target];
+		});
+
+		// Distribute edge anchors smoothly around node center sorted by opposite node Y
+		var outByLeft = Object.create(null);
+		var inByRight = Object.create(null);
+		activeEdges.forEach(function(e) {
+			(outByLeft[e.source] || (outByLeft[e.source] = [])).push(e);
+			(inByRight[e.target] || (inByRight[e.target] = [])).push(e);
+		});
+
+		var syMap = Object.create(null);
+		var tyMap = Object.create(null);
+		Object.keys(outByLeft).forEach(function(sid) {
+			var list = outByLeft[sid];
+			list.sort(function(a, b) {
+				return ((rightPos[a.target] && rightPos[a.target].cy) || 0) - ((rightPos[b.target] && rightPos[b.target].cy) || 0);
+			});
+			var base = leftPos[sid].cy;
+			var span = Math.min(24, (list.length - 1) * 5);
+			list.forEach(function(e, i) {
+				var off = list.length === 1 ? 0 : (-span / 2 + (i / (list.length - 1)) * span);
+				syMap[e.id] = base + off;
+			});
+		});
+		Object.keys(inByRight).forEach(function(tid) {
+			var list = inByRight[tid];
+			list.sort(function(a, b) {
+				return ((leftPos[a.source] && leftPos[a.source].cy) || 0) - ((leftPos[b.source] && leftPos[b.source].cy) || 0);
+			});
+			var base = rightPos[tid].cy;
+			var span = Math.min(24, (list.length - 1) * 5);
+			list.forEach(function(e, i) {
+				var off = list.length === 1 ? 0 : (-span / 2 + (i / (list.length - 1)) * span);
+				tyMap[e.id] = base + off;
+			});
+		});
+
+		// Cap directional flow animation to top 8 active edges for smooth 60fps on low-spec clients
+		var flowSet = Object.create(null);
+		activeEdges.filter(function(e) { return e.bps >= 128; })
+			.sort(function(a, b) { return b.bps - a.bps; })
+			.slice(0, 8)
+			.forEach(function(e) { flowSet[e.id] = true; });
+
+		var svg = svgNode('svg', {
+			viewBox: '0 0 ' + W + ' ' + H,
+			width: W,
+			height: H,
+			class: 'mf-cg-svg',
+			role: 'img',
+			'aria-label': '设备与服务器连接关系图'
+		});
+
+		var edgeLayer = svgNode('g', { class: 'mf-cg-edges' });
+		var defaultPillLayer = svgNode('g', { class: 'mf-cg-pills' });
+		var focusPillLayer = svgNode('g', { class: 'mf-cg-pills-focus' });
+		var nodeLayer = svgNode('g', { class: 'mf-cg-nodes' });
+
+		var nodeElsById = Object.create(null);
+		var edgeElsById = Object.create(null);
+		var edgeGeomById = Object.create(null);
+
+		function positionTip(ev) {
+			var rect = graphStage.getBoundingClientRect();
+			var x = ev.clientX - rect.left + graphStage.scrollLeft;
+			var y = ev.clientY - rect.top + graphStage.scrollTop;
+			var tipW = graphTip.offsetWidth || 236;
+			var tipH = graphTip.offsetHeight || 130;
+			var maxLeft = graphStage.scrollLeft + graphStage.clientWidth - tipW - 10;
+			var maxTop = graphStage.scrollTop + graphStage.clientHeight - tipH - 10;
+			var leftPx = Math.max(graphStage.scrollLeft + 8, Math.min(maxLeft, x + 14));
+			var topPx = (y + 14 + tipH > graphStage.scrollTop + graphStage.clientHeight - 8)
+				? Math.max(graphStage.scrollTop + 8, y - tipH - 12)
+				: Math.min(maxTop, Math.max(graphStage.scrollTop + 8, y + 14));
+			graphTip.style.left = leftPx + 'px';
+			graphTip.style.top = topPx + 'px';
+		}
+
+		function placePills(edgeList, targetLayer, maxPills) {
+			var placed = [];
+			var candidates = [0.50, 0.38, 0.62, 0.28, 0.72];
+			for (var i = 0; i < edgeList.length && placed.length < maxPills; i++) {
+				var e = edgeList[i];
+				var g = edgeGeomById[e.id];
+				if (!g)
+					continue;
+				var chosen = null;
+				for (var c = 0; c < candidates.length; c++) {
+					var pt = evalCubic(candidates[c], g.x1, g.sy, g.cx1, g.sy, g.cx2, g.ty, g.x2, g.ty);
+					var clash = false;
+					for (var p = 0; p < placed.length; p++) {
+						if (Math.abs(pt.y - placed[p].y) < 20 && Math.abs(pt.x - placed[p].x) < 88) {
+							clash = true;
+							break;
+						}
+					}
+					if (!clash) {
+						chosen = pt;
+						break;
+					}
+				}
+				if (!chosen)
+					continue;
+				placed.push(chosen);
+				var label = formatEdgePill(e);
+				var pw = Math.max(36, Math.min(108, label.length * 6.8 + 14));
+				var tone = e.status === 'downloading' ? 'down'
+					: (e.status === 'uploading' ? 'up'
+					: (e.status === 'connecting' ? 'warn'
+					: (e.status === 'closing' ? 'muted' : 'ok')));
+				var pg = svgNode('g', {
+					class: 'mf-cg-pill tone-' + tone,
+					transform: 'translate(' + chosen.x.toFixed(1) + ',' + chosen.y.toFixed(1) + ')'
+				});
+				pg.appendChild(svgNode('rect', {
+					x: (-pw / 2).toFixed(1),
+					y: -9.5,
+					width: pw.toFixed(1),
+					height: 19,
+					rx: 9.5
+				}));
+				var ptxt = svgNode('text', {
+					x: 0,
+					y: 3.5,
+					'text-anchor': 'middle'
+				});
+				ptxt.textContent = label;
+				pg.appendChild(ptxt);
+				targetLayer.appendChild(pg);
+			}
+		}
+
+		function setFocus(hotLeftIds, hotRightIds, hotEdges) {
+			graphInteracting = true;
+			svg.classList.add('is-focusing');
+			Object.keys(hotLeftIds).forEach(function(id) {
+				if (nodeElsById['L:' + id])
+					nodeElsById['L:' + id].classList.add('is-hot');
+			});
+			Object.keys(hotRightIds).forEach(function(id) {
+				if (nodeElsById['R:' + id])
+					nodeElsById['R:' + id].classList.add('is-hot');
+			});
+			hotEdges.forEach(function(e) {
+				if (edgeElsById[e.id])
+					edgeElsById[e.id].classList.add('is-hot');
+			});
+			defaultPillLayer.style.display = 'none';
+			focusPillLayer.replaceChildren();
+			placePills(hotEdges, focusPillLayer, 10);
+		}
+
+		function clearFocus() {
+			svg.classList.remove('is-focusing');
+			svg.querySelectorAll('.is-hot').forEach(function(n) {
+				n.classList.remove('is-hot');
+			});
+			focusPillLayer.replaceChildren();
+			defaultPillLayer.style.display = '';
+			graphTip.style.display = 'none';
+			graphInteracting = false;
+			if (pendingData) {
+				var next = pendingData;
+				pendingData = null;
+				renderConnectionsGraph(next.graph);
+			}
+		}
+
+		// Render edges (lower priority first so active lines sit on top)
+		var x1 = leftX + leftW;
+		var x2 = rightX;
+		var cOffset = (x2 - x1) * 0.46;
+		var drawOrder = activeEdges.slice().reverse();
+
+		drawOrder.forEach(function(e) {
+			var sy = syMap[e.id];
+			var ty = tyMap[e.id];
+			var cx1 = x1 + cOffset;
+			var cx2 = x2 - cOffset;
+			var dPath = 'M' + x1 + ',' + sy.toFixed(1) +
+				' C' + cx1.toFixed(1) + ',' + sy.toFixed(1) +
+				' ' + cx2.toFixed(1) + ',' + ty.toFixed(1) +
+				' ' + x2 + ',' + ty.toFixed(1);
+
+			edgeGeomById[e.id] = { x1: x1, sy: sy, cx1: cx1, cx2: cx2, x2: x2, ty: ty };
+
+			var eg = svgNode('g', { class: 'mf-cg-edge-group status-' + e.status });
+			var sw = edgeWidth(e, meta);
+			var dash = edgeStrokeStyle(e.status);
+			var col = edgeColor(e.status);
+			var op = edgeOpacity(e.status);
+
+			var pathAttrs = {
+				d: dPath,
+				fill: 'none',
+				stroke: col,
+				'stroke-width': sw.toFixed(1),
+				'stroke-opacity': op,
+				'stroke-linecap': 'round',
+				class: 'mf-cg-edge'
+			};
+			if (dash)
+				pathAttrs['stroke-dasharray'] = dash;
+			eg.appendChild(svgNode('path', pathAttrs));
+
+			if (flowSet[e.id]) {
+				var flowPath = svgNode('path', {
+					d: dPath,
+					fill: 'none',
+					stroke: col,
+					'stroke-width': Math.max(1.4, Math.min(3.0, sw * 0.48)).toFixed(1),
+					'stroke-linecap': 'round',
+					class: 'mf-cg-flow ' + (e.status === 'uploading' ? 'is-up' : 'is-down')
+				});
+				flowPath.style.animationDuration = edgeFlowDuration(e.bps);
+				eg.appendChild(flowPath);
+			}
+
+			eg.appendChild(svgNode('path', {
+				d: dPath,
+				fill: 'none',
+				stroke: 'transparent',
+				'stroke-width': 14,
+				class: 'mf-cg-hit'
+			}));
+
+			eg.addEventListener('mouseenter', function(ev) {
+				var hl = Object.create(null); hl[e.source] = true;
+				var hr = Object.create(null); hr[e.target] = true;
+				setFocus(hl, hr, [e]);
+				var srcNode = leftMap[e.source];
+				var dstNode = rightMap[e.target];
+				var st = edgeStatusText(e);
+				var svcTxt = (e.services && e.services.length)
+					? e.services.map(function(s) { return s.label + '×' + s.count; }).join(' · ')
+					: '—';
+				setChildren(graphTip, [
+					add(el('div', 'mf-cg-tip-head'), [
+						el('strong', '', (srcNode ? srcNode.name : e.source) + ' → ' + (dstNode ? dstNode.label : e.target)),
+						el('span', 'mf-badge-sm ' + st.cls, st.text)
+					]),
+					e.bps >= 128 ? add(el('div', 'mf-cg-tip-row'), [el('span', '', '实时速率'), el('strong', '', '↓ ' + core.rate(e.rx_bps) + ' · ↑ ' + core.rate(e.tx_bps))]) : null,
+					add(el('div', 'mf-cg-tip-row'), [el('span', '', '连接统计'), el('strong', '', e.count + ' 条 (TCP ' + e.tcp + ' / UDP ' + e.udp + ')')]),
+					add(el('div', 'mf-cg-tip-row'), [el('span', '', '状态分布'), el('strong', '', '已建立 ' + e.established + ' · 连接中 ' + e.connecting + ' · 待关 ' + e.closing)]),
+					e.bytes > 0 ? add(el('div', 'mf-cg-tip-row'), [el('span', '', '累计流量'), el('strong', '', core.bytes(e.bytes))]) : null,
+					add(el('div', 'mf-cg-tip-row'), [el('span', '', '服务端口'), el('strong', '', svcTxt)]),
+					e.offload > 0 ? el('div', 'mf-cg-tip-note', '含 ' + e.offload + ' 条硬件/Flow Offload 加速连接（内核字节计数可能滞后）') : null,
+					el('div', 'mf-cg-tip-hint', '点击连线查看对应连接明细')
+				]);
+				graphTip.style.display = '';
+				positionTip(ev);
+			});
+			eg.addEventListener('mousemove', positionTip);
+			eg.addEventListener('mouseleave', clearFocus);
+			eg.addEventListener('click', function() {
+				graphInteracting = false;
+				pendingData = null;
+				state.ip = e.source;
+				state.q = e.target_filter_q || '';
+				searchInput.value = state.q;
+				viewMode = 'list';
+				updateViewMode();
+				fetchData();
+			});
+
+			edgeElsById[e.id] = eg;
+			edgeLayer.appendChild(eg);
+		});
+
+		// Place default non-overlapping pills (up to 8); use 1 KB/s threshold to avoid micro-blip flicker
+		var pillCandidates = activeEdges.filter(function(e) {
+			return e.bps >= 1024 || e.status === 'connecting' || activeEdges.length <= 12;
+		});
+		if (!pillCandidates.length)
+			pillCandidates = activeEdges.slice(0, 8);
+		placePills(pillCandidates, defaultPillLayer, 8);
+
+		// Render left device nodes
+		leftSlots.forEach(function(item) {
+			var d = item.node;
+			var isFading = item.fading;
+			var pos = leftPos[d.id];
+			var ng = svgNode('g', {
+				class: 'mf-cg-node mf-cg-node-left' + (isFading ? ' is-fading' : '') + (state.ip && (state.ip === d.id || state.ip === d.ip) ? ' is-selected' : ''),
+				transform: 'translate(' + pos.x + ',' + pos.y + ')'
+			});
+			var title = svgNode('title');
+			title.textContent = d.name + ' (' + d.ip + ') · ' + (isFading ? '暂时静默' : (d.count + ' 条连接'));
+			ng.appendChild(title);
+
+			ng.appendChild(svgNode('rect', {
+				x: 0, y: 0, width: leftW, height: nodeH, rx: 10, class: 'mf-cg-card'
+			}));
+
+			var accentColor = isFading
+				? 'var(--mf-muted)'
+				: (d.bps >= 128 ? (d.rx_bps >= d.tx_bps ? 'var(--mf-down)' : 'var(--mf-up)') : 'var(--mf-ok-fg)');
+			ng.appendChild(svgNode('rect', {
+				x: leftW - 4, y: 8, width: 3, height: nodeH - 16, rx: 1.5, fill: accentColor
+			}));
+
+			var icName = d.icon || (d.is_router ? 'router' : helpers.guessIcon(d.name));
+			ng.appendChild(createInlineIcon(icName, 10, 14, 16));
+
+			var nameTxt = svgNode('text', { x: 32, y: 18, class: 'mf-cg-node-title' });
+			nameTxt.textContent = clipText(d.name, 24);
+			ng.appendChild(nameTxt);
+
+			var subParts = isFading
+				? [d.ip || '', '暂时静默']
+				: [d.ip || '', d.count + ' 条'];
+			if (!isFading && d.bps >= 128)
+				subParts.push(d.rx_bps >= d.tx_bps ? ('↓' + core.rate(d.rx_bps)) : ('↑' + core.rate(d.tx_bps)));
+			var subTxt = svgNode('text', { x: 32, y: 34, class: 'mf-cg-node-sub' });
+			subTxt.textContent = clipText(subParts.join(' · '), 35);
+			ng.appendChild(subTxt);
+
+			ng.addEventListener('mouseenter', function(ev) {
+				var conEdges = outByLeft[d.id] || [];
+				var hl = Object.create(null); hl[d.id] = true;
+				var hr = Object.create(null);
+				conEdges.forEach(function(ce) { hr[ce.target] = true; });
+				setFocus(hl, hr, conEdges);
+				setChildren(graphTip, [
+					add(el('div', 'mf-cg-tip-head'), [
+						el('strong', '', d.name),
+						el('span', 'mf-pill-muted', d.ip || '')
+					]),
+					isFading ? el('div', 'mf-cg-tip-note', '本轮暂未出现在 Top 榜单中，保留位置便于观察') : null,
+					!isFading && d.bps >= 128 ? add(el('div', 'mf-cg-tip-row'), [el('span', '', '实时速率'), el('strong', '', '↓ ' + core.rate(d.rx_bps) + ' · ↑ ' + core.rate(d.tx_bps))]) : null,
+					add(el('div', 'mf-cg-tip-row'), [el('span', '', '连接统计'), el('strong', '', d.count + ' 条 · 目标 ' + d.targets + ' 个')]),
+					d.bytes > 0 ? add(el('div', 'mf-cg-tip-row'), [el('span', '', '累计流量'), el('strong', '', core.bytes(d.bytes))]) : null,
+					el('div', 'mf-cg-tip-hint', state.ip === d.id ? '点击取消该设备筛选' : '点击仅查看该设备连接拓扑')
+				]);
+				graphTip.style.display = '';
+				positionTip(ev);
+			});
+			ng.addEventListener('mousemove', positionTip);
+			ng.addEventListener('mouseleave', clearFocus);
+			ng.addEventListener('click', function() {
+				graphInteracting = false;
+				pendingData = null;
+				resetStickyLayout();
+				state.ip = (state.ip === d.id || state.ip === d.ip) ? '' : d.id;
+				fetchData();
+			});
+
+			nodeElsById['L:' + d.id] = ng;
+			nodeLayer.appendChild(ng);
+		});
+
+		// Render right server nodes
+		rightSlots.forEach(function(item) {
+			var r = item.node;
+			var isFading = item.fading;
+			var pos = rightPos[r.id];
+			var ng = svgNode('g', {
+				class: 'mf-cg-node mf-cg-node-right' + (isFading ? ' is-fading' : ''),
+				transform: 'translate(' + pos.x + ',' + pos.y + ')'
+			});
+			var title = svgNode('title');
+			title.textContent = r.label + (r.sublabel && r.sublabel !== r.label ? (' (' + r.sublabel + ')') : '') + ' · ' + (isFading ? '暂时静默' : (r.count + ' 条'));
+			ng.appendChild(title);
+
+			ng.appendChild(svgNode('rect', {
+				x: 0, y: 0, width: rightW, height: nodeH, rx: 10, class: 'mf-cg-card'
+			}));
+
+			var dotColor = isFading
+				? 'var(--mf-muted)'
+				: (r.bps >= 128
+					? (r.rx_bps >= r.tx_bps ? 'var(--mf-down)' : 'var(--mf-up)')
+					: (r.scope === 'fakeip' ? 'var(--mf-warn)' : (r.scope === 'lan' || r.scope === 'router' ? 'var(--mf-info-fg)' : 'var(--mf-ok-fg)')));
+			ng.appendChild(svgNode('rect', {
+				x: 1, y: 8, width: 3, height: nodeH - 16, rx: 1.5, fill: dotColor
+			}));
+
+			var rTitle = svgNode('text', { x: 12, y: 18, class: 'mf-cg-node-title' });
+			rTitle.textContent = clipText(r.label, 27);
+			ng.appendChild(rTitle);
+
+			var rMeta = [];
+			if (r.sublabel && r.sublabel !== r.label)
+				rMeta.push(r.sublabel);
+			else if (r.services && r.services.length)
+				rMeta.push(r.services[0].label);
+			if (isFading) {
+				rMeta.push('暂时静默');
+			} else {
+				rMeta.push(r.count + ' 条');
+				rMeta.push(r.devices + ' 台');
+				if (r.bps >= 128)
+					rMeta.push(r.rx_bps >= r.tx_bps ? ('↓' + core.rate(r.rx_bps)) : ('↑' + core.rate(r.tx_bps)));
+			}
+
+			var rSub = svgNode('text', { x: 12, y: 34, class: 'mf-cg-node-sub' });
+			rSub.textContent = clipText(rMeta.join(' · '), 39);
+			ng.appendChild(rSub);
+
+			ng.addEventListener('mouseenter', function(ev) {
+				var conEdges = inByRight[r.id] || [];
+				var hl = Object.create(null);
+				var hr = Object.create(null); hr[r.id] = true;
+				conEdges.forEach(function(ce) { hl[ce.source] = true; });
+				setFocus(hl, hr, conEdges);
+				var svcTxt = (r.services && r.services.length)
+					? r.services.map(function(s) { return s.label + '×' + s.count; }).join(' · ')
+					: '—';
+				var scopeLbl = r.scope === 'wan' ? '公网目标' : (r.scope === 'fakeip' ? 'Fake-IP' : (r.scope === 'router' ? '路由器自身' : '内网目标'));
+				setChildren(graphTip, [
+					add(el('div', 'mf-cg-tip-head'), [
+						el('strong', '', r.label),
+						el('span', 'mf-pill-muted', scopeLbl)
+					]),
+					isFading ? el('div', 'mf-cg-tip-note', '本轮暂未出现在 Top 榜单中，保留位置便于观察') : null,
+					(r.sublabel && r.sublabel !== r.label) ? add(el('div', 'mf-cg-tip-row'), [el('span', '', '目标地址'), el('strong', '', r.sublabel)]) : null,
+					!isFading && r.bps >= 128 ? add(el('div', 'mf-cg-tip-row'), [el('span', '', '实时速率'), el('strong', '', '↓ ' + core.rate(r.rx_bps) + ' · ↑ ' + core.rate(r.tx_bps))]) : null,
+					add(el('div', 'mf-cg-tip-row'), [el('span', '', '接入概况'), el('strong', '', r.devices + ' 台设备 · ' + r.count + ' 条连接')]),
+					r.bytes > 0 ? add(el('div', 'mf-cg-tip-row'), [el('span', '', '累计流量'), el('strong', '', core.bytes(r.bytes))]) : null,
+					add(el('div', 'mf-cg-tip-row'), [el('span', '', '常见服务'), el('strong', '', svcTxt)]),
+					el('div', 'mf-cg-tip-hint', '点击节点下钻到该目标的连接明细')
+				]);
+				graphTip.style.display = '';
+				positionTip(ev);
+			});
+			ng.addEventListener('mousemove', positionTip);
+			ng.addEventListener('mouseleave', clearFocus);
+			ng.addEventListener('click', function() {
+				graphInteracting = false;
+				pendingData = null;
+				state.q = r.filter_q || r.ip || '';
+				searchInput.value = state.q;
+				viewMode = 'list';
+				updateViewMode();
+				fetchData();
+			});
+
+			nodeElsById['R:' + r.id] = ng;
+			nodeLayer.appendChild(ng);
+		});
+
+		svg.addEventListener('mouseleave', clearFocus);
+		add(svg, [edgeLayer, defaultPillLayer, focusPillLayer, nodeLayer]);
+		var prevScrollTop = graphStage.scrollTop;
+		var prevScrollLeft = graphStage.scrollLeft;
+		graphStage.replaceChildren(svg, graphTip);
+		graphStage.scrollTop = prevScrollTop;
+		graphStage.scrollLeft = prevScrollLeft;
+
+		// Render legend bar
+		var weightTxt = (meta.weight === 'rate' && meta.has_rate)
+			? '线宽=实时速率'
+			: (meta.weight === 'bytes' && meta.has_bytes ? '线宽=累计流量' : '线宽=连接数');
+		var summaryTxt = '展示 ' + (meta.shown_devices || left.length) + ' 台设备 → ' + (meta.shown_targets || right.length) + ' 个目标 (' + (meta.shown_edges || edges.length) + ' 条边)';
+		if (meta.hidden_targets > 0)
+			summaryTxt += ' · 折叠其余 ' + meta.hidden_targets + ' 个目标';
+		if (meta.hidden_noise > 0)
+			summaryTxt += ' · 已忽略组播/回环 ' + meta.hidden_noise + ' 条';
+		if (meta.requested_scope === 'external' && meta.effective_scope === 'all')
+			summaryTxt += ' · 无外网连接，已自动包含内网';
+
+		graphLegend.replaceChildren(
+			add(el('div', 'mf-cg-legend-items'), [
+				add(el('span', 'mf-cg-leg-item'), [el('i', 'mf-cg-leg-line is-down'), el('span', '', '下载')]),
+				add(el('span', 'mf-cg-leg-item'), [el('i', 'mf-cg-leg-line is-up'), el('span', '', '上传')]),
+				add(el('span', 'mf-cg-leg-item'), [el('i', 'mf-cg-leg-line is-ok'), el('span', '', '空闲已建立')]),
+				add(el('span', 'mf-cg-leg-item'), [el('i', 'mf-cg-leg-line is-warn'), el('span', '', '连接中')]),
+				add(el('span', 'mf-cg-leg-item'), [el('i', 'mf-cg-leg-line is-muted'), el('span', '', '等待关闭')]),
+				el('span', 'mf-cg-leg-weight', weightTxt)
+			]),
+			el('span', 'mf-cg-legend-meta', summaryTxt)
+		);
+	}
+
+	function updateFooter(data) {
+		var sec = Math.max(1, Math.round(lastPollMs / 1000));
+		var statusNote = paused ? '已暂停自动刷新' : ('每 ' + sec + ' 秒自动刷新');
+		if (viewMode === 'graph') {
+			var g = data.graph || {};
+			var m = g.meta || {};
+			var gNote = '已匹配 ' + (data.matched || 0) + ' 条连接';
+			if (m.has_bytes && !m.rate_ready)
+				gNote += ' · 正在采集首轮速率…';
+			else if (!m.has_bytes)
+				gNote += ' · 内核未开启字节统计，按连接数展示';
+			setText(footerNote, statusNote + ' · ' + gNote);
+			return;
+		}
+		var entries = data.entries || [];
+		var countNote = data.matched > entries.length
+			? ('匹配 ' + data.matched + ' 条，显示前 ' + entries.length + ' 条')
+			: ('共显示 ' + entries.length + ' 条匹配连接');
+		setText(footerNote, statusNote + ' · ' + countNote);
+	}
 
 	function renderData(data) {
 		var sum = data.summary || {};
@@ -583,6 +1521,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		]);
 		allChip.onclick = function() {
 			state.ip = '';
+			resetStickyLayout();
 			fetchData();
 		};
 		chips.push(allChip);
@@ -612,11 +1551,23 @@ function createConnectionsModal(hostRoot, api, helpers) {
 			]);
 			chip.onclick = function() {
 				state.ip = active ? '' : targetKey;
+				resetStickyLayout();
 				fetchData();
 			};
 			chips.push(chip);
 		});
 		devChipsWrap.replaceChildren.apply(devChipsWrap, chips);
+
+		if (viewMode === 'graph') {
+			if (graphInteracting) {
+				pendingData = data;
+			} else {
+				pendingData = null;
+				renderConnectionsGraph(data.graph);
+			}
+			updateFooter(data);
+			return;
+		}
 
 		// Render connection rows
 		var entries = data.entries || [];
@@ -656,37 +1607,64 @@ function createConnectionsModal(hostRoot, api, helpers) {
 			tbody.replaceChildren.apply(tbody, rows);
 		}
 
-		var statusNote = paused ? '已暂停自动刷新' : '每 3 秒自动刷新';
-		var countNote = data.matched > entries.length
-			? ('匹配 ' + data.matched + ' 条，显示前 ' + entries.length + ' 条')
-			: ('共显示 ' + entries.length + ' 条匹配连接');
-		setText(footerNote, statusNote + ' · ' + countNote);
+		updateFooter(data);
 	}
 
 	async function fetchData() {
-		if (!isOpen || loading)
+		if (!isOpen)
 			return;
+		if (loading) {
+			refetchQueued = true;
+			requestSeq++;
+			return;
+		}
 		loading = true;
+		refetchQueued = false;
+		var seq = ++requestSeq;
 		refreshBtn.classList.add('is-spinning');
 		clearTimeout(timer);
+		var t0 = Date.now();
 		try {
 			var res = await api.connections({
 				ip: state.ip,
 				proto: state.proto === 'all' ? '' : state.proto,
 				state: state.status === 'all' ? '' : state.status,
 				q: state.q,
-				limit: 200
+				limit: 200,
+				group_by: state.group_by,
+				scope: state.scope,
+				weight: state.weight,
+				view: viewMode
 			});
-			if (isOpen && res && res.summary)
+			if (isOpen && seq === requestSeq && res && res.summary) {
+				lastRes = res;
 				renderData(res);
+			}
 		} catch (e) {
-			if (isOpen)
+			if (isOpen && seq === requestSeq)
 				setText(footerNote, '读取连接失败：' + (e.message || e));
 		} finally {
 			loading = false;
 			refreshBtn.classList.remove('is-spinning');
-			if (isOpen && !paused)
-				timer = setTimeout(fetchData, 3000);
+			if (isOpen && refetchQueued) {
+				refetchQueued = false;
+				fetchData();
+				return;
+			}
+			var elapsed = Math.max(0, Date.now() - t0);
+			var total = (lastRes && lastRes.summary && lastRes.summary.total) || 0;
+			var baseMs = total > 6000 ? 8000 : (total > 2000 ? 5000 : 3000);
+			var nextMs = Math.max(baseMs, Math.min(12000, elapsed * 4));
+			var gmeta = lastRes && lastRes.graph && lastRes.graph.meta;
+			if (viewMode === 'graph' && !warmupUsed && gmeta && gmeta.has_bytes && !gmeta.rate_ready) {
+				warmupUsed = true;
+				nextMs = Math.max(1200, elapsed * 3);
+			}
+			lastPollMs = nextMs;
+			if (isOpen && lastRes && lastRes.summary)
+				updateFooter(lastRes);
+			if (isOpen && !paused && !document.hidden)
+				timer = setTimeout(fetchData, nextMs);
 		}
 	}
 
@@ -697,7 +1675,14 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		state.q = '';
 		searchInput.value = '';
 		paused = false;
+		warmupUsed = false;
+		graphInteracting = false;
+		pendingData = null;
+		resetStickyLayout();
+		lastPollMs = 3000;
+		lastRes = null;
 		updatePauseBtn();
+		updateViewMode();
 		updateFilterButtons();
 		isOpen = true;
 		backdrop.style.display = 'flex';
@@ -711,6 +1696,10 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		if (!isOpen)
 			return;
 		isOpen = false;
+		refetchQueued = false;
+		requestSeq++;
+		graphInteracting = false;
+		pendingData = null;
 		clearTimeout(timer);
 		backdrop.classList.remove('is-open');
 		setTimeout(function() {
@@ -719,9 +1708,15 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		}, 180);
 	}
 
+	function destroy() {
+		close();
+		document.removeEventListener('visibilitychange', onVisibilityChange);
+	}
+
 	return {
 		open: open,
 		close: close,
+		destroy: destroy,
 		isOpen: function() { return isOpen; }
 	};
 }
