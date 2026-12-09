@@ -412,14 +412,20 @@ function createTrafficChart(container) {
 
 	function niceByteCeiling(peakBytes) {
 		if (peakBytes <= 0)
-			return 10 * 1048576;
-		var mb = peakBytes / 1048576;
-		var steps = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1024, 2048, 5120, 10240, 20480, 51200, 102400];
+			return 8 * 1048576;
+		// Leave ~12% headroom above peak and pick 4-divisible nice ticks so charts stay full & readable
+		var targetMb = (peakBytes * 1.12) / 1048576;
+		var steps = [
+			4, 8, 12, 20, 40, 80, 120, 200, 400, 600, 800,
+			1024, 2048, 4096, 6144, 8192, 10240, 12288, 16384, 20480,
+			28672, 32768, 40960, 49152, 61440, 81920, 102400,
+			122880, 163840, 204800, 286720, 409600, 614400, 819200, 1024000
+		];
 		for (var i = 0; i < steps.length; i++) {
-			if (mb <= steps[i])
+			if (targetMb <= steps[i])
 				return steps[i] * 1048576;
 		}
-		return Math.ceil(mb / 102400) * 102400 * 1048576;
+		return Math.ceil(targetMb / 204800) * 204800 * 1048576;
 	}
 
 	function formatAxisBytes(b) {
@@ -427,10 +433,12 @@ function createTrafficChart(container) {
 			return '0 MB';
 		if (b >= 1073741824) {
 			var g = b / 1073741824;
-			return (g >= 10 ? Math.round(g) : g.toFixed(1)) + ' GB';
+			var gs = (g >= 10 || Math.abs(g - Math.round(g)) < 0.05) ? String(Math.round(g)) : g.toFixed(1);
+			return gs + ' GB';
 		}
 		var m = b / 1048576;
-		return (m >= 10 ? Math.round(m) : m.toFixed(1)) + ' MB';
+		var ms = (m >= 10 || Math.abs(m - Math.round(m)) < 0.05) ? String(Math.round(m)) : m.toFixed(1);
+		return ms + ' MB';
 	}
 
 	function updateBars(mode, stats) {
@@ -558,196 +566,125 @@ function createTrafficChart(container) {
 			return path;
 		}
 
-		if (mode === 'today') {
-			// Option C: 24h Today uses smooth monotone area curves drawn up to current hour
-			var lastActive = (curIdx >= 0 && curIdx < n) ? curIdx : (n - 1);
+		var isToday = mode === 'today';
+		var lastActive = isToday ? ((curIdx >= 0 && curIdx < n) ? curIdx : (n - 1)) : (n - 1);
+		if (isToday) {
 			for (var hi = n - 1; hi > lastActive; hi--) {
 				if (rows[hi][0] > 0 || rows[hi][1] > 0) {
 					lastActive = hi;
 					break;
 				}
 			}
-			var rxPts = [], txPts = [];
-			for (var idx = 0; idx <= lastActive; idx++) {
-				var cx = X0 + slotW * (idx + 0.5);
-				var ry = Y1 - (rows[idx][0] / maxBytes) * H;
-				var ty = Y1 - (rows[idx][1] / maxBytes) * H;
-				rxPts.push({ x: cx, y: Math.max(Y0, Math.min(Y1, ry)) });
-				txPts.push({ x: cx, y: Math.max(Y0, Math.min(Y1, ty)) });
-			}
-
-			var guideLine = svgNode('line', {
-				y1: Y0, y2: Y1, stroke: 'var(--mf-muted)', 'stroke-dasharray': '3,3', 'stroke-width': 1, opacity: '0.6'
-			});
-			guideLine.style.display = 'none';
-			var dotRx = svgNode('circle', { r: 4, fill: 'var(--mf-down)', stroke: 'var(--mf-card)', 'stroke-width': 2 });
-			var dotTx = svgNode('circle', { r: 4, fill: 'var(--mf-up)', stroke: 'var(--mf-card)', 'stroke-width': 2 });
-			dotRx.style.display = 'none';
-			dotTx.style.display = 'none';
-
-			[[rxPts, 'url(#mf-grad-down)', 'var(--mf-down)'], [txPts, 'url(#mf-grad-up)', 'var(--mf-up)']].forEach(function(series) {
-				var pts = series[0];
-				if (!pts.length) return;
-				var lineD = buildSmoothPath(pts);
-				if (pts.length >= 2) {
-					var areaD = lineD + 'L' + pts[pts.length - 1].x.toFixed(1) + ',' + Y1 + 'L' + pts[0].x.toFixed(1) + ',' + Y1 + 'Z';
-					areaLayer.appendChild(svgNode('path', { d: areaD, fill: series[1] }));
-				}
-				lineLayer.appendChild(svgNode('path', {
-					d: lineD,
-					fill: 'none',
-					stroke: series[2],
-					'stroke-width': 2.2,
-					'stroke-linejoin': 'round',
-					'stroke-linecap': 'round'
-				}));
-				if (pts.length === 1) {
-					lineLayer.appendChild(svgNode('circle', { cx: pts[0].x.toFixed(1), cy: pts[0].y.toFixed(1), r: 3.2, fill: series[2] }));
-				}
-			});
-			lineLayer.appendChild(guideLine);
-			lineLayer.appendChild(dotRx);
-			lineLayer.appendChild(dotTx);
-
-			rows.forEach(function(pair, i) {
-				var cx = X0 + slotW * (i + 0.5);
-				if (labels[i]) {
-					var xl = svgNode('text', {
-						x: cx.toFixed(1),
-						y: 204,
-						'font-size': 11,
-						'text-anchor': 'middle',
-						fill: i === curIdx ? 'var(--mf-ink)' : 'var(--mf-muted)',
-						'font-weight': i === curIdx ? '650' : '400'
-					});
-					xl.textContent = labels[i];
-					axisLayer.appendChild(xl);
-				}
-				var hit = svgNode('rect', {
-					x: (X0 + slotW * i).toFixed(1),
-					y: Y0 - 4,
-					width: slotW.toFixed(1),
-					height: H + 30,
-					fill: 'transparent',
-					class: 'mf-bar-hover-slot'
-				});
-				function focusHour() {
-					guideLine.setAttribute('x1', cx.toFixed(1));
-					guideLine.setAttribute('x2', cx.toFixed(1));
-					guideLine.style.display = '';
-					if (i <= lastActive) {
-						dotRx.setAttribute('cx', cx.toFixed(1));
-						dotRx.setAttribute('cy', rxPts[i].y.toFixed(1));
-						dotTx.setAttribute('cx', cx.toFixed(1));
-						dotTx.setAttribute('cy', txPts[i].y.toFixed(1));
-						dotRx.style.display = '';
-						dotTx.style.display = '';
-					} else {
-						dotRx.style.display = 'none';
-						dotTx.style.display = 'none';
-					}
-					showTipAt(i, cx, pair[0], pair[1]);
-				}
-				hit.addEventListener('mouseenter', focusHour);
-				hit.addEventListener('click', focusHour);
-				lineLayer.appendChild(hit);
-			});
-
-			if (peak <= 0) {
-				var emptyToday = svgNode('text', { x: 380, y: 102, 'font-size': 12, 'text-anchor': 'middle', fill: 'var(--mf-muted)' });
-				emptyToday.textContent = '今日按小时统计已启动，随家庭流量自动累积';
-				axisLayer.appendChild(emptyToday);
-			}
-
-			svg.onmouseleave = function() {
-				guideLine.style.display = 'none';
-				dotRx.style.display = 'none';
-				dotTx.style.display = 'none';
-				tooltip.style.display = 'none';
-			};
-			return;
 		}
-
-		// 7-day discrete totals remain clean rounded bars
-		var barW = 18;
-		var gapW = 4;
-
-		var hoverBg = svgNode('rect', {
-			y: Y0 - 2,
-			width: Math.max(10, slotW - 4).toFixed(1),
-			height: (H + 4).toFixed(1),
-			rx: 6,
-			class: 'mf-bar-hover-bg'
-		});
-		hoverBg.style.display = 'none';
-		areaLayer.appendChild(hoverBg);
-
-		function showSlot(idx, cx, rx, tx) {
-			hoverBg.setAttribute('x', (X0 + slotW * idx + 2).toFixed(1));
-			hoverBg.style.display = '';
-			showTipAt(idx, cx, rx, tx);
-		}
-
-		rows.forEach(function(pair, idx) {
-			var rx = pair[0], tx = pair[1];
+		var rxPts = [], txPts = [];
+		for (var idx = 0; idx <= lastActive; idx++) {
 			var cx = X0 + slotW * (idx + 0.5);
-			var rxH = rx > 0 ? Math.max(3, (rx / maxBytes) * H) : 2;
-			var txH = tx > 0 ? Math.max(3, (tx / maxBytes) * H) : 2;
-			var g = svgNode('g', { class: 'mf-bar-hover-slot' });
+			var ry = Y1 - (rows[idx][0] / maxBytes) * H;
+			var ty = Y1 - (rows[idx][1] / maxBytes) * H;
+			rxPts.push({ x: cx, y: Math.max(Y0, Math.min(Y1, ry)) });
+			txPts.push({ x: cx, y: Math.max(Y0, Math.min(Y1, ty)) });
+		}
 
-			g.appendChild(svgNode('rect', {
-				x: (cx - barW - gapW / 2).toFixed(1),
-				y: (Y1 - rxH).toFixed(1),
-				width: barW.toFixed(1),
-				height: rxH.toFixed(1),
-				rx: 4,
-				fill: rx > 0 ? 'var(--mf-down)' : 'var(--mf-border)',
-				opacity: rx > 0 ? '0.92' : '0.45'
-			}));
-			g.appendChild(svgNode('rect', {
-				x: (cx + gapW / 2).toFixed(1),
-				y: (Y1 - txH).toFixed(1),
-				width: barW.toFixed(1),
-				height: txH.toFixed(1),
-				rx: 4,
-				fill: tx > 0 ? 'var(--mf-up)' : 'var(--mf-border)',
-				opacity: tx > 0 ? '0.88' : '0.45'
-			}));
+		var guideLine = svgNode('line', {
+			y1: Y0, y2: Y1, stroke: 'var(--mf-muted)', 'stroke-dasharray': '3,3', 'stroke-width': 1, opacity: '0.6'
+		});
+		guideLine.style.display = 'none';
+		var hoverR = isToday ? 4 : 5.2;
+		var dotRx = svgNode('circle', { r: hoverR, fill: 'var(--mf-down)', stroke: 'var(--mf-card)', 'stroke-width': 2 });
+		var dotTx = svgNode('circle', { r: hoverR, fill: 'var(--mf-up)', stroke: 'var(--mf-card)', 'stroke-width': 2 });
+		dotRx.style.display = 'none';
+		dotTx.style.display = 'none';
 
-			if (labels[idx]) {
+		[[rxPts, 'url(#mf-grad-down)', 'var(--mf-down)'], [txPts, 'url(#mf-grad-up)', 'var(--mf-up)']].forEach(function(series) {
+			var pts = series[0];
+			if (!pts.length) return;
+			var lineD = buildSmoothPath(pts);
+			if (pts.length >= 2) {
+				var areaD = lineD + 'L' + pts[pts.length - 1].x.toFixed(1) + ',' + Y1 + 'L' + pts[0].x.toFixed(1) + ',' + Y1 + 'Z';
+				areaLayer.appendChild(svgNode('path', { d: areaD, fill: series[1] }));
+			}
+			lineLayer.appendChild(svgNode('path', {
+				d: lineD,
+				fill: 'none',
+				stroke: series[2],
+				'stroke-width': 2.2,
+				'stroke-linejoin': 'round',
+				'stroke-linecap': 'round'
+			}));
+			if (!isToday) {
+				// 7-day curve: show crisp anchor dots on every day for effortless date alignment
+				pts.forEach(function(pt) {
+					lineLayer.appendChild(svgNode('circle', {
+						cx: pt.x.toFixed(1),
+						cy: pt.y.toFixed(1),
+						r: 3.6,
+						fill: series[2],
+						stroke: 'var(--mf-card)',
+						'stroke-width': 2
+					}));
+				});
+			} else if (pts.length === 1) {
+				lineLayer.appendChild(svgNode('circle', { cx: pts[0].x.toFixed(1), cy: pts[0].y.toFixed(1), r: 3.2, fill: series[2] }));
+			}
+		});
+		lineLayer.appendChild(guideLine);
+		lineLayer.appendChild(dotRx);
+		lineLayer.appendChild(dotTx);
+
+		rows.forEach(function(pair, i) {
+			var cx = X0 + slotW * (i + 0.5);
+			if (labels[i]) {
 				var xl = svgNode('text', {
 					x: cx.toFixed(1),
 					y: 204,
 					'font-size': 11,
 					'text-anchor': 'middle',
-					fill: idx === curIdx ? 'var(--mf-ink)' : 'var(--mf-muted)',
-					'font-weight': idx === curIdx ? '650' : '400'
+					fill: i === curIdx ? 'var(--mf-ink)' : 'var(--mf-muted)',
+					'font-weight': i === curIdx ? '650' : '400'
 				});
-				xl.textContent = labels[idx];
+				xl.textContent = labels[i];
 				axisLayer.appendChild(xl);
 			}
-
 			var hit = svgNode('rect', {
-				x: (X0 + slotW * idx).toFixed(1),
+				x: (X0 + slotW * i).toFixed(1),
 				y: Y0 - 4,
 				width: slotW.toFixed(1),
 				height: H + 30,
-				fill: 'transparent'
+				fill: 'transparent',
+				class: 'mf-bar-hover-slot'
 			});
-			hit.addEventListener('mouseenter', function() { showSlot(idx, cx, rx, tx); });
-			hit.addEventListener('click', function() { showSlot(idx, cx, rx, tx); });
-			g.appendChild(hit);
-			lineLayer.appendChild(g);
+			function focusSlot() {
+				guideLine.setAttribute('x1', cx.toFixed(1));
+				guideLine.setAttribute('x2', cx.toFixed(1));
+				guideLine.style.display = '';
+				if (i <= lastActive) {
+					dotRx.setAttribute('cx', cx.toFixed(1));
+					dotRx.setAttribute('cy', rxPts[i].y.toFixed(1));
+					dotTx.setAttribute('cx', cx.toFixed(1));
+					dotTx.setAttribute('cy', txPts[i].y.toFixed(1));
+					dotRx.style.display = '';
+					dotTx.style.display = '';
+				} else {
+					dotRx.style.display = 'none';
+					dotTx.style.display = 'none';
+				}
+				showTipAt(i, cx, pair[0], pair[1]);
+			}
+			hit.addEventListener('mouseenter', focusSlot);
+			hit.addEventListener('click', focusSlot);
+			lineLayer.appendChild(hit);
 		});
 
 		if (peak <= 0) {
 			var emptyNote = svgNode('text', { x: 380, y: 102, 'font-size': 12, 'text-anchor': 'middle', fill: 'var(--mf-muted)' });
-			emptyNote.textContent = '近 7 天统计已启动，随家庭流量自动累积';
+			emptyNote.textContent = isToday ? '今日按小时统计已启动，随家庭流量自动累积' : '近 7 天统计已启动，随家庭流量自动累积';
 			axisLayer.appendChild(emptyNote);
 		}
 
 		svg.onmouseleave = function() {
-			hoverBg.style.display = 'none';
+			guideLine.style.display = 'none';
+			dotRx.style.display = 'none';
+			dotTx.style.display = 'none';
 			tooltip.style.display = 'none';
 		};
 	}
