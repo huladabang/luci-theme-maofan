@@ -14,7 +14,7 @@ var snapshot = rpc.declare({
 var connections = rpc.declare({
 	object: 'maofan',
 	method: 'connections',
-	params: ['ip', 'proto', 'state', 'q', 'limit'],
+	params: ['ip', 'proto', 'state', 'q', 'limit', 'group_by', 'scope', 'weight', 'view'],
 	expect: {}
 });
 
@@ -117,7 +117,11 @@ return view.extend({
 					opts.proto || '',
 					opts.state || '',
 					opts.q || '',
-					opts.limit || 200
+					opts.limit || 200,
+					opts.group_by || 'ip',
+					opts.scope || 'external',
+					opts.weight || 'rate',
+					opts.view || ''
 				);
 			},
 			deviceSave: function(mac, name, icon, access) {
