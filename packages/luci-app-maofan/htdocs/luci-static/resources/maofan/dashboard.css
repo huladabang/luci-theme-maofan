@@ -1868,7 +1868,7 @@ html[data-darkmode="true"] .mf-dot.is-down {
 	background: var(--mf-card-subtle);
 }
 
-/* Connections Graph View */
+/* Connections Graph View (refined aesthetics & dark mode) */
 .mf-modal.mf-cm-modal.is-graph {
 	width: min(1400px, 96vw);
 	max-height: 92vh;
@@ -1876,25 +1876,66 @@ html[data-darkmode="true"] .mf-dot.is-down {
 }
 
 .mf-cm-modal.is-graph .mf-cm-summary {
-	padding: 10px 22px 6px;
-	gap: 10px;
+	padding: 8px 22px 4px;
+	gap: 8px;
 }
 
 .mf-cm-modal.is-graph .mf-cm-box {
-	padding: 8px 12px;
+	padding: 7px 12px;
+}
+
+.mf-cm-modal.is-graph .mf-cm-label {
+	font-size: 11px;
+	margin-bottom: 1px;
 }
 
 .mf-cm-modal.is-graph .mf-cm-val {
-	font-size: 18px;
-	margin-bottom: 2px;
+	font-size: 16px;
+	margin-bottom: 1px;
+	font-variant-numeric: tabular-nums;
 }
 
-.mf-cm-modal.is-graph .mf-cm-dev-section {
-	padding: 2px 22px 6px;
+.mf-cm-modal.is-graph .mf-cm-sub {
+	font-size: 11px;
 }
 
 .mf-cm-modal.is-graph .mf-cm-toolbar {
-	padding: 6px 22px 8px;
+	padding: 6px 22px 6px;
+}
+
+.mf-cm-chip-cnt,
+.mf-cm-val {
+	font-variant-numeric: tabular-nums;
+}
+
+.mf-cm-chip.is-remote {
+	opacity: 0.78;
+}
+
+.mf-cm-gfilter-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px;
+	border-radius: 999px;
+	border: 1px solid var(--mf-accent);
+	background: var(--mf-info-bg);
+	color: var(--mf-info-fg);
+	font-size: 11px;
+	font-weight: 600;
+	cursor: pointer;
+	font-family: inherit;
+	transition: opacity 0.15s ease;
+}
+
+.mf-cm-gfilter-chip:hover {
+	opacity: 0.85;
+}
+
+.mf-cm-gfilter-x {
+	font-size: 13px;
+	line-height: 1;
+	opacity: 0.75;
 }
 
 .mf-cm-view-seg .mf-seg-btn {
@@ -1965,12 +2006,33 @@ html[data-darkmode="true"] .mf-dot.is-down {
 .mf-cm-graph-stage {
 	position: relative;
 	flex: 1;
-	min-height: 200px;
+	min-height: 240px;
 	overflow: auto;
 	border: 1px solid var(--mf-border);
 	border-radius: 14px;
-	background: var(--mf-card-subtle);
+	background-color: var(--mf-card-subtle);
+	background-image: radial-gradient(rgba(15, 23, 42, 0.085) 1px, transparent 1px);
+	background-size: 18px 18px;
 	scrollbar-width: thin;
+}
+
+html[data-darkmode="true"] .mf-cm-graph-stage {
+	background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+}
+
+.mf-cg-col-head {
+	fill: var(--mf-muted);
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	opacity: 0.82;
+	pointer-events: none;
+}
+
+.mf-cg-port-dot {
+	stroke: var(--mf-card);
+	stroke-width: 1.4;
+	pointer-events: none;
 }
 
 .mf-cg-svg {
@@ -1990,26 +2052,26 @@ html[data-darkmode="true"] .mf-dot.is-down {
 }
 
 .mf-cg-flow {
-	stroke-dasharray: 5 18;
-	stroke-opacity: 0.92;
+	stroke-dasharray: 9 26;
+	stroke-opacity: 0.9;
 	pointer-events: none;
 }
 
 .mf-cg-flow.is-down {
-	animation: mf-cg-flow-down 1.4s linear infinite;
+	animation: mf-cg-flow-down 1.45s linear infinite;
 }
 
 .mf-cg-flow.is-up {
-	animation: mf-cg-flow-up 1.4s linear infinite;
+	animation: mf-cg-flow-up 1.45s linear infinite;
 }
 
 @keyframes mf-cg-flow-down {
 	from { stroke-dashoffset: 0; }
-	to { stroke-dashoffset: 23; }
+	to { stroke-dashoffset: 35; }
 }
 
 @keyframes mf-cg-flow-up {
-	from { stroke-dashoffset: 23; }
+	from { stroke-dashoffset: 35; }
 	to { stroke-dashoffset: 0; }
 }
 
@@ -2025,18 +2087,30 @@ html[data-darkmode="true"] .mf-dot.is-down {
 	fill: var(--mf-card);
 	stroke: var(--mf-border);
 	stroke-width: 1;
-	transition: stroke 0.14s ease, fill 0.14s ease;
+	filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.06));
+	transition: stroke 0.14s ease, fill 0.14s ease, filter 0.14s ease;
+}
+
+html[data-darkmode="true"] .mf-cg-card {
+	stroke: rgba(148, 163, 184, 0.18);
+	filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
 }
 
 .mf-cg-node:hover .mf-cg-card,
 .mf-cg-node.is-hot .mf-cg-card {
 	stroke: var(--mf-accent);
+	filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.12));
 }
 
 .mf-cg-node.is-selected .mf-cg-card {
 	stroke: var(--mf-primary);
 	stroke-width: 1.5;
 	fill: var(--mf-info-bg);
+}
+
+html[data-darkmode="true"] .mf-cg-node.is-selected .mf-cg-card {
+	stroke: var(--mf-accent);
+	fill: rgba(56, 189, 248, 0.12);
 }
 
 .mf-cg-node-ico {
@@ -2056,15 +2130,20 @@ html[data-darkmode="true"] .mf-dot.is-down {
 .mf-cg-node-sub {
 	fill: var(--mf-muted);
 	font-size: 10.5px;
+	font-variant-numeric: tabular-nums;
 	pointer-events: none;
 }
 
+html[data-darkmode="true"] .mf-cg-edge-group.status-idle .mf-cg-edge {
+	stroke-opacity: 0.56;
+}
+
 .mf-cg-svg.is-focusing .mf-cg-edge-group:not(.is-hot) {
-	opacity: 0.14;
+	opacity: 0.12;
 }
 
 .mf-cg-svg.is-focusing .mf-cg-node:not(.is-hot) {
-	opacity: 0.32;
+	opacity: 0.3;
 }
 
 .mf-cg-svg.is-focusing .mf-cg-edge-group.is-hot .mf-cg-edge {
@@ -2073,6 +2152,7 @@ html[data-darkmode="true"] .mf-dot.is-down {
 
 .mf-cg-pill {
 	pointer-events: none;
+	filter: drop-shadow(0 1px 3px rgba(15, 23, 42, 0.1));
 }
 
 .mf-cg-pill rect {
@@ -2085,10 +2165,11 @@ html[data-darkmode="true"] .mf-dot.is-down {
 	fill: var(--mf-ink);
 	font-size: 10px;
 	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 }
 
 .mf-cg-pill.tone-down rect {
-	stroke: var(--mf-down);
+	stroke: rgba(230, 126, 34, 0.52);
 }
 
 .mf-cg-pill.tone-down text {
@@ -2096,7 +2177,7 @@ html[data-darkmode="true"] .mf-dot.is-down {
 }
 
 .mf-cg-pill.tone-up rect {
-	stroke: var(--mf-up);
+	stroke: rgba(2, 132, 199, 0.52);
 }
 
 .mf-cg-pill.tone-up text {
@@ -2104,7 +2185,7 @@ html[data-darkmode="true"] .mf-dot.is-down {
 }
 
 .mf-cg-pill.tone-warn rect {
-	stroke: var(--mf-warn);
+	stroke: rgba(217, 119, 6, 0.52);
 }
 
 .mf-cg-pill.tone-warn text {
@@ -2112,7 +2193,7 @@ html[data-darkmode="true"] .mf-dot.is-down {
 }
 
 .mf-cg-pill.tone-ok rect {
-	stroke: var(--mf-ok-fg);
+	stroke: rgba(22, 163, 74, 0.45);
 }
 
 .mf-cg-pill.tone-ok text {
@@ -2121,6 +2202,14 @@ html[data-darkmode="true"] .mf-dot.is-down {
 
 .mf-cg-pill.tone-muted text {
 	fill: var(--mf-muted);
+}
+
+html[data-darkmode="true"] .mf-cg-pill {
+	filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+
+html[data-darkmode="true"] .mf-cg-pill rect {
+	fill: #1f242c;
 }
 
 .mf-cg-tooltip {
@@ -2136,6 +2225,11 @@ html[data-darkmode="true"] .mf-dot.is-down {
 	pointer-events: none;
 	font-size: 11.5px;
 	color: var(--mf-ink);
+}
+
+html[data-darkmode="true"] .mf-cg-tooltip {
+	border-color: rgba(148, 163, 184, 0.22);
+	box-shadow: 0 16px 36px rgba(0, 0, 0, 0.62);
 }
 
 .mf-cg-tip-head {

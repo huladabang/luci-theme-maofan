@@ -403,7 +403,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 	var searchTimer = null;
 	var requestSeq = 0;
 	var refetchQueued = false;
-	var viewMode = 'graph';
+	var viewMode = (typeof window !== 'undefined' && window.innerWidth < 768) ? 'list' : 'graph';
 	try {
 		var savedView = localStorage.getItem('maofan.connView');
 		if (savedView === 'list' || savedView === 'graph')
@@ -506,10 +506,11 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		tcpBox.box, udpBox.box, otherBox.box, poolBox.box
 	]);
 
-	// Device ranking chips
+	// Device ranking chips (list mode; in graph mode left column already acts as device filter)
+	var devSecLabel = el('div', 'mf-cm-sec-label', '按连接端点聚合 · 点击筛选');
 	var devChipsWrap = el('div', 'mf-cm-devices');
 	var devSection = add(el('div', 'mf-cm-dev-section'), [
-		el('div', 'mf-cm-sec-label', '按终端聚合 · 点击筛选'),
+		devSecLabel,
 		devChipsWrap
 	]);
 
@@ -590,6 +591,15 @@ function createConnectionsModal(hostRoot, api, helpers) {
 	var groupByGrp = makeGraphGroup('聚合', [['ip', '目标 IP'], ['ip_port', 'IP:端口'], ['subnet', '/24 网段']], 'group_by');
 	var weightGrp = makeGraphGroup('粗细', [['rate', '按速率'], ['count', '按连接数'], ['bytes', '按流量']], 'weight');
 	var scopeGrp = makeGraphGroup('范围', [['external', '仅外网'], ['all', '含内网']], 'scope');
+	var graphFilterChip = el('button', 'mf-cm-gfilter-chip');
+	graphFilterChip.type = 'button';
+	graphFilterChip.style.display = 'none';
+	graphFilterChip.title = '点击清除当前设备筛选，恢复查看全部设备';
+	graphFilterChip.onclick = function() {
+		state.ip = '';
+		resetStickyLayout();
+		fetchData();
+	};
 	var resortBtn = el('button', 'mf-btn mf-btn-xs mf-cm-resort-btn', '重新排序');
 	resortBtn.type = 'button';
 	resortBtn.title = '按当前实时速率或连接数重新排列节点位置';
@@ -606,6 +616,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		groupByGrp.wrap,
 		weightGrp.wrap,
 		scopeGrp.wrap,
+		graphFilterChip,
 		resortBtn
 	]);
 
@@ -648,6 +659,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		});
 		var isGraph = viewMode === 'graph';
 		modal.classList.toggle('is-graph', isGraph);
+		devSection.style.display = isGraph ? 'none' : '';
 		graphBar.style.display = isGraph ? '' : 'none';
 		graphWrap.style.display = isGraph ? 'flex' : 'none';
 		tableWrap.style.display = isGraph ? 'none' : '';
@@ -965,18 +977,18 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		var rightSlots = reconcileSide(right, stickyLayout.right, Math.max(22, right.length), isFresh);
 
 		var W = 1240;
-		var leftX = 14, leftW = 276;
-		var rightX = 936, rightW = 290;
-		var nodeH = 44, gap = 8, padY = 14;
+		var leftX = 16, leftW = 276;
+		var rightX = 934, rightW = 290;
+		var nodeH = 44, gap = 8, headerH = 30, padBottom = 14;
 		var maxRows = Math.max(stickyLayout.left.slots.length, stickyLayout.right.slots.length, 1);
-		var H = Math.max(320, maxRows * (nodeH + gap) + padY * 2 - gap);
+		var H = Math.max(336, headerH + maxRows * (nodeH + gap) + padBottom - gap);
 
 		var leftMap = Object.create(null);
 		var leftPos = Object.create(null);
 		var leftFading = Object.create(null);
 		leftSlots.forEach(function(item) {
 			var d = item.node;
-			var y = padY + item.slotIdx * (nodeH + gap);
+			var y = headerH + item.slotIdx * (nodeH + gap);
 			leftMap[d.id] = d;
 			leftPos[d.id] = { x: leftX, y: y, cy: y + nodeH / 2 };
 			leftFading[d.id] = item.fading;
@@ -987,7 +999,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		var rightFading = Object.create(null);
 		rightSlots.forEach(function(item) {
 			var r = item.node;
-			var y = padY + item.slotIdx * (nodeH + gap);
+			var y = headerH + item.slotIdx * (nodeH + gap);
 			rightMap[r.id] = r;
 			rightPos[r.id] = { x: rightX, y: y, cy: y + nodeH / 2 };
 			rightFading[r.id] = item.fading;
@@ -1048,6 +1060,14 @@ function createConnectionsModal(hostRoot, api, helpers) {
 			'aria-label': '设备与服务器连接关系图'
 		});
 
+		var headerLayer = svgNode('g', { class: 'mf-cg-col-heads' });
+		var leftColHead = svgNode('text', { x: leftX + 4, y: 19, class: 'mf-cg-col-head' });
+		leftColHead.textContent = '局域网终端 · ' + (meta.shown_devices || left.length);
+		var rightColHead = svgNode('text', { x: rightX + 4, y: 19, class: 'mf-cg-col-head' });
+		rightColHead.textContent = '目标服务器 · ' + (meta.shown_targets || right.length);
+		headerLayer.appendChild(leftColHead);
+		headerLayer.appendChild(rightColHead);
+
 		var edgeLayer = svgNode('g', { class: 'mf-cg-edges' });
 		var defaultPillLayer = svgNode('g', { class: 'mf-cg-pills' });
 		var focusPillLayer = svgNode('g', { class: 'mf-cg-pills-focus' });
@@ -1100,7 +1120,10 @@ function createConnectionsModal(hostRoot, api, helpers) {
 					continue;
 				placed.push(chosen);
 				var label = formatEdgePill(e);
-				var pw = Math.max(36, Math.min(108, label.length * 6.8 + 14));
+				var estW = 0;
+				for (var li = 0; li < label.length; li++)
+					estW += label.charCodeAt(li) > 127 ? 10.6 : 6.3;
+				var pw = Math.max(40, Math.min(128, estW + 18));
 				var tone = e.status === 'downloading' ? 'down'
 					: (e.status === 'uploading' ? 'up'
 					: (e.status === 'connecting' ? 'warn'
@@ -1204,13 +1227,22 @@ function createConnectionsModal(hostRoot, api, helpers) {
 				var flowPath = svgNode('path', {
 					d: dPath,
 					fill: 'none',
-					stroke: col,
-					'stroke-width': Math.max(1.4, Math.min(3.0, sw * 0.48)).toFixed(1),
+					stroke: 'rgba(255,255,255,0.74)',
+					'stroke-width': Math.max(1.5, Math.min(2.8, sw * 0.44)).toFixed(1),
 					'stroke-linecap': 'round',
 					class: 'mf-cg-flow ' + (e.status === 'uploading' ? 'is-up' : 'is-down')
 				});
 				flowPath.style.animationDuration = edgeFlowDuration(e.bps);
 				eg.appendChild(flowPath);
+			}
+
+			if (e.bps >= 128 || e.status === 'connecting') {
+				eg.appendChild(svgNode('circle', {
+					cx: x1, cy: sy.toFixed(1), r: 2.8, fill: col, class: 'mf-cg-port-dot'
+				}));
+				eg.appendChild(svgNode('circle', {
+					cx: x2, cy: ty.toFixed(1), r: 2.8, fill: col, class: 'mf-cg-port-dot'
+				}));
 			}
 
 			eg.appendChild(svgNode('path', {
@@ -1437,7 +1469,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		});
 
 		svg.addEventListener('mouseleave', clearFocus);
-		add(svg, [edgeLayer, defaultPillLayer, focusPillLayer, nodeLayer]);
+		add(svg, [headerLayer, edgeLayer, defaultPillLayer, focusPillLayer, nodeLayer]);
 		var prevScrollTop = graphStage.scrollTop;
 		var prevScrollLeft = graphStage.scrollLeft;
 		graphStage.replaceChildren(svg, graphTip);
@@ -1510,14 +1542,21 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		poolFill.style.width = Math.max(pct > 0 ? 2 : 0, pct).toFixed(1) + '%';
 		setText(poolBox.sub, total.toLocaleString() + ' / ' + max.toLocaleString());
 
-		// Render device chips
+		// #40: accurate active-client count vs total connections
+		var clientCnt = sum.client_count;
+		if (clientCnt != null)
+			setText(devSecLabel, '按连接端点聚合 · 活跃终端 ' + clientCnt + ' 台 · 点击筛选');
+		else
+			setText(devSecLabel, '按连接端点聚合 · 点击筛选');
+
+		// Render device chips (list mode) & active filter indicator (graph mode)
 		var chips = [];
 		var allChip = el('button', 'mf-cm-chip' + (!state.ip ? ' is-active' : ''));
 		allChip.type = 'button';
 		add(allChip, [
-			helpers.icon('devices', 'mf-cm-chip-ico'),
-			el('span', 'mf-cm-chip-name', '全部设备'),
-			el('strong', 'mf-cm-chip-cnt', total.toLocaleString())
+			helpers.icon('link', 'mf-cm-chip-ico'),
+			el('span', 'mf-cm-chip-name', '全部连接'),
+			el('strong', 'mf-cm-chip-cnt', total.toLocaleString() + ' 条')
 		]);
 		allChip.onclick = function() {
 			state.ip = '';
@@ -1527,6 +1566,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		chips.push(allChip);
 
 		var devices = data.devices || [];
+		var activeDevLabel = '';
 		var maxDevCnt = devices.length ? Math.max(1, devices[0].count) : 1;
 		devices.slice(0, 14).forEach(function(d) {
 			var targetKey = d.is_router ? '__router__' : (d.mac || d.ip);
@@ -1535,16 +1575,19 @@ function createConnectionsModal(hostRoot, api, helpers) {
 				state.ip === d.ip ||
 				(d.mac && state.ip.toLowerCase() === d.mac.toLowerCase())
 			);
-			var chip = el('button', 'mf-cm-chip' + (active ? ' is-active' : ''));
+			var dispName = d.is_remote ? ('远程 ' + d.name) : d.name;
+			if (active)
+				activeDevLabel = dispName;
+			var chip = el('button', 'mf-cm-chip' + (active ? ' is-active' : '') + (d.is_remote ? ' is-remote' : ''));
 			chip.type = 'button';
-			chip.title = d.name + ' (' + d.ip + ') · TCP ' + d.tcp + ' / UDP ' + d.udp;
-			var icName = d.icon || (d.is_router ? 'router' : helpers.guessIcon(d.name));
+			chip.title = dispName + ' (' + d.ip + ') · TCP ' + d.tcp + ' / UDP ' + d.udp;
+			var icName = d.is_remote ? 'globe' : (d.icon || (d.is_router ? 'router' : helpers.guessIcon(d.name)));
 			var barFill = el('span', 'mf-cm-chip-bar-fill');
 			barFill.style.width = Math.max(8, Math.round((d.count / maxDevCnt) * 100)) + '%';
 			add(chip, [
 				add(el('span', 'mf-cm-chip-top'), [
 					helpers.icon(icName, 'mf-cm-chip-ico'),
-					el('span', 'mf-cm-chip-name', d.name),
+					el('span', 'mf-cm-chip-name', dispName),
 					el('strong', 'mf-cm-chip-cnt', d.count + ' 条')
 				]),
 				add(el('span', 'mf-cm-chip-bar'), [barFill])
@@ -1557,6 +1600,17 @@ function createConnectionsModal(hostRoot, api, helpers) {
 			chips.push(chip);
 		});
 		devChipsWrap.replaceChildren.apply(devChipsWrap, chips);
+
+		if (state.ip) {
+			var fLbl = activeDevLabel || (state.ip === '__router__' ? '路由器自身' : state.ip);
+			graphFilterChip.replaceChildren(
+				el('span', '', '仅看：' + fLbl),
+				el('span', 'mf-cm-gfilter-x', '×')
+			);
+			graphFilterChip.style.display = '';
+		} else {
+			graphFilterChip.style.display = 'none';
+		}
 
 		if (viewMode === 'graph') {
 			if (graphInteracting) {

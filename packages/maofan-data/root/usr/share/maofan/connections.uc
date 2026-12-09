@@ -112,44 +112,7 @@ function fast_disp(raw) {
 	return d;
 }
 
-// Build canonical IP -> device metadata map from host hints, DHCP leases, and neighbor table
-let ip_map = {};
-let hints = call('luci-rpc', 'getHostHints');
-for (let mac, v in hints) {
-	let lmac = lc(mac);
-	let cust = custom_by_mac[lmac];
-	let label = cust?.name ?? v?.name ?? lmac;
-	let ic = cust?.icon ?? null;
-	for (let ip in (v?.ipaddrs ?? [])) {
-		let k = fast_canon(ip);
-		if (length(k)) ip_map[k] = { ip: fast_disp(ip), mac: lmac, name: label, icon: ic };
-	}
-	for (let ip6 in (v?.ip6addrs ?? [])) {
-		let k = fast_canon(ip6);
-		if (length(k)) {
-			let disp6 = (length(ip6) != 39 && index(ip6, '%') < 0) ? lc(ip6) : fast_disp(ip6);
-			ip_map[k] = { ip: disp6, mac: lmac, name: label, icon: ic };
-		}
-	}
-}
-
-let leases = call('luci-rpc', 'getDHCPLeases');
-for (let lease in (leases?.dhcp_leases ?? [])) {
-	if (!lease?.ipaddr || !lease?.macaddr)
-		continue;
-	let lmac = lc(lease.macaddr);
-	let cust = custom_by_mac[lmac];
-	let k = fast_canon(lease.ipaddr);
-	if (length(k) && !ip_map[k]) {
-		ip_map[k] = {
-			ip: lease.ipaddr,
-			mac: lmac,
-			name: cust?.name ?? lease.hostname ?? lmac,
-			icon: cust?.icon ?? null
-		};
-	}
-}
-
+// Build LAN IPv4 subnet helper & canonical IP -> device metadata map (#40)
 let dump = call('network.interface', 'dump', {});
 let dump_list = type(dump.interface) == 'array' ? dump.interface : [];
 let lan = null;
@@ -161,6 +124,46 @@ for (let item in dump_list) {
 }
 if (!lan)
 	lan = call('network.interface.lan', 'status');
+
+function ipv4_to_int(s) {
+	if (type(s) != 'string')
+		return null;
+	let m = match(s, /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+	if (!m)
+		return null;
+	let a = +m[1], b = +m[2], c = +m[3], d = +m[4];
+	if (a > 255 || b > 255 || c > 255 || d > 255)
+		return null;
+	return ((a << 24) | (b << 16) | (c << 8) | d);
+}
+
+let lan_subnets = [];
+for (let a in (lan?.['ipv4-address'] ?? [])) {
+	let base = ipv4_to_int(a?.address);
+	let plen = type(a?.mask) == 'int' ? a.mask : 24;
+	if (base != null && plen >= 0 && plen <= 32) {
+		let mask = plen == 0 ? 0 : ((-1) << (32 - plen));
+		push(lan_subnets, { net: base & mask, mask: mask });
+	}
+}
+function is_in_lan_subnet(ip) {
+	let v = ipv4_to_int(ip);
+	if (v == null)
+		return false;
+	for (let s in lan_subnets) {
+		if ((v & s.mask) == s.net)
+			return true;
+	}
+	return false;
+}
+
+let router_macs = {};
+let lan_dev_name = lan?.l3_device ?? lan?.device ?? 'br-lan';
+if (type(lan_dev_name) == 'string' && match(lan_dev_name, /^[A-Za-z0-9_.:-]+$/)) {
+	let lmac = lc(trim(fs.readfile('/sys/class/net/' + lan_dev_name + '/address') ?? ''));
+	if (length(lmac) == 17)
+		router_macs[lmac] = true;
+}
 
 let raw_router_ips = collect_router_ips(dump_list);
 let router_ips = {};
@@ -175,6 +178,33 @@ for (let p in (lan['ipv6-prefix-assignment'] ?? []))
 router_ips[fast_canon('127.0.0.1')] = true;
 router_ips[fast_canon('::1')] = true;
 
+let ip_map = {};
+let verified_client_macs = {};
+
+// 1) DHCP leases are guaranteed LAN clients
+let leases = call('luci-rpc', 'getDHCPLeases');
+for (let lease in (leases?.dhcp_leases ?? [])) {
+	if (!lease?.ipaddr || !lease?.macaddr)
+		continue;
+	let lmac = lc(lease.macaddr);
+	if (router_macs[lmac])
+		continue;
+	verified_client_macs[lmac] = true;
+	let cust = custom_by_mac[lmac];
+	let k = fast_canon(lease.ipaddr);
+	if (length(k) && !router_ips[k]) {
+		ip_map[k] = {
+			ip: lease.ipaddr,
+			mac: lmac,
+			name: cust?.name ?? lease.hostname ?? lmac,
+			icon: cust?.icon ?? null,
+			is_client: true
+		};
+	}
+}
+
+// 2) Active LAN neighbor table entries are verified LAN clients
+let hints = call('luci-rpc', 'getHostHints');
 for (let line in split(command('ip neigh show 2>/dev/null'), '\n')) {
 	if (!length(line))
 		continue;
@@ -193,11 +223,45 @@ for (let line in split(command('ip neigh show 2>/dev/null'), '\n')) {
 	if (length(raw_mac) != 17)
 		continue;
 	let lmac = lc(raw_mac);
+	if (router_macs[lmac])
+		continue;
+	verified_client_macs[lmac] = true;
 	let k = fast_canon(ip);
-	if (length(k) && !ip_map[k]) {
+	if (length(k) && !router_ips[k] && !ip_map[k]) {
 		let cust = custom_by_mac[lmac];
 		let hint_name = hints[lmac]?.name ?? hints[uc(lmac)]?.name ?? null;
-		ip_map[k] = { ip: fast_disp(ip), mac: lmac, name: cust?.name ?? hint_name ?? lmac, icon: cust?.icon ?? null };
+		ip_map[k] = { ip: fast_disp(ip), mac: lmac, name: cust?.name ?? hint_name ?? lmac, icon: cust?.icon ?? null, is_client: true };
+	}
+}
+
+// 3) Enrich from luci-rpc host hints (only mark as client when MAC is verified on LAN or IP is in LAN subnet)
+for (let mac, v in hints) {
+	let lmac = lc(mac);
+	if (router_macs[lmac])
+		continue;
+	let cust = custom_by_mac[lmac];
+	let label = cust?.name ?? v?.name ?? lmac;
+	let ic = cust?.icon ?? null;
+	for (let ip in (v?.ipaddrs ?? [])) {
+		let k = fast_canon(ip);
+		if (!length(k) || router_ips[k])
+			continue;
+		let is_lan = verified_client_macs[lmac] || is_in_lan_subnet(ip);
+		if (!ip_map[k]) {
+			if (is_lan)
+				ip_map[k] = { ip: fast_disp(ip), mac: lmac, name: label, icon: ic, is_client: true };
+		} else if (!ip_map[k].name || ip_map[k].name == lmac) {
+			ip_map[k].name = label;
+		}
+	}
+	for (let ip6 in (v?.ip6addrs ?? [])) {
+		let k = fast_canon(ip6);
+		if (!length(k) || router_ips[k])
+			continue;
+		if (!ip_map[k] && verified_client_macs[lmac]) {
+			let disp6 = (length(ip6) != 39 && index(ip6, '%') < 0) ? lc(ip6) : fast_disp(ip6);
+			ip_map[k] = { ip: disp6, mac: lmac, name: label, icon: ic, is_client: true };
+		}
 	}
 }
 
@@ -301,7 +365,9 @@ let summary = {
 	tcp_closing: 0,
 	udp: 0,
 	udp_assured: 0,
-	other: 0
+	other: 0,
+	client_count: 0,
+	remote_count: 0
 };
 
 let by_device = {};
@@ -461,6 +527,8 @@ if (ct_file != null) {
 		let dev_name = is_router ? '路由器自身' : (dev ? dev.name : dev_ip);
 		let dev_icon = is_router ? 'router' : (dev ? dev.icon : null);
 		let dev_mac = dev ? dev.mac : null;
+		let is_client = !is_router && !!(dev && dev.is_client);
+		let is_remote = !is_router && !is_client;
 
 		let fkey = null;
 		if (want_graph && b1 != null && b2 != null && (rx_bytes > 0 || tx_bytes > 0)) {
@@ -484,6 +552,8 @@ if (ct_file != null) {
 				name: dev_name,
 				icon: dev_icon,
 				is_router: is_router,
+				is_client: is_client,
+				is_remote: is_remote,
 				count: 0,
 				tcp: 0,
 				udp: 0
@@ -511,12 +581,15 @@ if (ct_file != null) {
 		if (length(filter_state) && filter_state != 'all' && grp != filter_state)
 			continue;
 
-		let src_disp = want_list || length(filter_q) ? fast_disp(src_ip) : null;
-		let dst_disp = want_list || length(filter_q) ? fast_disp(dst_ip) : null;
-		let remote_disp = (remote_raw == src_ip && src_disp) ? src_disp : ((remote_raw == dst_ip && dst_disp) ? dst_disp : fast_disp(remote_raw));
+		let need_disp_now = length(filter_q) > 0;
+		let src_disp = need_disp_now ? fast_disp(src_ip) : null;
+		let dst_disp = need_disp_now ? fast_disp(dst_ip) : null;
+		let remote_disp = (want_graph || need_disp_now)
+			? ((remote_raw == src_ip && src_disp) ? src_disp : ((remote_raw == dst_ip && dst_disp) ? dst_disp : fast_disp(remote_raw)))
+			: null;
 
 		let svc = remote_port != null ? guess_service(proto, remote_port) : null;
-		if (length(filter_q)) {
+		if (need_disp_now) {
 			let hay = lc(
 				dev_name + ' ' + src_disp + ':' + (src_port ?? '') + ' ' +
 				dst_disp + ':' + (dst_port ?? '') + ' ' + remote_disp + ':' + (remote_port ?? '') + ' ' +
@@ -566,15 +639,17 @@ if (ct_file != null) {
 				proto,
 				state: raw_state || (assured ? 'ASSURED' : 'ACTIVE'),
 				state_group: grp,
-				src_ip: src_disp,
+				src_ip: src_disp ?? src_ip,
 				src_port,
-				dst_ip: dst_disp,
+				dst_ip: dst_disp ?? dst_ip,
 				dst_port,
 				service: svc,
 				device_name: dev_name,
 				device_mac: dev_mac,
 				device_icon: dev_icon,
 				is_router: is_router,
+				is_client: is_client,
+				is_remote: is_remote,
 				offload,
 				timeout,
 				bytes: total_bytes,
@@ -595,8 +670,32 @@ if (want_graph && save_rate_state && has_any_bytes && mono != null) {
 
 let graph = want_graph ? graph_acc.finish({ has_bytes: has_any_bytes, rate_ready }) : null;
 
-let devices_ranked = values(by_device);
-sort(devices_ranked, (a, b) => b.count - a.count);
+// #40: separate verified LAN clients, router self, and unmatched remote endpoints
+let local_devs = [];
+let remote_devs = [];
+for (let d in values(by_device)) {
+	if (d.is_client) {
+		summary.client_count++;
+		push(local_devs, d);
+	} else if (d.is_router) {
+		push(local_devs, d);
+	} else {
+		summary.remote_count++;
+		push(remote_devs, d);
+	}
+}
+sort(local_devs, (a, b) => {
+	if (a.is_router != b.is_router)
+		return a.is_router ? 1 : -1;
+	return b.count - a.count;
+});
+sort(remote_devs, (a, b) => b.count - a.count);
+let devices_ranked = local_devs;
+for (let rd in remote_devs) {
+	if (length(devices_ranked) >= 24)
+		break;
+	push(devices_ranked, rd);
+}
 
 if (want_list) {
 	sort(entries, (a, b) => {
@@ -608,6 +707,13 @@ if (want_list) {
 	});
 	if (length(entries) > limit)
 		entries = slice(entries, 0, limit);
+	// #39: only format display IPs for the final <= limit rows when not already formatted
+	for (let row in entries) {
+		if (index(row.src_ip, ':') >= 0)
+			row.src_ip = fast_disp(row.src_ip);
+		if (index(row.dst_ip, ':') >= 0)
+			row.dst_ip = fast_disp(row.dst_ip);
+	}
 }
 
 print({
