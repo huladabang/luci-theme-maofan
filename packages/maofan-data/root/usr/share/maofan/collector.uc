@@ -29,7 +29,7 @@ const NAT_RETRY_COOLDOWN = 300;
 const WALLPAPER_PATH = '/tmp/maofan-wallpapers.json';
 const WALLPAPER_LOCK = '/tmp/maofan-wallpapers.lock';
 const WALLPAPER_REFRESH_INTERVAL = 21600; // 6 hours
-const WALLPAPER_RETRY_COOLDOWN = 900; // 15 minutes
+const WALLPAPER_RETRY_STEPS = [20, 60, 180, 900]; // Progressive boot/failure backoff (#29)
 
 let running = true;
 signal('SIGTERM', () => { running = false; });
@@ -219,7 +219,8 @@ let prev_totals = null;
 let prev_totals_mono = null;
 let last_device_poll_mono = -DEVICE_INTERVAL;
 let last_nat_attempt_mono = -NAT_RETRY_COOLDOWN;
-let last_wp_attempt_mono = -WALLPAPER_RETRY_COOLDOWN;
+let last_wp_attempt_mono = -9999;
+let wp_fail_streak = 0;
 let last_wan_state = {};
 let wan_latencies = {};
 let gateway_latency_ms = null;
@@ -569,6 +570,19 @@ function poll_conntrack_accounting(mono) {
 		return false;
 
 	let has_any_bytes = false;
+	let ct_canon_cache = {};
+	let ct_canon = (ip) => {
+		if (!ip)
+			return '';
+		if (index(ip, ':') < 0)
+			return ip;
+		let v = ct_canon_cache[ip];
+		if (v == null) {
+			v = canon_ip(ip);
+			ct_canon_cache[ip] = v;
+		}
+		return v;
+	};
 	for (let line in split(raw, '\n')) {
 		if (!length(line))
 			continue;
@@ -604,9 +618,9 @@ function poll_conntrack_accounting(mono) {
 			continue;
 		has_any_bytes = true;
 
-		let s1k = canon_ip(s1);
-		let d1k = canon_ip(d1);
-		let s2k = s2 ? canon_ip(s2) : null;
+		let s1k = ct_canon(s1);
+		let d1k = ct_canon(d1);
+		let s2k = s2 ? ct_canon(s2) : null;
 		let m1 = lan_ip_to_mac[s1k];
 		let m2 = lan_ip_to_mac[d1k];
 		let m2r = s2k ? lan_ip_to_mac[s2k] : null;
@@ -1016,19 +1030,23 @@ while (running) {
 	// 5. Auto NAT & public IPv4 refresh (on boot, WAN IP change, or before 12h expiry)
 	maybe_trigger_nat(now, mono, wan_info);
 
-	// 6. Refresh Bing daily wallpaper URL cache in RAM (every 6h, non-blocking)
-	if (wallpaper_mode == 'bing' && wan_info.any_up && mono != null && (mono - last_wp_attempt_mono) >= WALLPAPER_RETRY_COOLDOWN && !fs.access(WALLPAPER_LOCK)) {
+	// 6. Refresh Bing daily wallpaper URL cache in RAM (every 6h, non-blocking, progressive boot backoff #29)
+	let wp_cooldown = wp_fail_streak <= 0 ? 0 : WALLPAPER_RETRY_STEPS[min(wp_fail_streak - 1, length(WALLPAPER_RETRY_STEPS) - 1)];
+	if (wallpaper_mode == 'bing' && wan_info.any_up && mono != null && (mono - last_wp_attempt_mono) >= wp_cooldown && !fs.access(WALLPAPER_LOCK)) {
 		let wp_need = true;
 		let wp_raw = fs.readfile(WALLPAPER_PATH);
 		if (wp_raw) {
 			try {
 				let wp = json(wp_raw);
-				if (type(wp?.items) == 'array' && length(wp.items) > 0 && (now - (wp.updated ?? 0)) < WALLPAPER_REFRESH_INTERVAL)
+				if (type(wp?.items) == 'array' && length(wp.items) > 0 && (now - (wp.updated ?? 0)) < WALLPAPER_REFRESH_INTERVAL) {
 					wp_need = false;
+					wp_fail_streak = 0;
+				}
 			} catch (e) {}
 		}
 		if (wp_need) {
 			last_wp_attempt_mono = mono;
+			wp_fail_streak++;
 			system("if mkdir '" + WALLPAPER_LOCK + "' 2>/dev/null; then ( trap 'rmdir \"" + WALLPAPER_LOCK + "\" 2>/dev/null' EXIT; /usr/libexec/maofan-run wallpapers ) </dev/null >/dev/null 2>&1 & fi");
 		}
 	}

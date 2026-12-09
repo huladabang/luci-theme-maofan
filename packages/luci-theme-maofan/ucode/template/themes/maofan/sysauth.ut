@@ -31,7 +31,7 @@
 		if (!length(wallpapers) && wp_mode == 'custom' && match(wp_custom_url, /^https?:\/\//)) {
 			push(wallpapers, { url: wp_custom_url, title: '自定义壁纸', dynamic: true });
 		} else if (!length(wallpapers) && wp_mode != 'local') {
-			let raw_wp = fs.readfile('/tmp/maofan-wallpapers.json');
+			let raw_wp = fs.readfile('/tmp/maofan-wallpapers.json') ?? fs.readfile('/etc/maofan/wallpapers-cache.json');
 			if (raw_wp) {
 				try {
 					let parsed_wp = json(raw_wp);

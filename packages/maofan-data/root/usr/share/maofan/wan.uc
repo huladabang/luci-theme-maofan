@@ -343,13 +343,32 @@ function resolve_wans(cfg_wan, dump_list, fw_zones, opts) {
 	}
 
 	let raw_candidates = [];
+	let seen_cand = {};
 	for (let n in wan_zone_nets) {
-		if (!lan_nets[n] && by_name[n])
+		if (!lan_nets[n] && by_name[n] && !seen_cand[n]) {
+			seen_cand[n] = true;
 			push(raw_candidates, n);
+		}
+	}
+
+	// Always include any active non-LAN interface that owns a default route
+	// (e.g. USB tethering / cellular interfaces added outside the firewall 'wan' zone, #37).
+	for (let item in list) {
+		let name = item?.interface;
+		if (type(name) != 'string' || !length(name) || seen_cand[name])
+			continue;
+		if (name == 'loopback' || name == 'lan' || lan_nets[name])
+			continue;
+		let dev = lc(item.l3_device ?? item.device ?? '');
+		if (dev == 'lo' || match(dev, /^(br-|docker)/))
+			continue;
+		if (item.up == true && has_default_route(item)) {
+			seen_cand[name] = true;
+			push(raw_candidates, name);
+		}
 	}
 
 	if (!length(raw_candidates)) {
-		let seen_cand = {};
 		for (let item in list) {
 			let name = item?.interface;
 			if (type(name) != 'string' || !length(name))
@@ -409,6 +428,8 @@ function resolve_wans(cfg_wan, dump_list, fw_zones, opts) {
 		// Seamless upgrade for legacy default option wan 'wan'
 		if (!by_name['wan']) {
 			selected_names = auto_names;
+		} else if (!by_name['wan'].up && length(auto_names) > 0) {
+			selected_names = auto_names;
 		} else if (length(auto_names) > 1 && ('wan' in auto_names)) {
 			selected_names = auto_names;
 		} else {
@@ -448,6 +469,10 @@ function resolve_wans(cfg_wan, dump_list, fw_zones, opts) {
 		selected_set[n] = true;
 
 	sort(selected_names, (a, b) => {
+		let ua = by_name[a]?.up ? 0 : 1;
+		let ub = by_name[b]?.up ? 0 : 1;
+		if (ua != ub)
+			return ua - ub;
 		let ma = type(by_name[a]?.metric) == 'int' ? by_name[a].metric : 999999;
 		let mb = type(by_name[b]?.metric) == 'int' ? by_name[b].metric : 999999;
 		if (ma != mb)

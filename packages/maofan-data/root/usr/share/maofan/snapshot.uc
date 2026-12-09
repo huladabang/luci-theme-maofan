@@ -115,28 +115,55 @@ let load_parts = split(trim(fs.readfile('/proc/loadavg') ?? ''), /\s+/);
 let load_avg = length(load_parts) >= 3 ? [load_parts[0], load_parts[1], load_parts[2]] : null;
 
 let cpu_temps = [];
-let all_temps = [];
+let other_temps = [];
+let acpi_temps = [];
 for (let z in fs.glob('/sys/class/thermal/thermal_zone*') ?? []) {
 	let t = num(z + '/temp');
 	if (t != null && t > 0 && t < 200000) {
 		let val = t / 1000.0;
 		let ztype = lc(trim(fs.readfile(z + '/type') ?? ''));
-		push(all_temps, val);
-		if (index(ztype, 'cpu') >= 0 || index(ztype, 'soc') >= 0)
+		if (index(ztype, 'cpu') >= 0 || index(ztype, 'soc') >= 0 ||
+			ztype == 'x86_pkg_temp' || index(ztype, 'coretemp') >= 0 || index(ztype, 'k10temp') >= 0) {
 			push(cpu_temps, val);
+		} else if (ztype == 'acpitz') {
+			// Some x86 boards report a static bogus ACPI thermal_zone value (e.g. 56C); keep lowest priority.
+			push(acpi_temps, val);
+		} else {
+			push(other_temps, val);
+		}
 	}
 }
-// AMD x86 exposes the CPU control temperature (Tctl) via hwmon.
+// x86 CPUs often expose real package temperature via hwmon (AMD k10temp/zenpower, Intel coretemp)
+// rather than thermal_zone (or alongside a static acpitz zone).
 if (!length(cpu_temps)) {
 	for (let h in fs.glob('/sys/class/hwmon/hwmon*') ?? []) {
-		if (trim(fs.readfile(h + '/name') ?? '') != 'k10temp')
-			continue;
-		let t = num(h + '/temp1_input');
-		if (t != null && t > 0 && t < 200000)
-			push(cpu_temps, t / 1000.0);
+		let hname = lc(trim(fs.readfile(h + '/name') ?? ''));
+		if (hname == 'k10temp' || hname == 'zenpower') {
+			let t = num(h + '/temp1_input');
+			if (t != null && t > 0 && t < 200000)
+				push(cpu_temps, t / 1000.0);
+		} else if (hname == 'coretemp') {
+			let pkg_temps = [];
+			let core_temps = [];
+			for (let tf in fs.glob(h + '/temp*_input') ?? []) {
+				let t = num(tf);
+				if (t == null || t <= 0 || t >= 200000)
+					continue;
+				let lbl_path = replace(tf, /_input$/, '_label');
+				let lbl = lc(trim(fs.readfile(lbl_path) ?? ''));
+				if (index(lbl, 'package') >= 0)
+					push(pkg_temps, t / 1000.0);
+				else
+					push(core_temps, t / 1000.0);
+			}
+			for (let v in (length(pkg_temps) ? pkg_temps : core_temps))
+				push(cpu_temps, v);
+		}
 	}
 }
-let cpu_temp = length(cpu_temps) ? max(...cpu_temps) : (length(all_temps) ? max(...all_temps) : null);
+let cpu_temp = length(cpu_temps)
+	? max(...cpu_temps)
+	: (length(other_temps) ? max(...other_temps) : (length(acpi_temps) ? max(...acpi_temps) : null));
 
 let hints = call('luci-rpc', 'getHostHints');
 let names = {};
@@ -455,7 +482,9 @@ function collect_features() {
 }
 let features = collect_features();
 
-// Fast per-IP active connection counter (canonical IPv4/IPv6) + HW_OFFLOAD detection
+// Fast per-IP active connection counter (avoid per-line IPv6 canonicalization on low-spec routers)
+// + HW_OFFLOAD detection. /proc/net/nf_conntrack already emits lowercase expanded IPv6; we keep
+// raw IP strings as keys here and check both raw and canonical keys for each known LAN client.
 let conn_by_ip = {};
 let has_hw_offload_flows = false;
 let raw_ct = fs.readfile('/proc/net/nf_conntrack');
@@ -466,8 +495,8 @@ if (raw_ct) {
 		let m = match(line, /\bsrc=([0-9a-fA-F:.]+)\s+dst=([0-9a-fA-F:.]+)/);
 		if (!m)
 			continue;
-		let k1 = canon_ip(m[1]);
-		let k2 = canon_ip(m[2]);
+		let k1 = m[1];
+		let k2 = m[2];
 		if (length(k1))
 			conn_by_ip[k1] = (conn_by_ip[k1] ?? 0) + 1;
 		if (length(k2) && k2 != k1)
@@ -533,10 +562,19 @@ for (let mac, client in online_map) {
 	for (let hi in (names[mac]?.ipaddrs ?? [])) push(cand_ips, hi);
 	for (let hi6 in (names[mac]?.ip6addrs ?? [])) push(cand_ips, hi6);
 	for (let ci in cand_ips) {
-		let ck = canon_ip(ci);
-		if (length(ck) && !seen_cip[ck]) {
-			seen_cip[ck] = true;
-			ccount += (conn_by_ip[ck] ?? 0);
+		if (!length(ci))
+			continue;
+		let keys = [ci];
+		if (index(ci, ':') >= 0) {
+			let ck = canon_ip(ci);
+			if (length(ck) && ck != ci)
+				push(keys, ck);
+		}
+		for (let ck in keys) {
+			if (!seen_cip[ck]) {
+				seen_cip[ck] = true;
+				ccount += (conn_by_ip[ck] ?? 0);
+			}
 		}
 	}
 
