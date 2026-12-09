@@ -3009,16 +3009,16 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 	align-items: flex-start;
 	justify-content: flex-start;
 	gap: 10px 12px;
-	flex: 1 1 auto;
+	flex: 0 1 auto;
+	max-width: 100%;
 	min-width: 0;
 	flex-wrap: wrap;
 }
 
 .mf-eth-strip .mf-port-item,
 .mf-usb-strip .mf-port-item {
-	flex: 0 1 82px;
-	min-width: 66px;
-	max-width: 96px;
+	flex: 0 0 auto;
+	width: 78px;
 }
 
 .mf-ports-divider {
@@ -4012,6 +4012,22 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 	.mf-modal-head {
 		padding: 13px 14px;
 		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.mf-modal-actions {
+		width: 100%;
+		justify-content: space-between;
+		gap: 6px;
+		flex-wrap: nowrap;
+	}
+	.mf-modal-actions .mf-seg-btn,
+	.mf-modal-actions .mf-btn {
+		white-space: nowrap;
+		padding: 5px 8px;
+		font-size: 11.5px;
+	}
+	.mf-cm-modal .mf-modal-actions .mf-btn span {
+		display: none;
 	}
 	.mf-modal-title-wrap h3 {
 		font-size: 15px;
