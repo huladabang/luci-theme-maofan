@@ -873,12 +873,11 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		};
 	}
 
-	function evalCubicTangent(t, x0, y0, x1, y1, x2, y2, x3, y3) {
-		var u = 1 - t;
-		return {
-			x: 3 * u * u * (x1 - x0) + 6 * u * t * (x2 - x1) + 3 * t * t * (x3 - x2),
-			y: 3 * u * u * (y1 - y0) + 6 * u * t * (y2 - y1) + 3 * t * t * (y3 - y2)
-		};
+	function dartCycleDuration(bps) {
+		if (bps >= 10485760) return 2.4;
+		if (bps >= 1048576) return 3.1;
+		if (bps >= 102400) return 3.9;
+		return 4.7;
 	}
 
 	function createInlineIcon(name, x, y, size) {
@@ -1237,8 +1236,9 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		clearGraphFocusFn = clearFocus;
 
 		function renderFocusBar(title, metaParts, focusObj) {
-			var detailBtn = el('button', 'mf-cg-fb-detail', '查看详情 ›');
+			var detailBtn = el('button', 'mf-cg-fb-detail');
 			detailBtn.type = 'button';
+			add(detailBtn, [el('span', '', '查看详情'), el('span', 'mf-cg-fb-arrow', '→')]);
 			detailBtn.onclick = function(ev) {
 				ev.stopPropagation();
 				drillIntoDetails(focusObj);
@@ -1258,7 +1258,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 					el('span', 'mf-cg-fb-meta', metaParts.filter(Boolean).join(' · '))
 				]),
 				add(el('div', 'mf-cg-fb-actions'), [
-					el('span', 'mf-cg-fb-hint', '再次点击进入详情'),
+					el('span', 'mf-cg-fb-hint', '再次点击节点进入详情 ·'),
 					detailBtn,
 					cancelBtn
 				])
@@ -1358,6 +1358,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		var x1 = leftX + leftW;
 		var x2 = rightX;
 		var cOffset = (x2 - x1) * 0.46;
+		var reduceMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		var drawOrder = activeEdges.slice().reverse();
 
 		drawOrder.forEach(function(e) {
@@ -1392,32 +1393,53 @@ function createConnectionsModal(hostRoot, api, helpers) {
 			eg.appendChild(svgNode('path', pathAttrs));
 
 			if (flowSet[e.id]) {
-				var flowPath = svgNode('path', {
-					d: dPath,
-					fill: 'none',
-					stroke: 'rgba(255,255,255,0.78)',
-					'stroke-width': Math.max(1.5, Math.min(2.8, sw * 0.44)).toFixed(1),
-					'stroke-linecap': 'round',
-					class: 'mf-cg-flow ' + (e.status === 'uploading' ? 'is-up' : 'is-down')
-				});
-				flowPath.style.animationDuration = edgeFlowDuration(e.bps);
-				eg.appendChild(flowPath);
-			}
-
-			// Directional flow arrowheads aligned strictly along the cubic curve tangent
-			if (e.status === 'downloading' || e.status === 'uploading') {
-				var isUp = e.status === 'uploading';
-				var atT = isUp ? 0.78 : 0.22;
-				var pt = evalCubic(atT, x1, sy, cx1, sy, cx2, ty, x2, ty);
-				var tan = evalCubicTangent(atT, x1, sy, cx1, sy, cx2, ty, x2, ty);
-				var deg = Math.atan2(isUp ? tan.y : -tan.y, isUp ? tan.x : -tan.x) * 180 / Math.PI;
-				var sc = Math.max(0.95, Math.min(1.38, 0.85 + sw * 0.095));
-				eg.appendChild(svgNode('path', {
-					d: 'M 7.2,0 L -4.8,-5.2 L -2.2,0 L -4.8,5.2 Z',
-					fill: col,
-					class: 'mf-cg-arrow',
-					transform: 'translate(' + pt.x.toFixed(1) + ',' + pt.y.toFixed(1) + ') rotate(' + deg.toFixed(1) + ') scale(' + sc.toFixed(2) + ')'
-				}));
+				// Option A2: thick lines (>= 3.2px) get sleek white moving micro-arrows nested strictly inside the stroke;
+				// thin lines (< 3.2px) stay clean pure flowing segments with zero external protrusion.
+				if (sw >= 3.2 && !reduceMotion && (e.status === 'downloading' || e.status === 'uploading')) {
+					var isUp = e.status === 'uploading';
+					var motionPath = isUp ? dPath : (
+						'M' + x2 + ',' + ty.toFixed(1) +
+						' C' + cx2.toFixed(1) + ',' + ty.toFixed(1) +
+						' ' + cx1.toFixed(1) + ',' + sy.toFixed(1) +
+						' ' + x1 + ',' + sy.toFixed(1)
+					);
+					var halfH = Math.max(1.3, Math.min(2.15, sw * 0.34));
+					var dartStroke = Math.max(1.1, Math.min(1.65, sw * 0.27)).toFixed(2);
+					var dartD = 'M -9.2,0 L 1.9,0 M -0.6,' + (-halfH).toFixed(2) + ' L 3.1,0 L -0.6,' + halfH.toFixed(2);
+					var durSec = dartCycleDuration(e.bps);
+					var dartCount = 5;
+					var dartLayer = svgNode('g', { class: 'mf-cg-darts' });
+					for (var di = 0; di < dartCount; di++) {
+						var dart = svgNode('path', {
+							d: dartD,
+							fill: 'none',
+							stroke: 'rgba(255,255,255,0.92)',
+							'stroke-width': dartStroke,
+							'stroke-linecap': 'round',
+							'stroke-linejoin': 'round'
+						});
+						dart.appendChild(svgNode('animateMotion', {
+							path: motionPath,
+							dur: durSec.toFixed(2) + 's',
+							begin: (-durSec * (di / dartCount)).toFixed(2) + 's',
+							repeatCount: 'indefinite',
+							rotate: 'auto'
+						}));
+						dartLayer.appendChild(dart);
+					}
+					eg.appendChild(dartLayer);
+				} else {
+					var flowPath = svgNode('path', {
+						d: dPath,
+						fill: 'none',
+						stroke: 'rgba(255,255,255,0.78)',
+						'stroke-width': Math.max(1.4, Math.min(2.6, sw * 0.44)).toFixed(1),
+						'stroke-linecap': 'round',
+						class: 'mf-cg-flow ' + (e.status === 'uploading' ? 'is-up' : 'is-down')
+					});
+					flowPath.style.animationDuration = edgeFlowDuration(e.bps);
+					eg.appendChild(flowPath);
+				}
 			}
 
 			if (e.bps >= 128 || e.status === 'connecting') {
@@ -1468,9 +1490,6 @@ function createConnectionsModal(hostRoot, api, helpers) {
 				class: 'mf-cg-node mf-cg-node-left' + (isFading ? ' is-fading' : '') + (state.ip && (state.ip === d.id || state.ip === d.ip) ? ' is-selected' : ''),
 				transform: 'translate(' + pos.x + ',' + pos.y + ')'
 			});
-			var title = svgNode('title');
-			title.textContent = d.name + ' (' + d.ip + ') · 单击突出显示，再次点击查看详情';
-			ng.appendChild(title);
 
 			ng.appendChild(svgNode('rect', {
 				x: 0, y: 0, width: leftW, height: nodeH, rx: 10, class: 'mf-cg-card'
@@ -1522,9 +1541,6 @@ function createConnectionsModal(hostRoot, api, helpers) {
 				class: 'mf-cg-node mf-cg-node-right' + (isFading ? ' is-fading' : ''),
 				transform: 'translate(' + pos.x + ',' + pos.y + ')'
 			});
-			var title = svgNode('title');
-			title.textContent = r.label + (r.sublabel && r.sublabel !== r.label ? (' (' + r.sublabel + ')') : '') + ' · 单击突出显示，再次点击查看详情';
-			ng.appendChild(title);
 
 			ng.appendChild(svgNode('rect', {
 				x: 0, y: 0, width: rightW, height: nodeH, rx: 10, class: 'mf-cg-card'
