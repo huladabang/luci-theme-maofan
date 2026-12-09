@@ -345,6 +345,18 @@ function format_wifi_encryption(enc) {
 	return '已加密';
 }
 
+function radio_sort_tier(r) {
+	let s = lc(r.ssid ?? '');
+	let d = lc(r.device ?? '');
+	if (r.is_backhaul)
+		return 3;
+	if (index(s, 'guest') >= 0 || index(s, '访客') >= 0 || index(d, 'guest') >= 0)
+		return 2;
+	if (index(s, 'iot') >= 0 || index(d, 'iot') >= 0)
+		return 1;
+	return 0;
+}
+
 let wifi_query_mode = lc(trim('' + (cfg.get('maofan', 'main', 'wifi_query') ?? 'auto')));
 let wifi_res = query_wireless(call, wifi_query_mode);
 let wireless = {};
@@ -353,7 +365,11 @@ for (let entry in (wifi_res.list ?? [])) {
 	let radio = entry.device;
 	let rinfo = entry.info ?? {};
 	let assoc = entry.assoc ?? [];
-	let band = (rinfo.frequency ?? 0) >= 5000 ? '5 GHz' : '2.4 GHz';
+	let freq = rinfo.frequency ?? 0;
+	let band = freq >= 5900 ? '6 GHz' : (freq >= 5000 ? '5 GHz' : '2.4 GHz');
+	let ssid_l = lc(rinfo.ssid ?? '');
+	let dev_l = lc(radio ?? '');
+	let is_bh = match(ssid_l, /^(bh[-_]|backhaul)/) != null || match(dev_l, /(^|[-_])(bh|backhaul|mesh)/) != null;
 	if (rinfo.mode == 'Master' && type(rinfo.ssid) == 'string' && length(rinfo.ssid)) {
 		push(radios, {
 			device: radio,
@@ -363,7 +379,8 @@ for (let entry in (wifi_res.list ?? [])) {
 			frequency: rinfo.frequency ?? null,
 			htmode: rinfo.htmode ?? null,
 			encryption: format_wifi_encryption(rinfo.encryption),
-			clients: length(assoc)
+			clients: length(assoc),
+			is_backhaul: is_bh
 		});
 	}
 	for (let station in assoc) {
@@ -371,6 +388,8 @@ for (let entry in (wifi_res.list ?? [])) {
 			let rx_rate = station.rx?.rate ? int(station.rx.rate / 100.0 + 0.5) / 10.0 : null;
 			let tx_rate = station.tx?.rate ? int(station.tx.rate / 100.0 + 0.5) / 10.0 : null;
 			wireless[lc(station.mac)] = {
+				device: radio,
+				ssid: rinfo.ssid ?? null,
 				band: band,
 				signal: station.signal,
 				noise: station.noise,
@@ -384,7 +403,15 @@ for (let entry in (wifi_res.list ?? [])) {
 		}
 	}
 }
-sort(radios, (a, b) => (b.frequency ?? 0) - (a.frequency ?? 0));
+sort(radios, (a, b) => {
+	let ta = radio_sort_tier(a), tb = radio_sort_tier(b);
+	if (ta != tb)
+		return ta - tb;
+	let fa = a.frequency ?? 0, fb = b.frequency ?? 0;
+	if (fa != fb)
+		return fa - fb;
+	return (a.ssid ?? '') < (b.ssid ?? '') ? -1 : ((a.ssid ?? '') > (b.ssid ?? '') ? 1 : 0);
+});
 
 // Wi-Fi temperature (open-source mac80211/hwmon + MTK closed-source iwpriv fallback)
 let wifi_temps = [];

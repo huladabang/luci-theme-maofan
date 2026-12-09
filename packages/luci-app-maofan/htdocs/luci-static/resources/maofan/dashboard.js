@@ -740,6 +740,13 @@ function mount(root, api) {
 	var trafficView = '15m'; // '15m' | 'today' | '7d'
 	var showAllDevices = false;
 	var clientTabMode = 'online'; // 'online' | 'offline'
+	var clientSortMode = 'rate'; // 'rate' | 'traffic' | 'name' (#36)
+	try {
+		var savedSort = localStorage.getItem('maofan.clientSort');
+		if (savedSort === 'rate' || savedSort === 'traffic' || savedSort === 'name')
+			clientSortMode = savedSort;
+	} catch (e) {}
+	var wifiFilter = null; // { device, ssid, band } (#31)
 	var trafficPeriodMode = 'today'; // 'today' | 'period' (month)
 	var stopped = false;
 	var busy = false;
@@ -1273,8 +1280,109 @@ function mount(root, api) {
 			el('span', '', '开启静默版本更新提醒（每 24 小时检查一次）')
 		]);
 
+		// #33: Minimalist backup/restore inline tool row (no extra form bloat)
+		var exportBtn = el('button', 'mf-set-link-btn', '导出 JSON');
+		exportBtn.type = 'button';
+		var importBtn = el('button', 'mf-set-link-btn', '导入恢复');
+		importBtn.type = 'button';
+		var importInput = document.createElement('input');
+		importInput.type = 'file';
+		importInput.accept = '.json,application/json';
+		importInput.style.display = 'none';
+		var backupRow = add(el('div', 'mf-set-backup-row'), [
+			el('span', 'mf-set-backup-lbl', '自定义设备与主题配置：'),
+			exportBtn,
+			el('span', 'mf-set-sep', '·'),
+			importBtn,
+			importInput
+		]);
+
 		var msgEl = el('div', 'mf-set-msg', '');
 		msgEl.style.display = 'none';
+
+		function showSetMsg(text, isErr) {
+			msgEl.className = 'mf-set-msg' + (isErr ? ' is-error' : '');
+			setText(msgEl, text);
+			msgEl.style.display = text ? '' : 'none';
+		}
+
+		exportBtn.onclick = async function() {
+			if (!api.configExport) {
+				showSetMsg('当前后端暂不支持导出', true);
+				return;
+			}
+			exportBtn.disabled = true;
+			try {
+				var res = await api.configExport();
+				if (!res || !res.ok)
+					throw Error((res && res.error) || '导出失败');
+				var payload = {
+					schema: res.schema || 'maofan-backup-v1',
+					exported_at: res.exported_at || Math.floor(Date.now() / 1000),
+					settings: res.settings || {},
+					devices: res.devices || []
+				};
+				var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+				var url = URL.createObjectURL(blob);
+				var a = document.createElement('a');
+				var dt = new Date();
+				var stamp = dt.getFullYear() + String(dt.getMonth() + 1).padStart(2, '0') + String(dt.getDate()).padStart(2, '0');
+				a.href = url;
+				a.download = 'maofan-backup-' + stamp + '.json';
+				document.body.appendChild(a);
+				a.click();
+				document.body.removeChild(a);
+				setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+				showSetMsg('已导出主题配置与 ' + payload.devices.length + ' 条自定义设备记录', false);
+			} catch (e) {
+				showSetMsg('导出失败：' + (e.message || e), true);
+			} finally {
+				exportBtn.disabled = false;
+			}
+		};
+
+		importBtn.onclick = function() {
+			importInput.value = '';
+			importInput.click();
+		};
+		importInput.onchange = function() {
+			var file = importInput.files && importInput.files[0];
+			if (!file)
+				return;
+			if (file.size > 65536) {
+				showSetMsg('备份文件过大（上限 64 KB）', true);
+				return;
+			}
+			var reader = new FileReader();
+			reader.onload = async function() {
+				if (!api.configImport) {
+					showSetMsg('当前后端暂不支持导入', true);
+					return;
+				}
+				importBtn.disabled = true;
+				try {
+					var parsed = JSON.parse(String(reader.result || ''));
+					if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.devices) && typeof parsed.settings !== 'object'))
+						throw Error('JSON 缺少 devices 或 settings 字段');
+					var res = await api.configImport(JSON.stringify(parsed));
+					if (!res || !res.ok)
+						throw Error((res && res.error) || '导入失败');
+					if (parsed.settings) {
+						if (parsed.settings.nav_layout === 'top' || parsed.settings.nav_layout === 'side')
+							document.documentElement.setAttribute('data-nav', parsed.settings.nav_layout);
+					}
+					settingsEpoch++;
+					needHistory = true;
+					showSetMsg('导入成功：已恢复 ' + (res.imported_devices || 0) + ' 台自定义设备' + (res.updated_settings ? '及主题配置' : ''), false);
+					schedule(120);
+				} catch (e) {
+					showSetMsg('导入失败：' + (e.message || e), true);
+				} finally {
+					importBtn.disabled = false;
+				}
+			};
+			reader.readAsText(file);
+		};
 
 		function makeField(title, nodes) {
 			var f = el('div', 'mf-set-field');
@@ -1290,6 +1398,7 @@ function mount(root, api) {
 			makeField('自定义品牌标题', [brandInput]),
 			makeField('登录页壁纸模式', [wpSelect]),
 			updLabel,
+			backupRow,
 			msgEl
 		]);
 
@@ -1852,9 +1961,25 @@ function mount(root, api) {
 		tabOfflineBtn.type = 'button';
 		tabOfflineBtn.onclick = function() {
 			clientTabMode = 'offline';
+			wifiFilter = null;
 			showAllDevices = false;
 			if (latest) updateView(latest);
 		};
+		// #36: Client sort switcher (remembered in localStorage)
+		var sortBtns = {};
+		var sortSeg = el('div', 'mf-seg mf-seg-xs mf-client-sort');
+		[['rate', '按速率', '按实时速率排序（低于 10 KB/s 待机设备按流量稳定排列）'], ['traffic', '按流量', '按当前周期累计流量降序排列'], ['name', '按名称', '按设备名称固定顺序排列']].forEach(function(item) {
+			var b = el('button', 'mf-seg-btn' + (clientSortMode === item[0] ? ' is-active' : ''), item[1]);
+			b.type = 'button';
+			b.title = item[2];
+			b.onclick = function() {
+				clientSortMode = item[0];
+				try { localStorage.setItem('maofan.clientSort', clientSortMode); } catch (e) {}
+				if (latest) updateView(latest);
+			};
+			sortBtns[item[0]] = b;
+			sortSeg.appendChild(b);
+		});
 		var periodBtnToday = el('button', 'mf-seg-btn is-active', '今日');
 		periodBtnToday.type = 'button';
 		periodBtnToday.onclick = function() {
@@ -1868,8 +1993,22 @@ function mount(root, api) {
 			if (latest) updateView(latest);
 		};
 		var devHeadRight = add(el('div', 'mf-dev-head-right'), [
+			sortSeg,
 			add(el('div', 'mf-seg mf-seg-xs'), [periodBtnToday, periodBtnMonth])
 		]);
+		var wifiFilterText = el('span', '', '');
+		var wifiFilterClear = el('button', 'mf-wf-filter-clear', '清除筛选 ×');
+		wifiFilterClear.type = 'button';
+		wifiFilterClear.onclick = function() {
+			wifiFilter = null;
+			if (latest) updateView(latest);
+		};
+		var wifiFilterBar = add(el('div', 'mf-wf-filter-bar'), [
+			icon('wifi', 'mf-wf-filter-ico'),
+			wifiFilterText,
+			wifiFilterClear
+		]);
+		wifiFilterBar.style.display = 'none';
 		var devHeaderLeft = add(el('div', 'mf-card-title-left'), [
 			icon('devices', 'mf-card-ico'),
 			el('h3', '', '客户端'),
@@ -1927,7 +2066,7 @@ function mount(root, api) {
 			try { sessionStorage.setItem('maofan-offload-notice-dismissed', '1'); } catch (e) {}
 		};
 
-		add(devicesCard, [devHead, tableWrap, emptyClientsEl, toggleMoreBtn, nlbwNoticeEl, offloadNoticeEl]);
+		add(devicesCard, [devHead, wifiFilterBar, tableWrap, emptyClientsEl, toggleMoreBtn, nlbwNoticeEl, offloadNoticeEl]);
 
 		// Router hardware status card (strict 4-column alignment for bar metrics)
 		var hwCard = el('section', 'mf-card mf-hw-card');
@@ -2092,8 +2231,13 @@ function mount(root, api) {
 			gwLatPill: gwLatPill,
 			dnsEl: dnsRow.valEl,
 			ipv6El: ipv6Row.valEl,
+			devicesCard: devicesCard,
 			tabOnlineBtn: tabOnlineBtn,
 			tabOfflineBtn: tabOfflineBtn,
+			sortSeg: sortSeg,
+			sortBtns: sortBtns,
+			wifiFilterBar: wifiFilterBar,
+			wifiFilterText: wifiFilterText,
 			periodBtnMonth: periodBtnMonth,
 			periodBtnToday: periodBtnToday,
 			colAccessTh: colAccessTh,
@@ -2396,7 +2540,10 @@ function mount(root, api) {
 	}
 
 	function updateRadios(radios) {
-		var list = radios || [];
+		var list = (radios || []).filter(function(r) {
+			// #31: hide empty backhaul/mesh virtual radios so primary SSIDs stay clean
+			return !(r.is_backhaul && !(r.clients > 0));
+		});
 		if (!list.length) {
 			ui.wifiCard.style.display = 'none';
 			ui.quickCard.style.display = '';
@@ -2405,8 +2552,11 @@ function mount(root, api) {
 		ui.wifiCard.style.display = '';
 		ui.quickCard.style.display = 'none';
 		var rows = list.map(function(r) {
+			var is6g = r.band === '6 GHz';
 			var is5g = r.band === '5 GHz';
-			var badge = el('span', 'mf-badge-sm ' + (is5g ? 'info' : 'ok'), is5g ? '5G' : '2.4G');
+			var bandLabel = is6g ? '6G' : (is5g ? '5G' : '2.4G');
+			var badgeCls = is6g ? 'warn' : (is5g ? 'info' : 'ok');
+			var badge = el('span', 'mf-badge-sm ' + badgeCls, bandLabel);
 			var subParts = [];
 			if (r.channel != null) subParts.push('信道 ' + r.channel);
 			if (r.htmode) subParts.push(formatHtmode(r.htmode));
@@ -2418,7 +2568,31 @@ function mount(root, api) {
 				ssidLine,
 				el('span', 'mf-note', subParts.join(' · ') || r.band)
 			]);
-			var cnt = el('span', 'mf-wifi-cnt', (r.clients || 0) + ' 台');
+			var cntVal = r.clients || 0;
+			var isFiltered = wifiFilter && (
+				(r.device && wifiFilter.device === r.device) ||
+				(!r.device && wifiFilter.ssid === r.ssid && wifiFilter.band === r.band)
+			);
+			var cnt;
+			if (cntVal > 0) {
+				cnt = el('button', 'mf-wifi-cnt is-clickable' + (isFiltered ? ' is-active' : ''), cntVal + ' 台 ›');
+				cnt.type = 'button';
+				cnt.title = isFiltered ? '点击取消筛选，显示全部在线设备' : ('点击查看连接在 ' + r.ssid + ' (' + bandLabel + ') 下的设备');
+				cnt.onclick = function() {
+					if (isFiltered) {
+						wifiFilter = null;
+					} else {
+						clientTabMode = 'online';
+						showAllDevices = true;
+						wifiFilter = { device: r.device || '', ssid: r.ssid || '', band: r.band || '' };
+						if (ui.devicesCard && ui.devicesCard.scrollIntoView)
+							ui.devicesCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+					}
+					if (latest) updateView(latest);
+				};
+			} else {
+				cnt = el('span', 'mf-wifi-cnt', '0 台');
+			}
 			return add(el('div', 'mf-wifi-row'), [badge, mid, cnt]);
 		});
 		ui.wifiListEl.replaceChildren.apply(ui.wifiListEl, rows);
@@ -2770,17 +2944,37 @@ function mount(root, api) {
 			};
 		}
 
+		function itemTrafficBytes(item) {
+			return trafficPeriodMode === 'today'
+				? (item.todayT.rx + item.todayT.tx)
+				: (item.t ? (item.t.rx + item.t.tx) : 0);
+		}
+		function compareClientName(a, b) {
+			var na = String((a.client && a.client.name) || '').toLowerCase();
+			var nb = String((b.client && b.client.name) || '').toLowerCase();
+			if (na !== nb) return na < nb ? -1 : 1;
+			var ia = String((a.client && a.client.ip) || '');
+			var ib = String((b.client && b.client.ip) || '');
+			return ia < ib ? -1 : (ia > ib ? 1 : 0);
+		}
+
+		// #36: Sort modes (rate with 10 KB/s idle anti-jitter floor, traffic, or fixed name)
+		var IDLE_RATE_FLOOR = 10240;
 		var onlineList = (s.clients || []).map(function(c) { return wrapClientItem(c, false); }).sort(function(a, b) {
-			var diff = ((b.rx || 0) + (b.tx || 0)) - ((a.rx || 0) + (a.tx || 0));
-			if (diff !== 0)
-				return diff;
-			var ta = trafficPeriodMode === 'today'
-				? (a.todayT.rx + a.todayT.tx)
-				: (a.t ? (a.t.rx + a.t.tx) : 0);
-			var tb = trafficPeriodMode === 'today'
-				? (b.todayT.rx + b.todayT.tx)
-				: (b.t ? (b.t.rx + b.t.tx) : 0);
-			return tb - ta;
+			if (clientSortMode === 'name')
+				return compareClientName(a, b);
+			if (clientSortMode === 'traffic') {
+				var td = itemTrafficBytes(b) - itemTrafficBytes(a);
+				return td !== 0 ? td : compareClientName(a, b);
+			}
+			var ra = (a.rx || 0) + (a.tx || 0);
+			var rb = (b.rx || 0) + (b.tx || 0);
+			var effA = ra >= IDLE_RATE_FLOOR ? ra : 0;
+			var effB = rb >= IDLE_RATE_FLOOR ? rb : 0;
+			if (effB !== effA)
+				return effB - effA;
+			var diffT = itemTrafficBytes(b) - itemTrafficBytes(a);
+			return diffT !== 0 ? diffT : compareClientName(a, b);
 		});
 
 		var offlineList = (s.offline_clients || []).map(function(c) { return wrapClientItem(c, true); });
@@ -2790,12 +2984,32 @@ function mount(root, api) {
 		setText(ui.tabOfflineBtn, '离线 ' + offlineList.length);
 		ui.tabOnlineBtn.classList.toggle('is-active', clientTabMode === 'online');
 		ui.tabOfflineBtn.classList.toggle('is-active', clientTabMode === 'offline');
+		Object.keys(ui.sortBtns).forEach(function(k) {
+			ui.sortBtns[k].classList.toggle('is-active', clientSortMode === k);
+		});
 
 		var isOfflineTab = clientTabMode === 'offline';
+		ui.sortSeg.style.display = isOfflineTab ? 'none' : '';
 		var activeList = isOfflineTab ? offlineList : onlineList;
+		if (!isOfflineTab && wifiFilter) {
+			activeList = onlineList.filter(function(item) {
+				var w = item.client && item.client.wireless;
+				if (!w) return false;
+				if (wifiFilter.device && w.device)
+					return w.device === wifiFilter.device;
+				if (wifiFilter.ssid && w.ssid)
+					return w.ssid === wifiFilter.ssid && (!wifiFilter.band || w.band === wifiFilter.band);
+				return !wifiFilter.band || w.band === wifiFilter.band;
+			});
+			var wfBand = wifiFilter.band === '6 GHz' ? '6G' : (wifiFilter.band === '5 GHz' ? '5G' : '2.4G');
+			setText(ui.wifiFilterText, '当前仅显示连入 ' + (wifiFilter.ssid || wifiFilter.device) + ' (' + wfBand + ') 的 ' + activeList.length + ' 台设备');
+			ui.wifiFilterBar.style.display = '';
+		} else {
+			ui.wifiFilterBar.style.display = 'none';
+		}
 		var acctAvail = !!(s.accounting && s.accounting.available);
 		updateDevicesTable(activeList, isOfflineTab, s.time, acctAvail);
-		setText(ui.emptyClientsEl, isOfflineTab ? '暂无离线客户端记录' : '暂无在线客户端');
+		setText(ui.emptyClientsEl, isOfflineTab ? '暂无离线客户端记录' : (wifiFilter ? '该无线网络下暂无在线设备' : '暂无在线客户端'));
 		ui.emptyClientsEl.style.display = activeList.length ? 'none' : '';
 		ui.nlbwNoticeEl.style.display = (s.accounting && s.accounting.available) ? 'none' : '';
 		var offFeat = (s.features && s.features.offload) || {};
@@ -2960,6 +3174,7 @@ function mount(root, api) {
 		}
 		busy = true;
 		var myEpoch = settingsEpoch;
+		var t0 = Date.now();
 		try {
 			var askHistory = needHistory;
 			var s = await api.snapshot(askHistory);
@@ -2990,7 +3205,10 @@ function mount(root, api) {
 			}
 		} finally {
 			busy = false;
-			schedule(myEpoch !== settingsEpoch ? 80 : 3000);
+			// #39: keep 3s refresh on fast routers, gently adapt on slower CPUs
+			var elapsed = Math.max(0, Date.now() - t0);
+			var nextMs = Math.max(3000, Math.min(10000, Math.round(elapsed * 2.5)));
+			schedule(myEpoch !== settingsEpoch ? 80 : nextMs);
 		}
 	}
 

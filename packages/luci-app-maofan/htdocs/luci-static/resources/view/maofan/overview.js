@@ -46,6 +46,19 @@ var settingsSave = rpc.declare({
 	expect: {}
 });
 
+var configExport = rpc.declare({
+	object: 'maofan',
+	method: 'config_export',
+	expect: {}
+});
+
+var configImport = rpc.declare({
+	object: 'maofan',
+	method: 'config_import',
+	params: ['payload'],
+	expect: {}
+});
+
 var upgradeStart = rpc.declare({
 	object: 'maofan',
 	method: 'upgrade_start',
@@ -152,6 +165,12 @@ return view.extend({
 					opts.wallpaper_mode != null ? String(opts.wallpaper_mode) : 'bing',
 					opts.update_check !== false
 				);
+			},
+			configExport: function() {
+				return configExport();
+			},
+			configImport: function(payload) {
+				return configImport(typeof payload === 'string' ? payload : JSON.stringify(payload || {}));
 			},
 			dhcpUrl: resolveMenuUrl(menuTree, ['admin/network/dhcp'], 'admin/network/dhcp'),
 			deviceGatewayUrl: resolveMenuUrl(menuTree, ['admin/network/device-gateway'], 'admin/network/device-gateway'),
