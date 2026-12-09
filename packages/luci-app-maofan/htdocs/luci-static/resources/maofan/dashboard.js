@@ -872,7 +872,7 @@ function mount(root, api) {
 
 	var css = document.createElement('link');
 	css.rel = 'stylesheet';
-	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-9';
+	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-10';
 	document.head.appendChild(css);
 	root.classList.add('mf-dashboard');
 
@@ -901,7 +901,7 @@ function mount(root, api) {
 			else if (updateModal && updateModal.isOpen())
 				updateModal.close();
 			else if (connModal && connModal.isOpen())
-				connModal.close();
+				(connModal.handleEscape ? connModal.handleEscape() : connModal.close());
 			else if (deviceDrawer && deviceDrawer.isOpen())
 				deviceDrawer.close();
 		}
