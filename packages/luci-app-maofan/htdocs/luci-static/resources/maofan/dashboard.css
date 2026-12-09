@@ -2074,8 +2074,12 @@ html[data-darkmode="true"] .mf-cm-filter-menu {
 	transition: opacity 0.14s ease;
 }
 
-.mf-cm-pop-link:hover {
+.mf-cm-pop-link:hover,
+.mf-cm-pop-link:focus {
 	opacity: 0.78;
+	box-shadow: none;
+	border-color: transparent !important;
+	outline: none;
 }
 
 .mf-cm-pop-link:last-child {
@@ -2228,20 +2232,23 @@ html[data-darkmode="true"] .mf-cg-focus-bar {
 	font-weight: 600;
 	cursor: pointer;
 	white-space: nowrap;
-	transition: opacity 0.14s ease;
+	box-shadow: none;
+	outline: none;
+}
+
+.mf-cg-fb-detail:hover,
+.mf-cg-fb-detail:focus,
+.mf-cg-fb-detail:active {
+	background: transparent;
+	border-color: transparent !important;
+	box-shadow: none;
+	outline: none;
+	opacity: 1;
+	color: var(--mf-accent);
 }
 
 .mf-cg-fb-arrow {
 	display: inline-block;
-	transition: transform 0.14s ease;
-}
-
-.mf-cg-fb-detail:hover {
-	opacity: 0.82;
-}
-
-.mf-cg-fb-detail:hover .mf-cg-fb-arrow {
-	transform: translateX(2px);
 }
 
 .mf-cg-fb-close {
@@ -2256,11 +2263,17 @@ html[data-darkmode="true"] .mf-cg-focus-bar {
 	background: transparent;
 	color: var(--mf-muted);
 	cursor: pointer;
+	box-shadow: none;
+	outline: none;
 }
 
-.mf-cg-fb-close:hover {
+.mf-cg-fb-close:hover,
+.mf-cg-fb-close:focus {
 	background: rgba(15, 23, 42, 0.08);
 	color: var(--mf-ink);
+	border-color: transparent !important;
+	box-shadow: none;
+	outline: none;
 }
 
 html[data-darkmode="true"] .mf-cg-fb-close:hover {
