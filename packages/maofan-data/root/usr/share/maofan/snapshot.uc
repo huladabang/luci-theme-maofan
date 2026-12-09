@@ -405,26 +405,33 @@ function collect_features() {
 		if (s.flow_offloading_hw == '1') fw_hw = true;
 		if (s.fullcone == '1' || s.fullcone == '2') fw_fc = true;
 	});
-	let ta_has_fp = false, ta_fp = '';
+	let ta_has_fp = false, ta_fp = '', ta_fo_hw = false, ta_mh_eth = true;
 	let ta_has_fc = false, ta_fc = false;
 	cfg.foreach('turboacc', 'turboacc', (s) => {
 		if (s.fastpath != null && length(trim('' + s.fastpath))) {
 			ta_has_fp = true;
 			ta_fp = lc(trim('' + s.fastpath));
 		}
+		if (s.fastpath_fo_hw == '1')
+			ta_fo_hw = true;
+		if (s.fastpath_mh_eth_hnat == '0')
+			ta_mh_eth = false;
 		if (s.fullcone != null && length(trim('' + s.fullcone))) {
 			ta_has_fc = true;
 			let fc_val = trim('' + s.fullcone);
 			ta_fc = (fc_val == '1' || fc_val == '2');
 		}
 	});
+	let hnat_hook = lc(trim(fs.readfile('/sys/kernel/debug/hnat/hook_toggle') ?? ''));
+	let mtk_hnat_on = (hnat_hook == 'enabled') || (ta_fp == 'mediatek_hnat' && ta_mh_eth && hnat_hook != 'disabled');
+	let ta_other_hnat = (ta_fp != 'mediatek_hnat' && index(ta_fp, 'hnat') >= 0);
 
 	let offload;
-	if (ta_has_fp && (ta_fp == 'none' || ta_fp == '0' || ta_fp == 'off'))
+	if (ta_has_fp && (ta_fp == 'none' || ta_fp == '0' || ta_fp == 'off' || ta_fp == 'disabled'))
 		offload = { enabled: false, mode: 'off', label: '未开启加速' };
-	else if (fw_hw || ta_fp == 'hw' || ta_fp == 'hnat' || ta_fp == 'flow_offloading_hw')
+	else if (fw_hw || mtk_hnat_on || ta_fp == 'hw' || ta_other_hnat || ta_fp == 'flow_offloading_hw' || (ta_fp == 'flow_offloading' && ta_fo_hw))
 		offload = { enabled: true, mode: 'hw', label: '硬件加速' };
-	else if (index(ta_fp, 'shortcut_fe') >= 0 || ta_fp == 'sfe')
+	else if (index(ta_fp, 'shortcut_fe') >= 0 || ta_fp == 'sfe' || ta_fp == 'fast_classifier')
 		offload = { enabled: true, mode: 'sfe', label: 'SFE 加速' };
 	else if (fw_sw || ta_fp == 'flow_offloading' || ta_fp == 'sw')
 		offload = { enabled: true, mode: 'sw', label: '软件流量卸载' };
