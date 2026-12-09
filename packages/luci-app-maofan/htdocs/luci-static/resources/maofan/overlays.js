@@ -501,6 +501,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 	var udpBox = makeSummaryBox('UDP 连接');
 	var otherBox = makeSummaryBox('其他协议');
 	var poolBox = makeSummaryBox('连接池占用');
+	poolBox.box.classList.add('is-pool');
 	var poolFill = el('div', 'mf-bar-fill mf-bar-down');
 	var poolBar = add(el('div', 'mf-bar-track mf-cm-bar'), [poolFill]);
 	poolBox.box.insertBefore(poolBar, poolBox.sub);
@@ -509,11 +510,9 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		tcpBox.box, udpBox.box, otherBox.box, poolBox.box
 	]);
 
-	// Device ranking chips (list mode; in graph mode left column already acts as device filter)
-	var devSecLabel = el('div', 'mf-cm-sec-label', '按连接端点聚合 · 点击筛选');
+	// Slim single-row device pill strip (list mode; in graph mode left column already acts as device filter)
 	var devChipsWrap = el('div', 'mf-cm-devices');
 	var devSection = add(el('div', 'mf-cm-dev-section'), [
-		devSecLabel,
 		devChipsWrap
 	]);
 
@@ -873,11 +872,11 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		};
 	}
 
-	function dartCycleDuration(bps) {
-		if (bps >= 10485760) return 2.4;
-		if (bps >= 1048576) return 3.1;
-		if (bps >= 102400) return 3.9;
-		return 4.7;
+	function dartCycleDuration(bps, pathLen) {
+		// Match exact px/s velocity of the original 35px stroke-dashoffset flow animation
+		var baseSec = parseFloat(edgeFlowDuration(bps)) || 1.8;
+		var pxPerSec = 35 / baseSec;
+		return Math.max(4, pathLen / pxPerSec);
 	}
 
 	function createInlineIcon(name, x, y, size) {
@@ -1406,8 +1405,9 @@ function createConnectionsModal(hostRoot, api, helpers) {
 					var halfH = Math.max(1.3, Math.min(2.15, sw * 0.34));
 					var dartStroke = Math.max(1.1, Math.min(1.65, sw * 0.27)).toFixed(2);
 					var dartD = 'M -9.2,0 L 1.9,0 M -0.6,' + (-halfH).toFixed(2) + ' L 3.1,0 L -0.6,' + halfH.toFixed(2);
-					var durSec = dartCycleDuration(e.bps);
-					var dartCount = 5;
+					var approxLen = Math.hypot(x2 - x1, ty - sy) * 1.05;
+					var durSec = dartCycleDuration(e.bps, approxLen);
+					var dartCount = Math.max(6, Math.min(10, Math.round(approxLen / 74)));
 					var dartLayer = svgNode('g', { class: 'mf-cg-darts' });
 					for (var di = 0; di < dartCount; di++) {
 						var dart = svgNode('path', {
@@ -1672,21 +1672,14 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		poolFill.style.width = Math.max(pct > 0 ? 2 : 0, pct).toFixed(1) + '%';
 		setText(poolBox.sub, total.toLocaleString() + ' / ' + max.toLocaleString());
 
-		// #40: accurate active-client count vs total connections
-		var clientCnt = sum.client_count;
-		if (clientCnt != null)
-			setText(devSecLabel, '按连接端点聚合 · 活跃终端 ' + clientCnt + ' 台 · 点击筛选');
-		else
-			setText(devSecLabel, '按连接端点聚合 · 点击筛选');
-
-		// Render device chips (list mode) & active filter indicator (graph mode)
+		// Render slim single-row device pills (list mode) & active filter indicator (graph mode)
 		var chips = [];
 		var allChip = el('button', 'mf-cm-chip' + (!state.ip ? ' is-active' : ''));
 		allChip.type = 'button';
 		add(allChip, [
 			helpers.icon('link', 'mf-cm-chip-ico'),
-			el('span', 'mf-cm-chip-name', '全部连接'),
-			el('strong', 'mf-cm-chip-cnt', total.toLocaleString() + ' 条')
+			el('span', 'mf-cm-chip-name', '全部终端'),
+			el('strong', 'mf-cm-chip-cnt', total.toLocaleString())
 		]);
 		allChip.onclick = function() {
 			state.ip = '';
@@ -1710,7 +1703,6 @@ function createConnectionsModal(hostRoot, api, helpers) {
 				activeDevLabel = dispName;
 			var chip = el('button', 'mf-cm-chip' + (active ? ' is-active' : '') + (d.is_remote ? ' is-remote' : ''));
 			chip.type = 'button';
-			chip.title = dispName + ' (' + d.ip + ') · TCP ' + d.tcp + ' / UDP ' + d.udp;
 			var icName = d.is_remote ? 'globe' : (d.icon || (d.is_router ? 'router' : helpers.guessIcon(d.name)));
 			var barFill = el('span', 'mf-cm-chip-bar-fill');
 			barFill.style.width = Math.max(8, Math.round((d.count / maxDevCnt) * 100)) + '%';
@@ -1718,7 +1710,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 				add(el('span', 'mf-cm-chip-top'), [
 					helpers.icon(icName, 'mf-cm-chip-ico'),
 					el('span', 'mf-cm-chip-name', dispName),
-					el('strong', 'mf-cm-chip-cnt', d.count + ' 条')
+					el('strong', 'mf-cm-chip-cnt', String(d.count))
 				]),
 				add(el('span', 'mf-cm-chip-bar'), [barFill])
 			]);
