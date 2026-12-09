@@ -469,10 +469,6 @@ function resolve_wans(cfg_wan, dump_list, fw_zones, opts) {
 		selected_set[n] = true;
 
 	sort(selected_names, (a, b) => {
-		let ua = by_name[a]?.up ? 0 : 1;
-		let ub = by_name[b]?.up ? 0 : 1;
-		if (ua != ub)
-			return ua - ub;
 		let ma = type(by_name[a]?.metric) == 'int' ? by_name[a].metric : 999999;
 		let mb = type(by_name[b]?.metric) == 'int' ? by_name[b].metric : 999999;
 		if (ma != mb)

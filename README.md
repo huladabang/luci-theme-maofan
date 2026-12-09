@@ -163,6 +163,8 @@ config main 'main'
   - 这是内核硬件流卸载（如 MT7986 PPE/WED）或 SFE 快速路径绕过 `pppoe-wan` / 回写 `nf_conntrack` 计数失真导致的底层现象，并非仪表盘统计错误。如需精准实时速率与单设备流量统计，可关闭硬件流卸载（仅保留软件卸载或关闭加速）并安装 `nlbwmon`。
 - **GL.iNet 等 Wi-Fi 7 MLO 设备上出现 LuCI 频繁掉线？**
   - 部分旧版 `rpcd-mod-iwinfo` 查询 `mld-*` 接口会触发段错误。`v1.2.0` 起 `wifi_query='auto'` 会自动检测并切换为独立的 `/usr/bin/iwinfo` CLI 模式；若固件接口命名特殊，也可手动执行 `uci set maofan.main.wifi_query='cli' && uci commit maofan && /etc/init.d/maofan-collector restart`。
+- **旁路由使用 eBPF / tproxy 代理内核（如 dae / honk-core）时，客户端下载速率为 0？**
+  - 部分 eBPF 数据面代理的回程流量直接交回客户端，不经过内核 `conntrack` 与 `netfilter` 计数路径，因此基于内核统计的单设备下载速率可能恒为 0（顶部实时流量波形读取物理网卡计数器仍保持正常）。
 
 ---
 
