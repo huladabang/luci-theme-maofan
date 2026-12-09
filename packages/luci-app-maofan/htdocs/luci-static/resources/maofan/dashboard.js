@@ -32,6 +32,8 @@ var ICONS = {
 	check: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 12.5l2.3 2.3 4.7-4.8',
 	alert: 'M12 3L2.5 19.5h19L12 3zM12 9.5v4.5M12 17h.01',
 	info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01',
+	sort: 'M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3',
+	chevDown: 'M6 9l6 6 6-6',
 	settings: 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'
 };
 
@@ -495,8 +497,180 @@ function createTrafficChart(container) {
 
 		var n = rows.length;
 		var slotW = W / n;
-		var barW = mode === 'today' ? Math.max(5, Math.min(9, slotW * 0.34)) : 18;
-		var gapW = mode === 'today' ? 1.5 : 4;
+
+		function showTipAt(idx, cx, rx, tx) {
+			tooltip.replaceChildren(
+				el('div', 'mf-tip-time', tipTitles[idx]),
+				add(el('div', 'mf-tip-row'), [el('i', 'mf-tip-dot down'), el('span', '', '下载'), el('strong', '', core.bytes(rx))]),
+				add(el('div', 'mf-tip-row'), [el('i', 'mf-tip-dot up'), el('span', '', '上传'), el('strong', '', core.bytes(tx))]),
+				add(el('div', 'mf-tip-row mf-tip-total'), [el('span', '', '全家合计'), el('strong', '', core.bytes(rx + tx))])
+			);
+			tooltip.style.display = '';
+			var leftPct = (cx / 720) * 100;
+			tooltip.style.left = leftPct > 68 ? '' : (leftPct + '%');
+			tooltip.style.right = leftPct > 68 ? ((100 - leftPct) + '%') : '';
+			tooltip.classList.toggle('is-right', leftPct > 68);
+		}
+
+		// Monotone cubic Hermite spline (Fritsch-Carlson): silky smooth and never overshoots below 0
+		function buildSmoothPath(pts) {
+			if (!pts.length) return '';
+			if (pts.length === 1) return 'M' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
+			var m = [];
+			var d = [];
+			for (var i = 0; i < pts.length - 1; i++) {
+				var dx = pts[i + 1].x - pts[i].x || 1;
+				d.push((pts[i + 1].y - pts[i].y) / dx);
+			}
+			m.push(d[0]);
+			for (var j = 1; j < pts.length - 1; j++) {
+				if (d[j - 1] * d[j] <= 0)
+					m.push(0);
+				else
+					m.push((d[j - 1] + d[j]) / 2);
+			}
+			m.push(d[d.length - 1]);
+			for (var k = 0; k < d.length; k++) {
+				if (d[k] === 0) {
+					m[k] = 0;
+					m[k + 1] = 0;
+				} else {
+					var a = m[k] / d[k], b = m[k + 1] / d[k];
+					var s = a * a + b * b;
+					if (s > 9) {
+						var t = 3 / Math.sqrt(s);
+						m[k] = t * a * d[k];
+						m[k + 1] = t * b * d[k];
+					}
+				}
+			}
+			var path = 'M' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
+			for (var p = 0; p < pts.length - 1; p++) {
+				var step = (pts[p + 1].x - pts[p].x) / 3;
+				var cp1x = pts[p].x + step;
+				var cp1y = Math.max(Y0, Math.min(Y1, pts[p].y + m[p] * step));
+				var cp2x = pts[p + 1].x - step;
+				var cp2y = Math.max(Y0, Math.min(Y1, pts[p + 1].y - m[p + 1] * step));
+				path += 'C' + cp1x.toFixed(1) + ',' + cp1y.toFixed(1) +
+					' ' + cp2x.toFixed(1) + ',' + cp2y.toFixed(1) +
+					' ' + pts[p + 1].x.toFixed(1) + ',' + pts[p + 1].y.toFixed(1);
+			}
+			return path;
+		}
+
+		if (mode === 'today') {
+			// Option C: 24h Today uses smooth monotone area curves drawn up to current hour
+			var lastActive = (curIdx >= 0 && curIdx < n) ? curIdx : (n - 1);
+			for (var hi = n - 1; hi > lastActive; hi--) {
+				if (rows[hi][0] > 0 || rows[hi][1] > 0) {
+					lastActive = hi;
+					break;
+				}
+			}
+			var rxPts = [], txPts = [];
+			for (var idx = 0; idx <= lastActive; idx++) {
+				var cx = X0 + slotW * (idx + 0.5);
+				var ry = Y1 - (rows[idx][0] / maxBytes) * H;
+				var ty = Y1 - (rows[idx][1] / maxBytes) * H;
+				rxPts.push({ x: cx, y: Math.max(Y0, Math.min(Y1, ry)) });
+				txPts.push({ x: cx, y: Math.max(Y0, Math.min(Y1, ty)) });
+			}
+
+			var guideLine = svgNode('line', {
+				y1: Y0, y2: Y1, stroke: 'var(--mf-muted)', 'stroke-dasharray': '3,3', 'stroke-width': 1, opacity: '0.6'
+			});
+			guideLine.style.display = 'none';
+			var dotRx = svgNode('circle', { r: 4, fill: 'var(--mf-down)', stroke: 'var(--mf-card)', 'stroke-width': 2 });
+			var dotTx = svgNode('circle', { r: 4, fill: 'var(--mf-up)', stroke: 'var(--mf-card)', 'stroke-width': 2 });
+			dotRx.style.display = 'none';
+			dotTx.style.display = 'none';
+
+			[[rxPts, 'url(#mf-grad-down)', 'var(--mf-down)'], [txPts, 'url(#mf-grad-up)', 'var(--mf-up)']].forEach(function(series) {
+				var pts = series[0];
+				if (!pts.length) return;
+				var lineD = buildSmoothPath(pts);
+				if (pts.length >= 2) {
+					var areaD = lineD + 'L' + pts[pts.length - 1].x.toFixed(1) + ',' + Y1 + 'L' + pts[0].x.toFixed(1) + ',' + Y1 + 'Z';
+					areaLayer.appendChild(svgNode('path', { d: areaD, fill: series[1] }));
+				}
+				lineLayer.appendChild(svgNode('path', {
+					d: lineD,
+					fill: 'none',
+					stroke: series[2],
+					'stroke-width': 2.2,
+					'stroke-linejoin': 'round',
+					'stroke-linecap': 'round'
+				}));
+				if (pts.length === 1) {
+					lineLayer.appendChild(svgNode('circle', { cx: pts[0].x.toFixed(1), cy: pts[0].y.toFixed(1), r: 3.2, fill: series[2] }));
+				}
+			});
+			lineLayer.appendChild(guideLine);
+			lineLayer.appendChild(dotRx);
+			lineLayer.appendChild(dotTx);
+
+			rows.forEach(function(pair, i) {
+				var cx = X0 + slotW * (i + 0.5);
+				if (labels[i]) {
+					var xl = svgNode('text', {
+						x: cx.toFixed(1),
+						y: 204,
+						'font-size': 11,
+						'text-anchor': 'middle',
+						fill: i === curIdx ? 'var(--mf-ink)' : 'var(--mf-muted)',
+						'font-weight': i === curIdx ? '650' : '400'
+					});
+					xl.textContent = labels[i];
+					axisLayer.appendChild(xl);
+				}
+				var hit = svgNode('rect', {
+					x: (X0 + slotW * i).toFixed(1),
+					y: Y0 - 4,
+					width: slotW.toFixed(1),
+					height: H + 30,
+					fill: 'transparent',
+					class: 'mf-bar-hover-slot'
+				});
+				function focusHour() {
+					guideLine.setAttribute('x1', cx.toFixed(1));
+					guideLine.setAttribute('x2', cx.toFixed(1));
+					guideLine.style.display = '';
+					if (i <= lastActive) {
+						dotRx.setAttribute('cx', cx.toFixed(1));
+						dotRx.setAttribute('cy', rxPts[i].y.toFixed(1));
+						dotTx.setAttribute('cx', cx.toFixed(1));
+						dotTx.setAttribute('cy', txPts[i].y.toFixed(1));
+						dotRx.style.display = '';
+						dotTx.style.display = '';
+					} else {
+						dotRx.style.display = 'none';
+						dotTx.style.display = 'none';
+					}
+					showTipAt(i, cx, pair[0], pair[1]);
+				}
+				hit.addEventListener('mouseenter', focusHour);
+				hit.addEventListener('click', focusHour);
+				lineLayer.appendChild(hit);
+			});
+
+			if (peak <= 0) {
+				var emptyToday = svgNode('text', { x: 380, y: 102, 'font-size': 12, 'text-anchor': 'middle', fill: 'var(--mf-muted)' });
+				emptyToday.textContent = '今日按小时统计已启动，随家庭流量自动累积';
+				axisLayer.appendChild(emptyToday);
+			}
+
+			svg.onmouseleave = function() {
+				guideLine.style.display = 'none';
+				dotRx.style.display = 'none';
+				dotTx.style.display = 'none';
+				tooltip.style.display = 'none';
+			};
+			return;
+		}
+
+		// 7-day discrete totals remain clean rounded bars
+		var barW = 18;
+		var gapW = 4;
 
 		var hoverBg = svgNode('rect', {
 			y: Y0 - 2,
@@ -511,17 +685,7 @@ function createTrafficChart(container) {
 		function showSlot(idx, cx, rx, tx) {
 			hoverBg.setAttribute('x', (X0 + slotW * idx + 2).toFixed(1));
 			hoverBg.style.display = '';
-			tooltip.replaceChildren(
-				el('div', 'mf-tip-time', tipTitles[idx]),
-				add(el('div', 'mf-tip-row'), [el('i', 'mf-tip-dot down'), el('span', '', '下载'), el('strong', '', core.bytes(rx))]),
-				add(el('div', 'mf-tip-row'), [el('i', 'mf-tip-dot up'), el('span', '', '上传'), el('strong', '', core.bytes(tx))]),
-				add(el('div', 'mf-tip-row mf-tip-total'), [el('span', '', '全家合计'), el('strong', '', core.bytes(rx + tx))])
-			);
-			tooltip.style.display = '';
-			var leftPct = (cx / 720) * 100;
-			tooltip.style.left = leftPct > 68 ? '' : (leftPct + '%');
-			tooltip.style.right = leftPct > 68 ? ((100 - leftPct) + '%') : '';
-			tooltip.classList.toggle('is-right', leftPct > 68);
+			showTipAt(idx, cx, rx, tx);
 		}
 
 		rows.forEach(function(pair, idx) {
@@ -536,7 +700,7 @@ function createTrafficChart(container) {
 				y: (Y1 - rxH).toFixed(1),
 				width: barW.toFixed(1),
 				height: rxH.toFixed(1),
-				rx: mode === 'today' ? 2 : 4,
+				rx: 4,
 				fill: rx > 0 ? 'var(--mf-down)' : 'var(--mf-border)',
 				opacity: rx > 0 ? '0.92' : '0.45'
 			}));
@@ -545,7 +709,7 @@ function createTrafficChart(container) {
 				y: (Y1 - txH).toFixed(1),
 				width: barW.toFixed(1),
 				height: txH.toFixed(1),
-				rx: mode === 'today' ? 2 : 4,
+				rx: 4,
 				fill: tx > 0 ? 'var(--mf-up)' : 'var(--mf-border)',
 				opacity: tx > 0 ? '0.88' : '0.45'
 			}));
@@ -578,7 +742,7 @@ function createTrafficChart(container) {
 
 		if (peak <= 0) {
 			var emptyNote = svgNode('text', { x: 380, y: 102, 'font-size': 12, 'text-anchor': 'middle', fill: 'var(--mf-muted)' });
-			emptyNote.textContent = mode === 'today' ? '今日按小时统计已启动，随家庭流量自动累积' : '近 7 天统计已启动，随家庭流量自动累积';
+			emptyNote.textContent = '近 7 天统计已启动，随家庭流量自动累积';
 			axisLayer.appendChild(emptyNote);
 		}
 
@@ -771,7 +935,7 @@ function mount(root, api) {
 
 	var css = document.createElement('link');
 	css.rel = 'stylesheet';
-	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-8';
+	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-9';
 	document.head.appendChild(css);
 	root.classList.add('mf-dashboard');
 
@@ -781,8 +945,20 @@ function mount(root, api) {
 	});
 	observer.observe(document.body, { childList: true, subtree: true });
 
+	function closeSortMenu() {
+		if (ui && ui.sortWrap)
+			ui.sortWrap.classList.remove('is-open');
+	}
+
+	function onDocClick(ev) {
+		if (ui && ui.sortWrap && ui.sortWrap.classList.contains('is-open') && !ui.sortWrap.contains(ev.target))
+			closeSortMenu();
+	}
+	document.addEventListener('click', onDocClick);
+
 	function onKeyDown(ev) {
 		if (ev.key === 'Escape') {
+			closeSortMenu();
 			if (settingsModal && settingsModal.isOpen())
 				settingsModal.close();
 			else if (updateModal && updateModal.isOpen())
@@ -819,6 +995,7 @@ function mount(root, api) {
 		observer.disconnect();
 		document.removeEventListener('visibilitychange', onVisibilityChange);
 		document.removeEventListener('keydown', onKeyDown);
+		document.removeEventListener('click', onDocClick);
 		window.removeEventListener('maofan-open-settings', onOpenSettingsEvent);
 		if (settingsModal)
 			settingsModal.close();
@@ -1965,21 +2142,48 @@ function mount(root, api) {
 			showAllDevices = false;
 			if (latest) updateView(latest);
 		};
-		// #36: Client sort switcher (remembered in localStorage)
+		// #36: Compact sort dropdown button (replaces bulky 3-segment strip)
+		var SORT_OPTS = [
+			['rate', '按速率', '按实时速率', '活跃优先 · 待机防跳动'],
+			['traffic', '按流量', '按累计流量', '按今日 / 本月总流量降序'],
+			['name', '按名称', '按设备名称', '字母顺序固定不变']
+		];
+		var sortLabelEl = el('span', '', '按速率');
+		var sortTrigger = add(el('button', 'mf-sort-trigger'), [
+			icon('sort', 'mf-sort-ico'),
+			sortLabelEl,
+			icon('chevDown', 'mf-sort-chev')
+		]);
+		sortTrigger.type = 'button';
+		sortTrigger.title = '切换客户端排序方式';
+		var sortMenu = el('div', 'mf-sort-menu');
+		var sortWrap = add(el('div', 'mf-sort-wrap'), [sortTrigger, sortMenu]);
 		var sortBtns = {};
-		var sortSeg = el('div', 'mf-seg mf-seg-xs mf-client-sort');
-		[['rate', '按速率', '按实时速率排序（低于 10 KB/s 待机设备按流量稳定排列）'], ['traffic', '按流量', '按当前周期累计流量降序排列'], ['name', '按名称', '按设备名称固定顺序排列']].forEach(function(item) {
-			var b = el('button', 'mf-seg-btn' + (clientSortMode === item[0] ? ' is-active' : ''), item[1]);
-			b.type = 'button';
-			b.title = item[2];
-			b.onclick = function() {
+		SORT_OPTS.forEach(function(item) {
+			var checkMark = el('span', 'mf-sort-check', '✓');
+			var optBtn = add(el('button', 'mf-sort-opt' + (clientSortMode === item[0] ? ' is-active' : '')), [
+				add(el('span', 'mf-sort-opt-main'), [
+					el('strong', '', item[2]),
+					el('span', 'mf-sort-opt-sub', item[3])
+				]),
+				checkMark
+			]);
+			optBtn.type = 'button';
+			optBtn.onclick = function(ev) {
+				ev.stopPropagation();
 				clientSortMode = item[0];
 				try { localStorage.setItem('maofan.clientSort', clientSortMode); } catch (e) {}
+				sortWrap.classList.remove('is-open');
 				if (latest) updateView(latest);
 			};
-			sortBtns[item[0]] = b;
-			sortSeg.appendChild(b);
+			sortBtns[item[0]] = { btn: optBtn, shortLabel: item[1] };
+			sortMenu.appendChild(optBtn);
 		});
+		sortTrigger.onclick = function(ev) {
+			ev.stopPropagation();
+			sortWrap.classList.toggle('is-open');
+		};
+
 		var periodBtnToday = el('button', 'mf-seg-btn is-active', '今日');
 		periodBtnToday.type = 'button';
 		periodBtnToday.onclick = function() {
@@ -1993,7 +2197,7 @@ function mount(root, api) {
 			if (latest) updateView(latest);
 		};
 		var devHeadRight = add(el('div', 'mf-dev-head-right'), [
-			sortSeg,
+			sortWrap,
 			add(el('div', 'mf-seg mf-seg-xs'), [periodBtnToday, periodBtnMonth])
 		]);
 		var wifiFilterText = el('span', '', '');
@@ -2234,7 +2438,8 @@ function mount(root, api) {
 			devicesCard: devicesCard,
 			tabOnlineBtn: tabOnlineBtn,
 			tabOfflineBtn: tabOfflineBtn,
-			sortSeg: sortSeg,
+			sortWrap: sortWrap,
+			sortLabelEl: sortLabelEl,
 			sortBtns: sortBtns,
 			wifiFilterBar: wifiFilterBar,
 			wifiFilterText: wifiFilterText,
@@ -2524,6 +2729,8 @@ function mount(root, api) {
 		if (isWide) {
 			ui.portsDivider.style.display = 'none';
 			ui.usbStripEl.style.display = 'none';
+			ui.ethStripEl.style.flex = '';
+			ui.usbStripEl.style.flex = '';
 			var allNodes = ethList.concat(usbList).map(function(p) { return makePortNode(p, true); });
 			ui.ethStripEl.replaceChildren.apply(ui.ethStripEl, allNodes);
 		} else {
@@ -2531,10 +2738,14 @@ function mount(root, api) {
 			if (usbList.length) {
 				ui.portsDivider.style.display = '';
 				ui.usbStripEl.style.display = '';
+				ui.ethStripEl.style.flex = ethList.length + ' 1 ' + (ethList.length * 68) + 'px';
+				ui.usbStripEl.style.flex = usbList.length + ' 1 ' + (usbList.length * 68) + 'px';
 				ui.usbStripEl.replaceChildren.apply(ui.usbStripEl, usbList.map(function(p) { return makePortNode(p, false); }));
 			} else {
 				ui.portsDivider.style.display = 'none';
 				ui.usbStripEl.style.display = 'none';
+				ui.ethStripEl.style.flex = '1 1 100%';
+				ui.usbStripEl.style.flex = '';
 			}
 		}
 	}
@@ -2985,11 +3196,13 @@ function mount(root, api) {
 		ui.tabOnlineBtn.classList.toggle('is-active', clientTabMode === 'online');
 		ui.tabOfflineBtn.classList.toggle('is-active', clientTabMode === 'offline');
 		Object.keys(ui.sortBtns).forEach(function(k) {
-			ui.sortBtns[k].classList.toggle('is-active', clientSortMode === k);
+			ui.sortBtns[k].btn.classList.toggle('is-active', clientSortMode === k);
 		});
+		if (ui.sortBtns[clientSortMode])
+			setText(ui.sortLabelEl, ui.sortBtns[clientSortMode].shortLabel);
 
 		var isOfflineTab = clientTabMode === 'offline';
-		ui.sortSeg.style.display = isOfflineTab ? 'none' : '';
+		ui.sortWrap.style.display = isOfflineTab ? 'none' : '';
 		var activeList = isOfflineTab ? offlineList : onlineList;
 		if (!isOfflineTab && wifiFilter) {
 			activeList = onlineList.filter(function(item) {

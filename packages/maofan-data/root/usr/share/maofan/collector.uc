@@ -226,8 +226,10 @@ let wan_latencies = {};
 let gateway_latency_ms = null;
 let gateway_latency_ip = null;
 
-// Built-in conntrack per-device traffic fallback (zero extra dependencies when nlbwmon is absent)
-const CT_POLL_INTERVAL = 6;
+// Built-in conntrack per-device live rate + fallback accounting
+// Live rates update every 3s (6s/9s under high conntrack load) even when nlbwmon is active,
+// eliminating nlbwmon's 30s refresh lag while keeping nlbwmon for accurate daily/monthly totals.
+const CT_LIVE_INTERVAL = 3;
 const CT_DEVICE_INTERVAL = 12;
 let accounting_source = 'none';
 let nlbw_probe_done = false;
@@ -236,7 +238,11 @@ let last_nlbw_check_mono = -300;
 let ct_enabled_tried = false;
 const ct_flow_baselines = {};
 let ct_totals = {};
-let ct_last_poll_mono = -CT_POLL_INTERVAL;
+let ct_live_initialized = false;
+let ct_live_ready = false;
+let ct_live_interval = CT_LIVE_INTERVAL;
+let ct_last_poll_mono = -CT_LIVE_INTERVAL;
+let ct_live_prev_mono = null;
 let lan_ip_to_mac = {};
 let lan_self_ip = null;
 let lan_self_ips = {};
@@ -556,7 +562,7 @@ function poll_known_clients(now_ts) {
 	return changed;
 }
 
-function poll_conntrack_accounting(mono) {
+function poll_conntrack_accounting(mono, now) {
 	if (!fs.access('/proc/net/nf_conntrack'))
 		return false;
 	if (!ct_enabled_tried) {
@@ -569,7 +575,9 @@ function poll_conntrack_accounting(mono) {
 	if (!raw)
 		return false;
 
+	let is_warmup = !ct_live_initialized;
 	let has_any_bytes = false;
+	let step_deltas = {};
 	let ct_canon_cache = {};
 	let ct_canon = (ip) => {
 		if (!ip)
@@ -639,18 +647,78 @@ function poll_conntrack_accounting(mono) {
 		}
 
 		let fkey = proto + '|' + s1k + '|' + sp1 + '|' + d1k + '|' + dp1;
-		let delta = sample_conntrack_flow(ct_flow_baselines, fkey, rx, tx, mono);
+		let prior = ct_flow_baselines[fkey];
+		let drx = 0, dtx = 0;
+		if (is_warmup) {
+			sample_conntrack_flow(ct_flow_baselines, fkey, rx, tx, mono);
+		} else if (!prior) {
+			// New flow started after warmup: count its bytes unless implausibly huge (>2GB in one tick)
+			ct_flow_baselines[fkey] = [rx, tx, mono];
+			drx = (rx > 0 && rx <= 2147483648) ? rx : 0;
+			dtx = (tx > 0 && tx <= 2147483648) ? tx : 0;
+		} else if (rx < prior[0] || tx < prior[1]) {
+			// Counter reset (e.g. nlbwmon periodic reset-on-read): use post-reset bytes as delta
+			ct_flow_baselines[fkey] = [rx, tx, mono];
+			drx = (rx >= prior[0]) ? (rx - prior[0]) : ((rx > 0 && rx <= 2147483648) ? rx : 0);
+			dtx = (tx >= prior[1]) ? (tx - prior[1]) : ((tx > 0 && tx <= 2147483648) ? tx : 0);
+		} else {
+			let delta = sample_conntrack_flow(ct_flow_baselines, fkey, rx, tx, mono);
+			drx = delta[0];
+			dtx = delta[1];
+		}
 
 		if (!ct_totals[mac])
 			ct_totals[mac] = { rx: 0, tx: 0 };
-		if (delta[0] > 0)
-			ct_totals[mac].rx += delta[0];
-		if (delta[1] > 0)
-			ct_totals[mac].tx += delta[1];
+		if (drx > 0) ct_totals[mac].rx += drx;
+		if (dtx > 0) ct_totals[mac].tx += dtx;
+		if (!step_deltas[mac])
+			step_deltas[mac] = [0, 0];
+		step_deltas[mac][0] += drx;
+		step_deltas[mac][1] += dtx;
 	}
 	prune_conntrack_flows(ct_flow_baselines, mono);
 	let acct_now = trim(fs.readfile('/proc/sys/net/netfilter/nf_conntrack_acct') ?? '');
-	return has_any_bytes || acct_now == '1';
+	let ok = has_any_bytes || acct_now == '1';
+	if (ok) {
+		if (!is_warmup && ct_live_prev_mono != null) {
+			let dt_live = mono - ct_live_prev_mono;
+			if (dt_live >= 1.0 && dt_live <= 60.0) {
+				let touched = {};
+				for (let mac, pair in step_deltas) {
+					touched[mac] = true;
+					let rx_rate = int(pair[0] / dt_live + 0.5);
+					let tx_rate = int(pair[1] / dt_live + 0.5);
+					let entry = devices[mac] ?? { rx: 0, tx: 0, history: [], seen: now };
+					entry.rx = rx_rate;
+					entry.tx = tx_rate;
+					entry.seen = now;
+					push(entry.history, [rx_rate, tx_rate]);
+					while (length(entry.history) > DEVICE_HISTORY_POINTS)
+						shift(entry.history);
+					devices[mac] = entry;
+				}
+				// Decay active devices with zero new bytes this tick smoothly back to 0
+				for (let mac, entry in devices) {
+					if (touched[mac])
+						continue;
+					if ((now - (entry.seen ?? 0)) > DEVICE_TTL)
+						continue;
+					if ((entry.rx ?? 0) > 0 || (entry.tx ?? 0) > 0 || length(entry.history ?? []) > 0) {
+						entry.rx = 0;
+						entry.tx = 0;
+						push(entry.history, [0, 0]);
+						while (length(entry.history) > DEVICE_HISTORY_POINTS)
+							shift(entry.history);
+					}
+				}
+				device_updated = now;
+				ct_live_ready = true;
+			}
+		}
+		ct_live_initialized = true;
+		ct_live_prev_mono = mono;
+	}
+	return ok;
 }
 
 function clone_ct_totals() {
@@ -799,7 +867,7 @@ function write_history(now, mono, primary_name) {
 		wan_latest: wan_latest,
 		wan_samples: wan_samples,
 		accounting_source: accounting_source,
-		device_interval: accounting_source == 'conntrack' ? CT_DEVICE_INTERVAL : DEVICE_INTERVAL,
+		device_interval: ct_live_ready ? ct_live_interval : (accounting_source == 'conntrack' ? CT_DEVICE_INTERVAL : DEVICE_INTERVAL),
 		device_updated: device_updated,
 		devices: exported_devices
 	};
@@ -905,6 +973,8 @@ while (running) {
 	if (mono != null && (!nlbw_probe_done || (!nlbw_available && (mono - last_nlbw_check_mono) >= 300))) {
 		last_nlbw_check_mono = mono;
 		nlbw_probe_done = true;
+		if (!length(keys(lan_ip_to_mac)))
+			poll_known_clients(now);
 		let probe = read_nlbw_totals();
 		if (probe != null) {
 			if (accounting_source != 'nlbwmon') {
@@ -915,22 +985,24 @@ while (running) {
 			accounting_source = 'nlbwmon';
 		} else {
 			nlbw_available = false;
-			if (!length(keys(lan_ip_to_mac)))
-				poll_known_clients(now);
-			if (poll_conntrack_accounting(mono)) {
+			if (poll_conntrack_accounting(mono, now)) {
 				accounting_source = 'conntrack';
 				ct_last_poll_mono = mono;
 			}
 		}
 	}
 
-	// In built-in conntrack fallback mode, sample /proc/net/nf_conntrack every 6s (or 15s under heavy load)
-	if (!nlbw_available && mono != null) {
+	// Dual-track live per-device rates: sample /proc/net/nf_conntrack every 3s (6s/9s under high load)
+	// even when nlbwmon is active, so client speeds respond in real time alongside WAN speed.
+	if (mono != null) {
 		let ct_cnt = read_num('/proc/sys/net/netfilter/nf_conntrack_count') ?? 0;
-		let ct_gap = ct_cnt > 5000 ? 15 : CT_POLL_INTERVAL;
+		let ct_gap = ct_cnt > 6000 ? 9 : (ct_cnt > 3500 ? 6 : CT_LIVE_INTERVAL);
+		ct_live_interval = ct_gap;
 		if ((mono - ct_last_poll_mono) >= ct_gap) {
+			if (!length(keys(lan_ip_to_mac)))
+				poll_known_clients(now);
 			ct_last_poll_mono = mono;
-			if (poll_conntrack_accounting(mono))
+			if (poll_conntrack_accounting(mono, now) && !nlbw_available)
 				accounting_source = 'conntrack';
 		}
 	}
@@ -946,7 +1018,7 @@ while (running) {
 				nlbw_available = false;
 				prev_totals = null;
 				prev_totals_mono = null;
-				if (poll_conntrack_accounting(mono)) {
+				if (poll_conntrack_accounting(mono, now)) {
 					accounting_source = 'conntrack';
 					totals = clone_ct_totals();
 				}
@@ -968,26 +1040,30 @@ while (running) {
 					for (let mac, cur in totals) {
 						let before = prev_totals[mac];
 						if (!before) {
-							if (!devices[mac])
-								devices[mac] = { rx: null, tx: null, history: [], seen: now };
-							else
-								devices[mac].seen = now;
+							if (!ct_live_ready) {
+								if (!devices[mac])
+									devices[mac] = { rx: null, tx: null, history: [], seen: now };
+								else
+									devices[mac].seen = now;
+							}
 							continue;
 						}
 						let drx = cur.rx - before.rx;
 						let dtx = cur.tx - before.tx;
 						if (drx < 0 || dtx < 0)
 							continue;
-						let rx_rate = int(drx / dt_dev + 0.5);
-						let tx_rate = int(dtx / dt_dev + 0.5);
-						let entry = devices[mac] ?? { rx: null, tx: null, history: [], seen: now };
-						entry.rx = rx_rate;
-						entry.tx = tx_rate;
-						entry.seen = now;
-						push(entry.history, [rx_rate, tx_rate]);
-						while (length(entry.history) > DEVICE_HISTORY_POINTS)
-							shift(entry.history);
-						devices[mac] = entry;
+						if (!ct_live_ready) {
+							let rx_rate = int(drx / dt_dev + 0.5);
+							let tx_rate = int(dtx / dt_dev + 0.5);
+							let entry = devices[mac] ?? { rx: null, tx: null, history: [], seen: now };
+							entry.rx = rx_rate;
+							entry.tx = tx_rate;
+							entry.seen = now;
+							push(entry.history, [rx_rate, tx_rate]);
+							while (length(entry.history) > DEVICE_HISTORY_POINTS)
+								shift(entry.history);
+							devices[mac] = entry;
+						}
 
 						if (drx > 0 || dtx > 0) {
 							let acc = day_bucket[mac] ?? [0, 0];
@@ -997,7 +1073,8 @@ while (running) {
 							day_changed = true;
 						}
 					}
-					device_updated = now;
+					if (!ct_live_ready)
+						device_updated = now;
 					if (day_changed) {
 						daily_dirty = true;
 						need_daily_write = true;
