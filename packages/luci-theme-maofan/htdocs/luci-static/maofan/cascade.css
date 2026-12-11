@@ -134,13 +134,12 @@ header .brand:hover {
 }
 
 .mf-brand-name {
-	font-size: 24px;
+	font-size: 22px;
 	font-weight: 800;
 	letter-spacing: -0.6px;
 	color: var(--mf-ink);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 .mf-brand-pill {
@@ -1553,6 +1552,22 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	box-shadow: none;
 }
 
+/* Joined text fields and their trailing actions. */
+.cbi-dynlist > .add-item > input.cbi-input-text,
+.control-group > input.cbi-input-password {
+	border-radius: 9px 0 0 9px;
+}
+
+.cbi-dynlist > .add-item > .cbi-button-add,
+.control-group:has(> input.cbi-input-password) > .cbi-button-neutral,
+.cbi-dynlist > .item::after {
+	align-content: center;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	border-radius: 0 9px 9px 0;
+}
+
 /* Mobile Responsive Shell */
 @media (max-width: 800px) {
 	body > header {
@@ -1570,14 +1585,14 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 		margin: 0;
 		width: auto;
 		justify-content: flex-start;
-		padding: 6px 134px 6px 0;
+		padding: 6px 168px 6px 0;
 		border-bottom: 0;
 	}
 	.mf-brand-wrap {
 		padding-right: 25px;
 	}
 	.mf-brand-name {
-		font-size: 20px;
+		font-size: 18px;
 	}
 	.mf-brand-pill {
 		top: -6px;
