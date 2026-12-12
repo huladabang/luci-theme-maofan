@@ -1725,18 +1725,27 @@ html[data-darkmode="true"] .mf-cm-box.is-pool .mf-cm-bar {
 }
 
 .mf-cm-devices {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 6px;
 	overflow-x: auto;
-	padding: 0 0 4px;
+	padding: 0 1px 4px;
 	scrollbar-width: none;
-	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
-	mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
+	-webkit-mask-image: linear-gradient(to right, var(--mf-dev-left, #000), #000 18px, #000 calc(100% - 18px), var(--mf-dev-right, #000));
+	mask-image: linear-gradient(to right, var(--mf-dev-left, #000), #000 18px, #000 calc(100% - 18px), var(--mf-dev-right, #000));
 }
 
 .mf-cm-devices::-webkit-scrollbar {
 	display: none;
+}
+
+.mf-cm-devices.can-scroll-left {
+	--mf-dev-left: transparent;
+}
+
+.mf-cm-devices.can-scroll-right {
+	--mf-dev-right: transparent;
 }
 
 .mf-cm-chip {
@@ -1760,6 +1769,11 @@ html[data-darkmode="true"] .mf-cm-box.is-pool .mf-cm-bar {
 
 .mf-cm-chip:hover {
 	background: var(--mf-card-subtle);
+}
+
+.mf-cm-chip:focus-visible {
+	outline: 2px solid var(--mf-accent);
+	outline-offset: -2px;
 }
 
 .mf-cm-chip.is-active {
@@ -3329,8 +3343,9 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 	justify-items: center;
 	align-items: start;
 	gap: 10px 8px;
+	flex: var(--mf-port-cnt, 1) 1 calc(var(--mf-port-cnt, 1) * 68px);
+	max-width: min(100%, calc(var(--mf-port-cnt, 1) * 116px));
 	min-width: 0;
-	max-width: 100%;
 }
 
 .mf-eth-strip .mf-port-item,
@@ -3491,55 +3506,8 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 }
 
 /* ============================================================================
- * v0.5.2 Strict Hardware Grid Alignment, Wide Ports Mode & Wireless Card
+ * v0.5.2 Strict Hardware Grid Alignment & Wireless Card
  * ============================================================================ */
-
-/* Wide-card adaptive mode for routers with <= 6 total ports (e.g. 4/5-port) */
-.mf-hwports-row.is-wide .mf-eth-strip {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
-	gap: 10px;
-	flex: 1 1 100%;
-}
-
-.mf-port-item.is-wide {
-	flex-direction: row;
-	align-items: center;
-	text-align: left;
-	gap: 10px;
-	padding: 9px 12px;
-	border-radius: 12px;
-	border: 1px solid var(--mf-border);
-	background: var(--mf-card-subtle);
-	max-width: none;
-	flex: none;
-}
-
-.mf-port-item.is-wide.is-up {
-	background: var(--mf-ok-bg);
-	border-color: rgba(37, 184, 101, 0.35);
-}
-
-.mf-port-item.is-wide .mf-port-icon {
-	width: 36px;
-	height: 32px;
-	flex: none;
-}
-
-.mf-port-meta {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	min-width: 0;
-}
-
-.mf-port-item.is-wide .mf-port-name {
-	font-size: 12px;
-}
-
-.mf-port-item.is-wide .mf-port-speed {
-	font-size: 11px;
-}
 
 /* Right bottom column: Hardware + Wireless / Quick Card */
 .mf-col-right-bottom {
@@ -4011,6 +3979,11 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 	border-color: rgba(212, 136, 6, 0.34);
 }
 
+.mf-feat-tile.is-info {
+	background: var(--mf-info-bg);
+	border-color: rgba(24, 163, 186, 0.34);
+}
+
 .mf-feat-tile.is-off {
 	background: transparent;
 	border-style: dashed;
@@ -4033,6 +4006,11 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 
 .mf-feat-tile.is-warn .mf-feat-k {
 	color: var(--mf-warn-fg);
+	opacity: 0.85;
+}
+
+.mf-feat-tile.is-info .mf-feat-k {
+	color: var(--mf-info-fg);
 	opacity: 0.85;
 }
 
@@ -4060,6 +4038,11 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 	box-shadow: 0 0 0 2.5px rgba(212, 136, 6, 0.22);
 }
 
+.mf-feat-tile.is-info .mf-feat-dot {
+	background: var(--mf-accent);
+	box-shadow: 0 0 0 2.5px rgba(24, 163, 186, 0.22);
+}
+
 .mf-feat-tile.is-off .mf-feat-dot {
 	border: 1.5px solid var(--mf-muted);
 	background: transparent;
@@ -4081,6 +4064,10 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 
 .mf-feat-tile.is-warn .mf-feat-v {
 	color: var(--mf-warn-fg);
+}
+
+.mf-feat-tile.is-info .mf-feat-v {
+	color: var(--mf-info-fg);
 }
 
 .mf-feat-tile.is-off .mf-feat-v {
@@ -4302,15 +4289,16 @@ html[data-darkmode="true"] .mf-cg-tooltip {
 	}
 
 	/* Physical ports: clean 4-column grid instead of ragged flex wrap */
-	.mf-hwports-row:not(.is-wide) .mf-eth-strip,
-	.mf-hwports-row:not(.is-wide) .mf-usb-strip {
+	.mf-hwports-row .mf-eth-strip,
+	.mf-hwports-row .mf-usb-strip {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 10px 6px;
 		flex: 1 1 100%;
 		width: 100%;
+		max-width: 100%;
 	}
-	.mf-hwports-row:not(.is-wide) .mf-port-item {
+	.mf-hwports-row .mf-port-item {
 		flex: none;
 		max-width: none;
 		width: 100%;
@@ -4674,6 +4662,7 @@ html[data-darkmode="true"] .mf-upg-log {
 
 /* v1.3.0: #33 backup inline row, #36 client sort, #31 clickable Wi-Fi client filter */
 .mf-set-backup-row {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 6px;
@@ -4683,8 +4672,66 @@ html[data-darkmode="true"] .mf-upg-log {
 	color: var(--mf-muted);
 }
 
-.mf-set-backup-lbl {
+.mf-set-backup-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-right: auto;
+}
+
+.mf-set-help-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: none;
+	border-radius: 999px;
+	background: transparent;
 	color: var(--mf-muted);
+	cursor: pointer;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mf-set-help-btn:hover,
+.mf-set-help-btn.is-active {
+	background: var(--mf-info-bg);
+	color: var(--mf-accent);
+}
+
+.mf-set-help-btn:focus-visible {
+	outline: 2px solid var(--mf-accent);
+	outline-offset: 1px;
+}
+
+.mf-set-help-ico {
+	width: 14px;
+	height: 14px;
+}
+
+.mf-set-help-pop {
+	position: absolute;
+	bottom: calc(100% + 8px);
+	left: 0;
+	z-index: 20;
+	width: min(320px, 100%);
+	padding: 9px 12px;
+	border-radius: 10px;
+	border: 1px solid var(--mf-border);
+	background: var(--mf-card);
+	color: var(--mf-ink);
+	font-size: 12px;
+	line-height: 1.55;
+	box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+
+.mf-set-help-pop[hidden] {
+	display: none;
+}
+
+html[data-darkmode="true"] .mf-set-help-pop {
+	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 .mf-dev-head-right {

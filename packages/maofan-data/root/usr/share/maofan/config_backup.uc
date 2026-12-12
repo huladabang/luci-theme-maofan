@@ -30,14 +30,58 @@ const ALLOWED_ACCESS = {
 let action = ARGV[0] ?? 'export';
 let cfg = cursor();
 
-if (action == 'export') {
+function utf8_truncate(s, max_chars) {
+	if (type(s) != 'string' || !length(s))
+		return '';
+	let len = length(s);
+	let i = 0, chars = 0;
+	while (i < len && chars < max_chars) {
+		let b = ord(s, i);
+		let step = (b & 0x80) == 0 ? 1 : ((b & 0xE0) == 0xC0 ? 2 : ((b & 0xF0) == 0xE0 ? 3 : ((b & 0xF8) == 0xF0 ? 4 : 1)));
+		if (i + step > len)
+			break;
+		i += step;
+		chars++;
+	}
+	return substr(s, 0, i);
+}
+
+function read_stdin_all(max_bytes) {
+	if (!fs.stdin || fs.stdin.isatty())
+		return '';
+	let out = '';
+	while (length(out) < max_bytes) {
+		let chunk = fs.stdin.read(min(16384, max_bytes - length(out)));
+		if (chunk == null) {
+			if (fs.error() == 'Interrupted system call')
+				continue;
+			break;
+		}
+		if (!length(chunk))
+			break;
+		out += chunk;
+	}
+	return out;
+}
+
+function read_settings() {
 	let nav_layout = lc(trim('' + (cfg.get('maofan', 'main', 'nav_layout') ?? 'side')));
 	let temp_layout = lc(trim('' + (cfg.get('maofan', 'main', 'temp_layout') ?? 'grid')));
 	let wallpaper_mode = lc(trim('' + (cfg.get('maofan', 'main', 'wallpaper_mode') ?? 'bing')));
 	let wan = trim('' + (cfg.get('maofan', 'main', 'wan') ?? 'auto'));
 	let brand_title = trim('' + (cfg.get('maofan', 'main', 'brand_title') ?? ''));
 	let update_check = (cfg.get('maofan', 'main', 'update_check') ?? '1') != '0';
+	return {
+		wan: length(wan) ? wan : 'auto',
+		nav_layout: nav_layout == 'top' ? 'top' : 'side',
+		temp_layout: temp_layout == 'stack' ? 'stack' : 'grid',
+		brand_title,
+		wallpaper_mode: (wallpaper_mode == 'local' || wallpaper_mode == 'gradient') ? wallpaper_mode : 'bing',
+		update_check
+	};
+}
 
+if (action == 'export') {
 	let devices = [];
 	cfg.foreach('maofan', 'device', (s) => {
 		if (type(s.mac) != 'string')
@@ -61,14 +105,7 @@ if (action == 'export') {
 		ok: true,
 		schema: 'maofan-backup-v1',
 		exported_at: time(),
-		settings: {
-			wan: length(wan) ? wan : 'auto',
-			nav_layout: nav_layout == 'top' ? 'top' : 'side',
-			temp_layout: temp_layout == 'stack' ? 'stack' : 'grid',
-			brand_title,
-			wallpaper_mode: (wallpaper_mode == 'local' || wallpaper_mode == 'gradient') ? wallpaper_mode : 'bing',
-			update_check
-		},
+		settings: read_settings(),
 		devices
 	}, '\n');
 	exit(0);
@@ -77,11 +114,9 @@ if (action == 'export') {
 if (action == 'import') {
 	let req = null;
 	try {
-		if (fs.stdin && !fs.stdin.isatty()) {
-			let raw = fs.stdin.read(65536);
-			if (raw && length(trim(raw)))
-				req = json(raw);
-		}
+		let raw = read_stdin_all(262144);
+		if (raw && length(trim(raw)))
+			req = json(raw);
 	} catch (e) {}
 
 	if (type(req) != 'object') {
@@ -106,18 +141,46 @@ if (action == 'import') {
 	let imported_devices = 0;
 	let updated_settings = false;
 	let need_collector_restart = false;
+	let wan_changed = false;
 
 	if (type(data.settings) == 'object') {
 		let st = data.settings;
 		let prev_wan = trim('' + (cfg.get('maofan', 'main', 'wan') ?? 'auto'));
 		let prev_wp = lc(trim('' + (cfg.get('maofan', 'main', 'wallpaper_mode') ?? 'bing')));
+		if (!cfg.get('maofan', 'main'))
+			cfg.set('maofan', 'main', 'main');
 
 		if (type(st.wan) == 'string') {
-			let w = trim(replace(st.wan, /[[:cntrl:]]/g, ''));
-			if (!length(w)) w = 'auto';
-			if (w == 'auto' || match(w, /^[A-Za-z0-9_.-]+(,[A-Za-z0-9_.-]+)*$/)) {
-				cfg.set('maofan', 'main', 'wan', w);
-				if (w != prev_wan) need_collector_restart = true;
+			let raw_wan = trim(replace(st.wan, /[[:cntrl:]]/g, ''));
+			let wan_val = null;
+			if (!length(raw_wan) || lc(raw_wan) == 'auto') {
+				wan_val = 'auto';
+			} else {
+				let parts = split(raw_wan, /[ \t\r\n,]+/);
+				let clean = [];
+				let seen = {};
+				let ok_wan = true;
+				for (let p in parts) {
+					if (!length(p))
+						continue;
+					if (!match(p, /^[A-Za-z0-9_-]{1,32}$/)) {
+						ok_wan = false;
+						break;
+					}
+					if (!seen[p]) {
+						seen[p] = true;
+						push(clean, p);
+					}
+				}
+				if (ok_wan && length(clean) > 0 && length(clean) <= 8)
+					wan_val = join(',', clean);
+			}
+			if (wan_val != null) {
+				cfg.set('maofan', 'main', 'wan', wan_val);
+				if (wan_val != prev_wan) {
+					need_collector_restart = true;
+					wan_changed = true;
+				}
 				updated_settings = true;
 			}
 		}
@@ -130,8 +193,8 @@ if (action == 'import') {
 			updated_settings = true;
 		}
 		if (type(st.brand_title) == 'string') {
-			let bt = trim(replace(st.brand_title, /[[:cntrl:]]/g, ''));
-			if (length(bt) > 32) bt = substr(bt, 0, 32);
+			let bt = trim(replace(st.brand_title, /[[:cntrl:]<>]/g, ''));
+			bt = utf8_truncate(bt, 48);
 			if (length(bt)) cfg.set('maofan', 'main', 'brand_title', bt);
 			else cfg.delete('maofan', 'main', 'brand_title');
 			updated_settings = true;
@@ -158,8 +221,7 @@ if (action == 'import') {
 			if (!match(mac, /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/))
 				continue;
 			let name = type(item.name) == 'string' ? trim(replace(item.name, /[[:cntrl:]]/g, '')) : '';
-			if (length(name) > 48)
-				name = substr(name, 0, 48);
+			name = utf8_truncate(name, 48);
 			let icon = type(item.icon) == 'string' ? lc(trim(item.icon)) : '';
 			if (!ALLOWED_ICONS[icon])
 				icon = '';
@@ -189,13 +251,17 @@ if (action == 'import') {
 		exit(0);
 	}
 
+	if (wan_changed) {
+		try { fs.unlink('/tmp/maofan-nat.json'); } catch (e) {}
+	}
 	if (need_collector_restart)
-		system('/etc/init.d/maofan-collector restart >/dev/null 2>&1 &');
+		system('/bin/sh -c \'(/etc/init.d/maofan-collector restart >/dev/null 2>&1) </dev/null >/dev/null 2>&1 &\'');
 
 	print({
 		ok: true,
 		imported_devices,
-		updated_settings
+		updated_settings,
+		settings: updated_settings ? read_settings() : null
 	}, '\n');
 	exit(0);
 }

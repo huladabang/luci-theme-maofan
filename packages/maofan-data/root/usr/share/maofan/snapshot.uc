@@ -481,7 +481,9 @@ function collect_features() {
 	let ta_other_hnat = (ta_fp != 'mediatek_hnat' && index(ta_fp, 'hnat') >= 0);
 
 	let offload;
-	if (ta_has_fp && (ta_fp == 'none' || ta_fp == '0' || ta_fp == 'off' || ta_fp == 'disabled'))
+	if (hnat_hook == 'enabled')
+		offload = { enabled: true, mode: 'hw', label: '硬件加速' };
+	else if (ta_has_fp && (ta_fp == 'none' || ta_fp == '0' || ta_fp == 'off' || ta_fp == 'disabled'))
 		offload = { enabled: false, mode: 'off', label: '未开启加速' };
 	else if (fw_hw || mtk_hnat_on || ta_fp == 'hw' || ta_other_hnat || ta_fp == 'flow_offloading_hw' || (ta_fp == 'flow_offloading' && ta_fo_hw))
 		offload = { enabled: true, mode: 'hw', label: '硬件加速' };
@@ -514,9 +516,10 @@ let features = collect_features();
 // raw IP strings as keys here and check both raw and canonical keys for each known LAN client.
 let conn_by_ip = {};
 let has_hw_offload_flows = false;
-let raw_ct = fs.readfile('/proc/net/nf_conntrack');
-if (raw_ct) {
-	for (let line in split(raw_ct, '\n')) {
+let ct_file = fs.open('/proc/net/nf_conntrack', 'r');
+if (ct_file) {
+	let line;
+	while ((line = ct_file.read('line')) != null && length(line)) {
 		if (!has_hw_offload_flows && index(line, '[HW_OFFLOAD]') >= 0)
 			has_hw_offload_flows = true;
 		let m = match(line, /\bsrc=([0-9a-fA-F:.]+)\s+dst=([0-9a-fA-F:.]+)/);
@@ -529,6 +532,7 @@ if (raw_ct) {
 		if (length(k2) && k2 != k1)
 			conn_by_ip[k2] = (conn_by_ip[k2] ?? 0) + 1;
 	}
+	ct_file.close();
 }
 if (features?.offload)
 	features.offload.hw_flows = has_hw_offload_flows;
@@ -546,7 +550,7 @@ for (let mac in keys(wireless)) {
 		name: names[mac]?.name ?? mac,
 		ip: null,
 		ipv6: null,
-		device: lan.l3_device ?? 'br-lan',
+		device: lan?.l3_device ?? 'br-lan',
 		state: 'REACHABLE'
 	};
 	if (online_map[mac].state == 'STALE')

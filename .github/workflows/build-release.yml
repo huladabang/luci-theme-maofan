@@ -29,8 +29,13 @@ jobs:
       - name: Run unit tests & lint
         run: |
           sh -n install.sh
+          sh -n packages/maofan-data/root/usr/libexec/maofan-upgrade.sh
+          node --check packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js
           node --check packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js
+          node --check packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js
+          node --check packages/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js
           node --check packages/luci-theme-maofan/htdocs/luci-static/maofan/theme.js
+          node --check packages/luci-theme-maofan/htdocs/luci-static/resources/menu-maofan.js
           python3 scripts/check-js.py
           node --test tests/core.test.mjs
 
@@ -56,6 +61,7 @@ jobs:
       - name: Build OpenWrt .ipk packages & SHA256SUMS.txt
         run: |
           python3 scripts/build-ipk.py
+          python3 tests/check_packages.py
           cp dist/*_all.ipk release-assets/
           (cd release-assets && sha256sum *_all.ipk maofan-stun-linux-* > SHA256SUMS.txt)
           cat release-assets/SHA256SUMS.txt

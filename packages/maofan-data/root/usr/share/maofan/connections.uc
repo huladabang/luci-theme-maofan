@@ -137,13 +137,46 @@ function ipv4_to_int(s) {
 	return ((a << 24) | (b << 16) | (c << 8) | d);
 }
 
+let lan_zone_nets = { lan: true };
+cfg.foreach('firewall', 'zone', (z) => {
+	let zn = lc(trim('' + (z?.name ?? '')));
+	if (zn == 'lan' || match(zn, /^(lan|guest|iot)/)) {
+		let nets = type(z.network) == 'array' ? z.network : split(trim('' + (z.network ?? '')), /\s+/);
+		for (let n in nets)
+			if (length(n)) lan_zone_nets[n] = true;
+	}
+});
+
+let lan_devs = {};
 let lan_subnets = [];
-for (let a in (lan?.['ipv4-address'] ?? [])) {
-	let base = ipv4_to_int(a?.address);
-	let plen = type(a?.mask) == 'int' ? a.mask : 24;
-	if (base != null && plen >= 0 && plen <= 32) {
-		let mask = plen == 0 ? 0 : ((-1) << (32 - plen));
-		push(lan_subnets, { net: base & mask, mask: mask });
+let router_macs = {};
+for (let item in dump_list) {
+	let iname = item?.interface;
+	let ldev = item?.l3_device ?? item?.device;
+	if (!lan_zone_nets[iname] && !(type(ldev) == 'string' && substr(ldev, 0, 3) == 'br-'))
+		continue;
+	if (type(ldev) == 'string' && match(ldev, /^[A-Za-z0-9_.:-]+$/)) {
+		lan_devs[ldev] = true;
+		let lmac = lc(trim(fs.readfile('/sys/class/net/' + ldev + '/address') ?? ''));
+		if (length(lmac) == 17)
+			router_macs[lmac] = true;
+	}
+	for (let a in (item?.['ipv4-address'] ?? [])) {
+		let base = ipv4_to_int(a?.address);
+		let plen = type(a?.mask) == 'int' ? a.mask : 24;
+		if (base != null && plen >= 0 && plen <= 32) {
+			let mask = plen == 0 ? 0 : ((-1) << (32 - plen));
+			push(lan_subnets, { net: base & mask, mask: mask });
+		}
+	}
+}
+if (!length(keys(lan_devs))) {
+	let fallback_dev = lan?.l3_device ?? lan?.device ?? 'br-lan';
+	if (type(fallback_dev) == 'string' && match(fallback_dev, /^[A-Za-z0-9_.:-]+$/)) {
+		lan_devs[fallback_dev] = true;
+		let lmac = lc(trim(fs.readfile('/sys/class/net/' + fallback_dev + '/address') ?? ''));
+		if (length(lmac) == 17)
+			router_macs[lmac] = true;
 	}
 }
 function is_in_lan_subnet(ip) {
@@ -157,23 +190,15 @@ function is_in_lan_subnet(ip) {
 	return false;
 }
 
-let router_macs = {};
-let lan_dev_name = lan?.l3_device ?? lan?.device ?? 'br-lan';
-if (type(lan_dev_name) == 'string' && match(lan_dev_name, /^[A-Za-z0-9_.:-]+$/)) {
-	let lmac = lc(trim(fs.readfile('/sys/class/net/' + lan_dev_name + '/address') ?? ''));
-	if (length(lmac) == 17)
-		router_macs[lmac] = true;
-}
-
 let raw_router_ips = collect_router_ips(dump_list);
 let router_ips = {};
 for (let rip in keys(raw_router_ips))
 	router_ips[fast_canon(rip)] = true;
-for (let a in (lan['ipv4-address'] ?? []))
+for (let a in (lan?.['ipv4-address'] ?? []))
 	if (a?.address) router_ips[fast_canon(a.address)] = true;
-for (let a in (lan['ipv6-address'] ?? []))
+for (let a in (lan?.['ipv6-address'] ?? []))
 	if (a?.address) router_ips[fast_canon(a.address)] = true;
-for (let p in (lan['ipv6-prefix-assignment'] ?? []))
+for (let p in (lan?.['ipv6-prefix-assignment'] ?? []))
 	if (p?.['local-address']?.address) router_ips[fast_canon(p['local-address'].address)] = true;
 router_ips[fast_canon('127.0.0.1')] = true;
 router_ips[fast_canon('::1')] = true;
@@ -217,7 +242,7 @@ for (let line in split(command('ip neigh show 2>/dev/null'), '\n')) {
 		if (cols[ci] == 'dev' && dev_idx < 0) dev_idx = ci + 1;
 		else if (cols[ci] == 'lladdr' && mac_idx < 0) { mac_idx = ci + 1; break; }
 	}
-	if (dev_idx < 0 || mac_idx < 0 || cols[dev_idx] != lan.l3_device)
+	if (dev_idx < 0 || mac_idx < 0 || !lan_devs[cols[dev_idx]])
 		continue;
 	let raw_mac = cols[mac_idx];
 	if (length(raw_mac) != 17)
@@ -522,7 +547,7 @@ if (ct_file != null) {
 			tx_bytes = b2 ?? 0;
 		}
 
-		let dev_ip = is_router ? (lan['ipv4-address']?.[0]?.address ?? fast_disp(owner_raw)) : (dev?.ip ?? fast_disp(owner_raw));
+		let dev_ip = is_router ? (lan?.['ipv4-address']?.[0]?.address ?? fast_disp(owner_raw)) : (dev?.ip ?? fast_disp(owner_raw));
 		let dev_key = is_router ? '__router__' : (dev ? dev.mac : dev_ip);
 		let dev_name = is_router ? '路由器自身' : (dev ? dev.name : dev_ip);
 		let dev_icon = is_router ? 'router' : (dev ? dev.icon : null);
@@ -662,9 +687,12 @@ if (ct_file != null) {
 
 if (want_graph && save_rate_state && has_any_bytes && mono != null) {
 	try {
-		let tmp_path = sprintf('%s.%d', RATE_STATE_FILE, int(mono * 1000));
-		fs.writefile(tmp_path, serialize_rate_state_tsv(mono, cur_truncated, current_flows));
-		fs.rename(tmp_path, RATE_STATE_FILE);
+		let pid = fs.readlink('/proc/self') ?? ('' + int(mono * 1000));
+		let tmp_path = sprintf('%s.%s', RATE_STATE_FILE, pid);
+		if (fs.writefile(tmp_path, serialize_rate_state_tsv(mono, cur_truncated, current_flows)))
+			fs.rename(tmp_path, RATE_STATE_FILE);
+		else
+			fs.unlink(tmp_path);
 	} catch (e) {}
 }
 
@@ -690,6 +718,7 @@ sort(local_devs, (a, b) => {
 	return b.count - a.count;
 });
 sort(remote_devs, (a, b) => b.count - a.count);
+let devices_total = length(local_devs) + length(remote_devs);
 let devices_ranked = local_devs;
 for (let rd in remote_devs) {
 	if (length(devices_ranked) >= 24)
@@ -720,6 +749,7 @@ print({
 	time: time(),
 	summary,
 	devices: slice(devices_ranked, 0, 24),
+	devices_total,
 	matched,
 	limit,
 	entries,

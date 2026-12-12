@@ -66,5 +66,42 @@ let res_both = resolve_wans('auto', dump_both_up, fw_zones);
 eq('both up prefers lower metric wan', res_both.primary?.name, 'wan');
 eq('both up reports 2 wans', length(res_both.wans), 2);
 
+// 3. Unplugged hotplug USBWAN (available=false / NO_DEVICE) in wan firewall zone must be hidden when main wan is up
+let fw_with_usbwan = [
+	{ name: 'lan', network: ['lan'] },
+	{ name: 'wan', network: ['wan', 'wan6', 'usbwan'] }
+];
+let dump_unplugged_usb = [
+	dump_usb[0],
+	dump_usb[1],
+	{
+		interface: 'wan', up: true, available: true, device: 'eth0', l3_device: 'eth0', proto: 'dhcp', metric: 10,
+		'ipv4-address': [{ address: '192.168.66.61', mask: 24 }],
+		route: [{ target: '0.0.0.0', mask: 0, nexthop: '192.168.66.1' }]
+	},
+	{
+		interface: 'usbwan', up: false, available: false, device: 'usb0', proto: 'dhcp',
+		errors: [{ subsystem: 'interface', code: 'NO_DEVICE' }]
+	}
+];
+let res_unplugged = resolve_wans('auto', dump_unplugged_usb, fw_with_usbwan);
+eq('unplugged usbwan hidden from multi-wan', length(res_unplugged.wans), 1);
+eq('unplugged usbwan keeps wan as primary', res_unplugged.primary?.name, 'wan');
+eq('unplugged usbwan online count 1/1', res_unplugged.online_count, 1);
+
+// Once USB device is attached (available=true), usbwan appears again
+let dump_plugged_usb = [
+	dump_unplugged_usb[0],
+	dump_unplugged_usb[1],
+	dump_unplugged_usb[2],
+	{
+		interface: 'usbwan', up: true, available: true, device: 'usb0', l3_device: 'usb0', proto: 'dhcp', metric: 20,
+		'ipv4-address': [{ address: '172.20.10.2', mask: 28 }],
+		route: [{ target: '0.0.0.0', mask: 0, nexthop: '172.20.10.1' }]
+	}
+];
+let res_plugged = resolve_wans('auto', dump_plugged_usb, fw_with_usbwan);
+eq('plugged usbwan shows in multi-wan', length(res_plugged.wans), 2);
+
 print(sprintf('v130.test.uc: %d passed, %d failed\n', passed, failed));
 exit(failed ? 1 : 0);

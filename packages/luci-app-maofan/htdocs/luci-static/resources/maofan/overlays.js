@@ -512,9 +512,36 @@ function createConnectionsModal(hostRoot, api, helpers) {
 
 	// Slim single-row device pill strip (list mode; in graph mode left column already acts as device filter)
 	var devChipsWrap = el('div', 'mf-cm-devices');
-	var devSection = add(el('div', 'mf-cm-dev-section'), [
-		devChipsWrap
+	devChipsWrap.setAttribute('role', 'group');
+	devChipsWrap.setAttribute('aria-label', '按终端筛选连接');
+	var devSection = add(el('div', 'mf-cm-dev-section'), [devChipsWrap]);
+	var allDeviceCount = el('strong', 'mf-cm-chip-cnt');
+	var allChip = add(el('button', 'mf-cm-chip'), [
+		helpers.icon('devices', 'mf-cm-chip-ico'),
+		el('span', 'mf-cm-chip-name', '全部终端'),
+		allDeviceCount
 	]);
+	allChip.type = 'button';
+	allChip.onclick = function() {
+		state.ip = '';
+		resetStickyLayout();
+		fetchData();
+	};
+	devChipsWrap.appendChild(allChip);
+	var deviceChips = new Map();
+
+	function updateDeviceFade() {
+		if (!devChipsWrap.clientWidth)
+			return;
+		var overflow = devChipsWrap.scrollWidth > devChipsWrap.clientWidth + 1;
+		var scrollLeft = devChipsWrap.scrollLeft;
+		var remaining = devChipsWrap.scrollWidth - devChipsWrap.clientWidth - scrollLeft;
+		devChipsWrap.classList.toggle('can-scroll-left', overflow && scrollLeft > 1);
+		devChipsWrap.classList.toggle('can-scroll-right', overflow && remaining > 1);
+	}
+
+	devChipsWrap.addEventListener('scroll', updateDeviceFade, { passive: true });
+	window.addEventListener('resize', updateDeviceFade);
 
 	// Single-row compact toolbar: protocol seg + unified filter popover + active device chip + search
 	var protoSeg = el('div', 'mf-seg');
@@ -1672,59 +1699,10 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		poolFill.style.width = Math.max(pct > 0 ? 2 : 0, pct).toFixed(1) + '%';
 		setText(poolBox.sub, total.toLocaleString() + ' / ' + max.toLocaleString());
 
-		// Render slim single-row device pills (list mode) & active filter indicator (graph mode)
-		var chips = [];
-		var allChip = el('button', 'mf-cm-chip' + (!state.ip ? ' is-active' : ''));
-		allChip.type = 'button';
-		add(allChip, [
-			helpers.icon('link', 'mf-cm-chip-ico'),
-			el('span', 'mf-cm-chip-name', '全部终端'),
-			el('strong', 'mf-cm-chip-cnt', total.toLocaleString())
-		]);
-		allChip.onclick = function() {
-			state.ip = '';
-			resetStickyLayout();
-			fetchData();
-		};
-		chips.push(allChip);
-
 		var devices = data.devices || [];
-		var activeDevLabel = '';
-		var maxDevCnt = devices.length ? Math.max(1, devices[0].count) : 1;
-		devices.slice(0, 14).forEach(function(d) {
-			var targetKey = d.is_router ? '__router__' : (d.mac || d.ip);
-			var active = state.ip && (
-				state.ip === targetKey ||
-				state.ip === d.ip ||
-				(d.mac && state.ip.toLowerCase() === d.mac.toLowerCase())
-			);
-			var dispName = d.is_remote ? ('远程 ' + d.name) : d.name;
-			if (active)
-				activeDevLabel = dispName;
-			var chip = el('button', 'mf-cm-chip' + (active ? ' is-active' : '') + (d.is_remote ? ' is-remote' : ''));
-			chip.type = 'button';
-			var icName = d.is_remote ? 'globe' : (d.icon || (d.is_router ? 'router' : helpers.guessIcon(d.name)));
-			var barFill = el('span', 'mf-cm-chip-bar-fill');
-			barFill.style.width = Math.max(8, Math.round((d.count / maxDevCnt) * 100)) + '%';
-			add(chip, [
-				add(el('span', 'mf-cm-chip-top'), [
-					helpers.icon(icName, 'mf-cm-chip-ico'),
-					el('span', 'mf-cm-chip-name', dispName),
-					el('strong', 'mf-cm-chip-cnt', String(d.count))
-				]),
-				add(el('span', 'mf-cm-chip-bar'), [barFill])
-			]);
-			chip.onclick = function() {
-				state.ip = active ? '' : targetKey;
-				resetStickyLayout();
-				fetchData();
-			};
-			chips.push(chip);
-		});
-		devChipsWrap.replaceChildren.apply(devChipsWrap, chips);
-
 		if (state.ip) {
-			var fLbl = activeDevLabel || (state.ip === '__router__' ? '路由器自身' : state.ip);
+			var activeDevice = devices.find(matchesSelectedDevice);
+			var fLbl = activeDevice ? deviceLabel(activeDevice) : (state.ip === '__router__' ? '路由器自身' : state.ip);
 			graphFilterChip.replaceChildren(
 				el('span', '', '仅看：' + fLbl),
 				el('span', 'mf-cm-gfilter-x', '×')
@@ -1739,6 +1717,8 @@ function createConnectionsModal(hostRoot, api, helpers) {
 			updateFooter(data);
 			return;
 		}
+
+		renderDeviceChips(devices, total, data.devices_total);
 
 		// Render connection rows
 		var entries = data.entries || [];
@@ -1779,6 +1759,100 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		}
 
 		updateFooter(data);
+	}
+
+	function deviceKey(device) {
+		return device.is_router ? '__router__' : (device.mac || device.ip);
+	}
+
+	function matchesSelectedDevice(device) {
+		return !!state.ip && (state.ip === deviceKey(device) ||
+			state.ip === device.ip ||
+			(!!device.mac && state.ip.toLowerCase() === device.mac.toLowerCase()));
+	}
+
+	function deviceLabel(device) {
+		return device.is_remote ? '远程 ' + device.name : device.name;
+	}
+
+	function setChipActive(button, active) {
+		button.classList.toggle('is-active', active);
+		button.setAttribute('aria-pressed', String(active));
+	}
+
+	function createDeviceChip(key) {
+		var name = el('span', 'mf-cm-chip-name');
+		var count = el('strong', 'mf-cm-chip-cnt');
+		var bar = el('span', 'mf-cm-chip-bar-fill');
+		var top = add(el('span', 'mf-cm-chip-top'), [name, count]);
+		var button = add(el('button', 'mf-cm-chip'), [top, add(el('span', 'mf-cm-chip-bar'), [bar])]);
+		button.type = 'button';
+		button.onclick = function() {
+			state.ip = button.getAttribute('aria-pressed') === 'true' ? '' : key;
+			resetStickyLayout();
+			fetchData();
+		};
+		return { button: button, top: top, name: name, count: count, bar: bar, icon: null, iconName: '' };
+	}
+
+	function renderDeviceChips(devices, connectionsTotal, devicesTotal) {
+		var scrollLeft = devChipsWrap.scrollLeft;
+		var focused = devChipsWrap.contains(document.activeElement) ? document.activeElement : null;
+		var viewportRight = scrollLeft + devChipsWrap.clientWidth;
+		function isVisible(button) {
+			return button.offsetLeft < viewportRight && button.offsetLeft + button.offsetWidth > scrollLeft;
+		}
+		var anchor = focused && isVisible(focused) ? focused :
+			scrollLeft > 0 && Array.prototype.find.call(devChipsWrap.children, isVisible);
+		var anchorOffset = anchor ? anchor.offsetLeft - scrollLeft : 0;
+		var deviceCount = typeof devicesTotal === 'number' ? devicesTotal : devices.length;
+		setChipActive(allChip, !state.ip);
+		setText(allDeviceCount, deviceCount.toLocaleString() + ' 台');
+		allChip.title = '查看全部 ' + deviceCount.toLocaleString() + ' 台活跃终端（共 ' + connectionsTotal.toLocaleString() + ' 条连接）';
+
+		var nextChips = new Map();
+		var maxCount = devices.reduce(function(max, device) { return Math.max(max, device.count); }, 1);
+		var previous = allChip;
+		devices.forEach(function(device) {
+			var key = deviceKey(device);
+			var chip = deviceChips.get(key) || createDeviceChip(key);
+			var label = deviceLabel(device);
+			var iconName = device.is_remote ? 'globe' : (device.icon || (device.is_router ? 'router' : helpers.guessIcon(device.name)));
+			if (iconName !== chip.iconName) {
+				if (chip.icon)
+					chip.icon.remove();
+				chip.icon = helpers.icon(iconName, 'mf-cm-chip-ico');
+				chip.top.prepend(chip.icon);
+				chip.iconName = iconName;
+			}
+			chip.button.classList.toggle('is-remote', !!device.is_remote);
+			chip.button.title = label;
+			setChipActive(chip.button, matchesSelectedDevice(device));
+			setText(chip.name, label);
+			setText(chip.count, device.count);
+			chip.bar.style.width = Math.max(8, Math.round((device.count / maxCount) * 100)) + '%';
+
+			if (previous.nextElementSibling !== chip.button)
+				devChipsWrap.insertBefore(chip.button, previous.nextElementSibling);
+			previous = chip.button;
+			nextChips.set(key, chip);
+		});
+		deviceChips.forEach(function(chip, key) {
+			if (!nextChips.has(key))
+				chip.button.remove();
+		});
+		deviceChips = nextChips;
+		updateDeviceFade();
+
+		if (anchor && anchor.parentNode === devChipsWrap)
+			scrollLeft = anchor.offsetLeft - anchorOffset;
+		if (Math.abs(devChipsWrap.scrollLeft - scrollLeft) > 1)
+			devChipsWrap.scrollLeft = scrollLeft;
+		if (focused && focused !== document.activeElement) {
+			var focusTarget = focused.parentNode === devChipsWrap ? focused : allChip;
+			focusTarget.focus({ preventScroll: focusTarget === focused });
+		}
+		updateDeviceFade();
 	}
 
 	async function fetchData() {
@@ -1858,6 +1932,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		updateFilterButtons();
 		isOpen = true;
 		backdrop.style.display = 'flex';
+		devChipsWrap.scrollLeft = 0;
 		requestAnimationFrame(function() {
 			backdrop.classList.add('is-open');
 		});
@@ -1874,6 +1949,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 		closeFilterMenu();
 		focusBar.style.display = 'none';
 		clearTimeout(timer);
+		clearTimeout(searchTimer);
 		backdrop.classList.remove('is-open');
 		setTimeout(function() {
 			if (!isOpen)
@@ -1895,6 +1971,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
 
 	function destroy() {
 		close();
+		window.removeEventListener('resize', updateDeviceFade);
 		document.removeEventListener('visibilitychange', onVisibilityChange);
 		document.removeEventListener('click', onDocClick);
 	}

@@ -32,6 +32,7 @@ var ICONS = {
 	check: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 12.5l2.3 2.3 4.7-4.8',
 	alert: 'M12 3L2.5 19.5h19L12 3zM12 9.5v4.5M12 17h.01',
 	info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01',
+	exclaim: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v5M12 16.3h.01',
 	sort: 'M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3',
 	chevDown: 'M6 9l6 6 6-6',
 	settings: 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'
@@ -872,7 +873,7 @@ function mount(root, api) {
 
 	var css = document.createElement('link');
 	css.rel = 'stylesheet';
-	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-13';
+	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-18';
 	document.head.appendChild(css);
 	root.classList.add('mf-dashboard');
 
@@ -897,7 +898,7 @@ function mount(root, api) {
 		if (ev.key === 'Escape') {
 			closeSortMenu();
 			if (settingsModal && settingsModal.isOpen())
-				settingsModal.close();
+				(settingsModal.handleEscape ? settingsModal.handleEscape() : settingsModal.close());
 			else if (updateModal && updateModal.isOpen())
 				updateModal.close();
 			else if (connModal && connModal.isOpen())
@@ -1317,6 +1318,7 @@ function mount(root, api) {
 	function createSettingsModal() {
 		var openState = false;
 		var saving = false;
+		var importing = false;
 		var backdrop = el('div', 'mf-overlay-backdrop mf-modal-backdrop');
 		backdrop.style.display = 'none';
 		var modal = el('div', 'mf-modal mf-update-modal mf-set-modal');
@@ -1394,35 +1396,66 @@ function mount(root, api) {
 			el('span', '', '开启静默版本更新提醒（每 24 小时检查一次）')
 		]);
 
-		// #33: Minimalist backup/restore inline tool row (no extra form bloat)
-		var exportBtn = el('button', 'mf-set-link-btn', '导出 JSON');
+		var exportBtn = el('button', 'mf-set-link-btn', '下载备份');
 		exportBtn.type = 'button';
-		var importBtn = el('button', 'mf-set-link-btn', '导入恢复');
+		var importBtn = el('button', 'mf-set-link-btn', '从备份恢复');
 		importBtn.type = 'button';
 		var importInput = document.createElement('input');
 		importInput.type = 'file';
 		importInput.accept = '.json,application/json';
 		importInput.style.display = 'none';
+
+		var backupInfoBtn = el('button', 'mf-set-help-btn');
+		backupInfoBtn.type = 'button';
+		backupInfoBtn.setAttribute('aria-label', '查看配置备份说明');
+		backupInfoBtn.setAttribute('aria-expanded', 'false');
+		backupInfoBtn.setAttribute('aria-controls', 'mf-set-backup-pop');
+		backupInfoBtn.title = '查看备份说明';
+		backupInfoBtn.appendChild(icon('exclaim', 'mf-set-help-ico'));
+
+		var backupPop = el('div', 'mf-set-help-pop', '备份自定义设备名称、图标、接入方式，以及已保存的主题和仪表盘设置。重装或换路由器后，可用此 JSON 文件恢复。');
+		backupPop.id = 'mf-set-backup-pop';
+		backupPop.setAttribute('role', 'note');
+		backupPop.hidden = true;
+
+		function setBackupPop(show) {
+			var next = !!show;
+			backupPop.hidden = !next;
+			backupInfoBtn.setAttribute('aria-expanded', String(next));
+			backupInfoBtn.classList.toggle('is-active', next);
+		}
+
+		backupInfoBtn.onclick = function(ev) {
+			ev.stopPropagation();
+			setBackupPop(backupPop.hidden);
+		};
+		backupPop.onclick = function(ev) {
+			ev.stopPropagation();
+		};
+		modal.addEventListener('click', function() {
+			if (!backupPop.hidden)
+				setBackupPop(false);
+		});
+
 		var backupRow = add(el('div', 'mf-set-backup-row'), [
-			el('span', 'mf-set-backup-lbl', '自定义设备与主题配置：'),
+			add(el('span', 'mf-set-backup-title'), [
+				el('span', 'mf-set-label', '配置备份与恢复'),
+				backupInfoBtn
+			]),
 			exportBtn,
 			el('span', 'mf-set-sep', '·'),
 			importBtn,
-			importInput
+			importInput,
+			backupPop
 		]);
 
 		var msgEl = el('div', 'mf-set-msg', '');
 		msgEl.style.display = 'none';
-
-		function showSetMsg(text, isErr) {
-			msgEl.className = 'mf-set-msg' + (isErr ? ' is-error' : '');
-			setText(msgEl, text);
-			msgEl.style.display = text ? '' : 'none';
-		}
+		msgEl.setAttribute('role', 'status');
 
 		exportBtn.onclick = async function() {
 			if (!api.configExport) {
-				showSetMsg('当前后端暂不支持导出', true);
+				setMsg('当前后端暂不支持导出', true);
 				return;
 			}
 			exportBtn.disabled = true;
@@ -1447,55 +1480,75 @@ function mount(root, api) {
 				a.click();
 				document.body.removeChild(a);
 				setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-				showSetMsg('已导出主题配置与 ' + payload.devices.length + ' 条自定义设备记录', false);
+				setMsg('已导出主题配置与 ' + payload.devices.length + ' 条自定义设备记录', false);
 			} catch (e) {
-				showSetMsg('导出失败：' + (e.message || e), true);
+				setMsg('导出失败：' + (e.message || e), true);
 			} finally {
 				exportBtn.disabled = false;
 			}
 		};
 
 		importBtn.onclick = function() {
+			if (saving || importing)
+				return;
 			importInput.value = '';
 			importInput.click();
 		};
-		importInput.onchange = function() {
+		importInput.onchange = async function() {
 			var file = importInput.files && importInput.files[0];
-			if (!file)
+			if (!file || saving || importing)
 				return;
 			if (file.size > 65536) {
-				showSetMsg('备份文件过大（上限 64 KB）', true);
+				setMsg('备份文件过大（上限 64 KB）', true);
 				return;
 			}
-			var reader = new FileReader();
-			reader.onload = async function() {
-				if (!api.configImport) {
-					showSetMsg('当前后端暂不支持导入', true);
-					return;
-				}
-				importBtn.disabled = true;
-				try {
-					var parsed = JSON.parse(String(reader.result || ''));
-					if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.devices) && typeof parsed.settings !== 'object'))
-						throw Error('JSON 缺少 devices 或 settings 字段');
-					var res = await api.configImport(JSON.stringify(parsed));
-					if (!res || !res.ok)
-						throw Error((res && res.error) || '导入失败');
-					if (parsed.settings) {
-						if (parsed.settings.nav_layout === 'top' || parsed.settings.nav_layout === 'side')
-							document.documentElement.setAttribute('data-nav', parsed.settings.nav_layout);
+			if (!api.configImport) {
+				setMsg('当前后端暂不支持导入', true);
+				return;
+			}
+			importing = true;
+			importBtn.disabled = true;
+			var canSave = !saveBtn.disabled;
+			saveBtn.disabled = true;
+			setMsg('', false);
+			try {
+				var parsed = JSON.parse(await file.text());
+				if (!parsed || (!Array.isArray(parsed.devices) &&
+					(!parsed.settings || typeof parsed.settings !== 'object' || Array.isArray(parsed.settings))))
+					throw Error('JSON 缺少 devices 或 settings 字段');
+				var res = await api.configImport(JSON.stringify(parsed));
+				if (!res || !res.ok)
+					throw Error((res && res.error) || '导入失败');
+				settingsEpoch++;
+				needHistory = true;
+				schedule(120);
+				var note = '导入成功：已恢复 ' + (res.imported_devices || 0) + ' 条自定义设备记录';
+				if (res.updated_settings) {
+					canSave = false;
+					var st = res.settings;
+					if (!st && api.configExport) {
+						try {
+							var exported = await api.configExport();
+							st = exported && exported.ok && exported.settings;
+						} catch (e) {}
 					}
-					settingsEpoch++;
-					needHistory = true;
-					showSetMsg('导入成功：已恢复 ' + (res.imported_devices || 0) + ' 台自定义设备' + (res.updated_settings ? '及主题配置' : ''), false);
-					schedule(120);
-				} catch (e) {
-					showSetMsg('导入失败：' + (e.message || e), true);
-				} finally {
-					importBtn.disabled = false;
+					note += '及主题配置';
+					if (st) {
+						applySettings(st);
+						populateForm(Object.assign({}, latest && latest.settings, st));
+						canSave = true;
+					} else {
+						note += '。请重新打开设置查看已恢复的值';
+					}
 				}
-			};
-			reader.readAsText(file);
+				setMsg(note, false);
+			} catch (e) {
+				setMsg('导入失败：' + (e.message || e), true);
+			} finally {
+				importing = false;
+				importBtn.disabled = false;
+				saveBtn.disabled = !canSave;
+			}
 		};
 
 		function makeField(title, nodes) {
@@ -1599,6 +1652,7 @@ function mount(root, api) {
 		root.appendChild(backdrop);
 
 		function close() {
+			setBackupPop(false);
 			if (!openState)
 				return;
 			openState = false;
@@ -1656,6 +1710,37 @@ function mount(root, api) {
 			msgEl.style.display = '';
 		}
 
+		function populateForm(st) {
+			populateWanOptions(st.wan || 'auto', st.interfaces || []);
+			navSelect.value = st.nav_layout === 'top' ? 'top' : 'side';
+			tempSelect.value = st.temp_layout === 'stack' ? 'stack' : 'grid';
+			brandInput.value = st.brand_title || '';
+			var wm = st.wallpaper_mode || 'bing';
+			wpSelect.value = (wm === 'local' || wm === 'gradient') ? wm : 'bing';
+			updCheck.checked = st.update_check !== false;
+		}
+
+		function applySettings(st) {
+			if (latest)
+				latest.settings = Object.assign({}, latest.settings || {}, st);
+			if (st.nav_layout === 'top') {
+				document.documentElement.setAttribute('data-nav', 'top');
+				document.querySelectorAll('#topmenu li.mf-branch.mf-open').forEach(function(b) {
+					b.classList.remove('mf-open');
+				});
+			} else {
+				document.documentElement.removeAttribute('data-nav');
+			}
+			if (typeof st.brand_title === 'string') {
+				var nextBrand = st.brand_title || (latest && latest.board && latest.board.release && latest.board.release.distribution) || 'OpenWrt';
+				document.querySelectorAll('.mf-brand-name').forEach(function(n) {
+					setText(n, nextBrand);
+				});
+			}
+			if (latest)
+				updateView(latest);
+		}
+
 		closeBtn.onclick = close;
 		cancelBtn.onclick = close;
 		backdrop.onclick = function(ev) {
@@ -1664,7 +1749,7 @@ function mount(root, api) {
 		};
 
 		saveBtn.onclick = async function() {
-			if (saving || !api.settingsSave)
+			if (saving || importing || saveBtn.disabled || !api.settingsSave)
 				return;
 			var wanVal = wanSelect.value === '__custom__'
 				? String(wanCustomInput.value || '').trim()
@@ -1688,25 +1773,8 @@ function mount(root, api) {
 					throw Error((res && res.error) || '保存失败');
 				settingsEpoch++;
 				setMsg('已保存并生效' + (res.restarted ? '，正在重新采集上联数据…' : ''), false);
-				if (res.settings) {
-					if (latest)
-						latest.settings = Object.assign({}, latest.settings || {}, res.settings);
-					if (res.settings.nav_layout === 'top') {
-						document.documentElement.setAttribute('data-nav', 'top');
-						document.querySelectorAll('#topmenu li.mf-branch.mf-open').forEach(function(b) {
-							b.classList.remove('mf-open');
-						});
-					} else {
-						document.documentElement.removeAttribute('data-nav');
-					}
-					if (typeof res.settings.brand_title === 'string' && res.settings.brand_title) {
-						document.querySelectorAll('.mf-brand-name').forEach(function(n) {
-							setText(n, res.settings.brand_title);
-						});
-					}
-					if (latest)
-						updateView(latest);
-				}
+				if (res.settings)
+					applySettings(res.settings);
 				selectedWanName = null;
 				needHistory = true;
 				samples = [];
@@ -1723,14 +1791,9 @@ function mount(root, api) {
 
 		return {
 			open: function() {
-				var st = (latest && latest.settings) || {};
-				populateWanOptions(st.wan || 'auto', st.interfaces || []);
-				navSelect.value = st.nav_layout === 'top' ? 'top' : 'side';
-				tempSelect.value = st.temp_layout === 'stack' ? 'stack' : 'grid';
-				brandInput.value = st.brand_title || '';
-				var wm = st.wallpaper_mode || 'bing';
-				wpSelect.value = (wm === 'local' || wm === 'gradient') ? wm : 'bing';
-				updCheck.checked = st.update_check !== false;
+				populateForm((latest && latest.settings) || {});
+				saveBtn.disabled = saving || importing;
+				setBackupPop(false);
 				setMsg('', false);
 				openState = true;
 				backdrop.style.display = 'flex';
@@ -1739,6 +1802,13 @@ function mount(root, api) {
 				});
 			},
 			close: close,
+			handleEscape: function() {
+				if (!backupPop.hidden) {
+					setBackupPop(false);
+					return;
+				}
+				close();
+			},
 			isOpen: function() { return openState; }
 		};
 	}
@@ -1945,7 +2015,7 @@ function mount(root, api) {
 		]);
 		var natBadge = el('span', 'mf-badge muted', '尚未检测');
 		var natValWrap = add(el('div', 'mf-kpi-val mf-kpi-badge-wrap'), [natBadge]);
-		var natNote = el('span', 'mf-note', 'stun6.gou.fan');
+		var natNote = el('span', 'mf-note', '等待检测');
 		var natExtLink = el('a', 'mf-kpi-ext-link', '测 NAT ↗');
 		natExtLink.href = 'https://mao.fan/mynat';
 		natExtLink.target = '_blank';
@@ -2606,11 +2676,11 @@ function mount(root, api) {
 			deviceDrawer.sync(allDeviceList);
 	}
 
-	function makePortNode(p, isWide) {
+	function makePortNode(p) {
 		var up = !!p.up;
 		var isUsb = p.media === 'usb';
 		var slow = !isUsb && up && p.speed > 0 && p.speed <= 100;
-		var item = el('div', 'mf-port-item ' + (up ? 'is-up' : 'is-down') + (slow ? ' is-slow' : '') + (isWide ? ' is-wide' : ''));
+		var item = el('div', 'mf-port-item ' + (up ? 'is-up' : 'is-down') + (slow ? ' is-slow' : ''));
 		var iconBox = el('div', 'mf-port-icon');
 		iconBox.appendChild(createPortSvg(p.media));
 		if (p.role === 'wan')
@@ -2619,9 +2689,7 @@ function mount(root, api) {
 		var duplexText = p.duplex === 'full' ? '全双工' : (p.duplex === 'half' ? '半双工' : '');
 		var speedText = isUsb
 			? (up ? (p.usb_gen || '已连接') : '未连接')
-			: (isWide && up && p.speed > 0
-				? (formatPortSpeed(p.speed, up) + (duplexText ? (' · ' + duplexText) : ''))
-				: formatPortSpeed(p.speed, up));
+			: formatPortSpeed(p.speed, up);
 		if (isUsb) {
 			item.title = label + ' · ' + (up ? ('已连接 · ' + (p.product || 'USB 设备')) : '未插入设备');
 		} else {
@@ -2629,21 +2697,11 @@ function mount(root, api) {
 				(p.speed > 0 ? (' · ' + p.speed + ' Mbps') : '') +
 				(duplexText ? (' · ' + duplexText) : '');
 		}
-		if (isWide) {
-			add(item, [
-				iconBox,
-				add(el('div', 'mf-port-meta'), [
-					el('span', 'mf-port-name', label),
-					el('span', 'mf-port-speed', speedText)
-				])
-			]);
-		} else {
-			add(item, [
-				iconBox,
-				el('span', 'mf-port-name', label),
-				el('span', 'mf-port-speed', speedText)
-			]);
-		}
+		add(item, [
+			iconBox,
+			el('span', 'mf-port-name', label),
+			el('span', 'mf-port-speed', speedText)
+		]);
 		return item;
 	}
 
@@ -2660,30 +2718,18 @@ function mount(root, api) {
 			usbList.filter(function(p) { return p.up; }).length;
 		setText(ui.portsActivePill, '已连接 ' + upCnt + ' / ' + total);
 
-		var isWide = total <= 6;
-		ui.hwPortsRow.classList.toggle('is-wide', isWide);
-
-		if (isWide) {
+		ui.ethStripEl.replaceChildren.apply(ui.ethStripEl, ethList.map(makePortNode));
+		ui.ethStripEl.style.setProperty('--mf-port-cnt', String(Math.max(1, ethList.length)));
+		ui.ethStripEl.style.display = ethList.length ? '' : 'none';
+		if (usbList.length) {
+			ui.portsDivider.style.display = ethList.length ? '' : 'none';
+			ui.usbStripEl.style.display = '';
+			ui.usbStripEl.style.setProperty('--mf-port-cnt', String(usbList.length));
+			ui.usbStripEl.replaceChildren.apply(ui.usbStripEl, usbList.map(makePortNode));
+		} else {
 			ui.portsDivider.style.display = 'none';
 			ui.usbStripEl.style.display = 'none';
-			ui.ethStripEl.style.flex = '';
-			ui.usbStripEl.style.flex = '';
-			var allNodes = ethList.concat(usbList).map(function(p) { return makePortNode(p, true); });
-			ui.ethStripEl.replaceChildren.apply(ui.ethStripEl, allNodes);
-		} else {
-			ui.ethStripEl.replaceChildren.apply(ui.ethStripEl, ethList.map(function(p) { return makePortNode(p, false); }));
-			if (usbList.length) {
-				ui.portsDivider.style.display = '';
-				ui.usbStripEl.style.display = '';
-				ui.ethStripEl.style.flex = ethList.length + ' 1 ' + (ethList.length * 68) + 'px';
-				ui.usbStripEl.style.flex = usbList.length + ' 1 ' + (usbList.length * 68) + 'px';
-				ui.usbStripEl.replaceChildren.apply(ui.usbStripEl, usbList.map(function(p) { return makePortNode(p, false); }));
-			} else {
-				ui.portsDivider.style.display = 'none';
-				ui.usbStripEl.style.display = 'none';
-				ui.ethStripEl.style.flex = '1 1 100%';
-				ui.usbStripEl.style.flex = '';
-			}
+			ui.usbStripEl.style.removeProperty('--mf-port-cnt');
 		}
 	}
 
@@ -2929,11 +2975,12 @@ function mount(root, api) {
 		var longNatBadge = natInfo.text.length >= 16;
 		ui.natBadge.className = 'mf-badge ' + natInfo.cls + (longNatBadge ? ' is-compact' : '');
 		setText(ui.natBadge, natInfo.text);
-		var natNote = isMultiWan ? ((activeWan.label || activeWan.name) + ' · stun6.gou.fan') : 'stun6.gou.fan';
+		var natScope = isMultiWan ? (activeWan.label || activeWan.name) : uplink.natNote;
+		var natNote = natScope + ' · ' + (s.nat_running ? '检测中' : ((!activeWan || !activeWan.up) ? '未联网' : '待检测'));
 		if (activeNat && activeNat.time) {
 			var ageMin = Math.max(0, Math.floor((s.time - activeNat.time) / 60));
 			var ageText = ageMin < 1 ? '刚刚' : (ageMin < 60 ? (ageMin + ' 分钟前') : (Math.floor(ageMin / 60) + ' 小时前'));
-			natNote = (isMultiWan ? (activeWan.label || activeWan.name) : uplink.natNote) + ' · ' + ageText;
+			natNote = natScope + ' · ' + ageText;
 		}
 		setText(ui.natNote, natNote);
 		ui.natBtn.disabled = !!s.nat_running;
@@ -3294,14 +3341,16 @@ function mount(root, api) {
 		var offText = off.enabled ? (offLabelMap[off.mode] || off.label || '已开启') : '已关闭';
 		var offCls = !off.enabled ? 'is-off' : (off.mode === 'hw' ? 'is-on' : 'is-warn');
 		var cca = feat.congestion || {};
-		var ccaAlgo = cca.algo ? String(cca.algo).toUpperCase() : '未检测';
-		var ccaText = cca.enabled ? (ccaAlgo + ' 加速') : (ccaAlgo + ' 默认');
+		var ccaAlgoRaw = cca.algo ? String(cca.algo).toLowerCase() : '';
+		var ccaAlgo = ccaAlgoRaw ? ccaAlgoRaw.toUpperCase() : '未检测';
+		var ccaText = cca.enabled ? (ccaAlgo + ' 加速') : (ccaAlgoRaw ? (ccaAlgo + ' 默认') : '未检测');
+		var ccaCls = cca.enabled ? 'is-on' : (ccaAlgoRaw === 'cubic' ? 'is-info' : 'is-off');
 		var fc = feat.fullcone || {};
 		var fcOn = !!fc.enabled;
 
 		ui.featuresWrap.replaceChildren(
 			makeFeatTile('流量加速', offText, offCls, off.mode === 'hw' ? '已开启硬件流量加速（最佳性能）' : (off.enabled ? ('当前为' + (off.label || offText) + '（软件加速，未开启硬件加速）') : '未开启硬件加速、SFE 或软件流量卸载')),
-			makeFeatTile('拥塞控制', ccaText, cca.enabled ? 'is-on' : 'is-off', cca.enabled ? ('已启用 ' + ccaAlgo + ' TCP 拥塞控制算法') : ('当前使用内核默认算法 ' + ccaAlgo + '，未开启 BBR')),
+			makeFeatTile('拥塞控制', ccaText, ccaCls, cca.enabled ? ('已启用 ' + ccaAlgo + ' TCP 拥塞控制算法') : (ccaAlgoRaw ? ('当前使用内核默认算法 ' + ccaAlgo + '，未开启 BBR') : '未检测到 TCP 拥塞控制算法')),
 			makeFeatTile('FullCone NAT', fcOn ? '已开启' : '已关闭', fcOn ? 'is-on' : 'is-off', fcOn ? '全锥形 NAT 已开启' : '全锥形 NAT 当前已关闭')
 		);
 		ui.featuresWrap.style.display = '';

@@ -233,6 +233,16 @@ function is_v6_companion(st, candidate_set, by_name) {
 	return false;
 }
 
+function has_no_device_error(st) {
+	if (!st || type(st.errors) != 'array')
+		return false;
+	for (let err in st.errors) {
+		if (err?.code == 'NO_DEVICE')
+			return true;
+	}
+	return false;
+}
+
 function is_aux_wan_member(st, active_uplinks) {
 	if (!st || !st.interface)
 		return false;
@@ -241,6 +251,15 @@ function is_aux_wan_member(st, active_uplinks) {
 	// Pure L2 / unmanaged interfaces (e.g. IPTV VLAN) are never Internet uplinks
 	if (proto == 'none')
 		return true;
+
+	// Hide unplugged hotplug/USB/cellular backup WANs (e.g. pre-configured usbwan with no usb0)
+	// when another real uplink exists; they reappear automatically once hardware is attached.
+	if (length(active_uplinks) > 0 && !st.up && (st.available === false || has_no_device_error(st))) {
+		for (let u in active_uplinks) {
+			if (u.interface != st.interface && (u.up || u.available !== false))
+				return true;
+		}
+	}
 
 	let has_def = has_default_route(st);
 	let is_dial = (proto == 'pppoe' || proto == 'wwan' || proto == 'qmi' || proto == 'mbim' || proto == 'ncm' || proto == '3g' || proto == 'lte');
