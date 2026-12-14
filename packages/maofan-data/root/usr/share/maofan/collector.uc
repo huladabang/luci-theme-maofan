@@ -907,7 +907,7 @@ while (running) {
 	let cur_devs = [];
 	let seen_dev = {};
 	for (let w in wan_info.wans) {
-		let dev = w.device;
+		let dev = w.phys_device ?? w.device;
 		if (!w.up || type(dev) != 'string' || !match(dev, /^[A-Za-z0-9_.:-]{1,32}$/) || seen_dev[dev])
 			continue;
 		seen_dev[dev] = true;
@@ -923,8 +923,9 @@ while (running) {
 
 		let next_rates = {};
 		for (let w in wan_info.wans) {
-			if (w.up && w.device && res.per_dev[w.device]) {
-				let r = res.per_dev[w.device];
+			let dev = w.phys_device ?? w.device;
+			if (w.up && dev && res.per_dev[dev]) {
+				let r = res.per_dev[dev];
 				next_rates[w.name] = { time: now, rx: r.rx, tx: r.tx };
 			}
 		}
