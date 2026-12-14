@@ -79,7 +79,7 @@ let wan_counters = {};
 let seen_cdev = {};
 let sum_rx = 0, sum_tx = 0, have_counters = false;
 for (let w in wan_info.wans) {
-	let wdev = w.device;
+	let wdev = w.phys_device ?? w.device;
 	if (w.up && type(wdev) == 'string' && match(wdev, /^[A-Za-z0-9_.:-]{1,32}$/)) {
 		let rx = num('/sys/class/net/' + wdev + '/statistics/rx_bytes');
 		let tx = num('/sys/class/net/' + wdev + '/statistics/tx_bytes');
