@@ -1168,6 +1168,10 @@ html[data-darkmode="true"] .cbi-value-field > .cbi-checkbox > input[type="checkb
 	background: #3e4553;
 }
 
+html[data-darkmode="true"] .cbi-value-field > .cbi-checkbox > input[type="checkbox"]:checked::before {
+	background: #3B82F6;
+}
+
 .cbi-value-field > .cbi-checkbox > input[type="checkbox"]:checked::before {
 	background: #25b865;
 }
