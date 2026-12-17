@@ -68,6 +68,23 @@ let now = time();
 let board = call('system', 'board');
 let info = call('system', 'info');
 
+// Some QWRT builds omit the "root" object from ubus system info even though
+// df(1) still sees the overlay filesystem.  Recover the same KiB numbers so
+// the dashboard does not render storage as a dash.
+if (!info.root || info.root.total == null || info.root.avail == null) {
+	let df_text = trim(command('df -k /overlay 2>/dev/null || df -k / 2>/dev/null'));
+	let df_lines = split(df_text, '\n');
+	if (length(df_lines) > 1) {
+		let cols = split(trim(df_lines[1]), /\s+/);
+		if (length(cols) >= 4) {
+			let total_k = +cols[1];
+			let avail_k = +cols[3];
+			if (total_k > 0 && avail_k >= 0)
+				info.root = { total: total_k, avail: avail_k };
+		}
+	}
+}
+
 let wan_info = discover_wans(cfg, call);
 let primary = wan_info.primary;
 let iface = primary?.name ?? 'wan';

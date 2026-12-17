@@ -2432,7 +2432,7 @@ function mount(root, api) {
 		]);
 		quickGrid.children[0].href = urls.network || '/cgi-bin/luci/admin/network/network';
 		quickGrid.children[1].href = urls.firewall || '/cgi-bin/luci/admin/network/firewall';
-		quickGrid.children[2].href = urls.syslog || '/cgi-bin/luci/admin/status/syslog';
+		quickGrid.children[2].href = urls.syslog || '/cgi-bin/luci/admin/status/logs';
 		quickGrid.children[3].href = urls.software || '/cgi-bin/luci/admin/system/package-manager';
 		add(quickCard, [cardHeader('devices', '常用入口', ''), quickGrid]);
 		quickCard.style.display = 'none';
