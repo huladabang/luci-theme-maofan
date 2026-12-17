@@ -2669,8 +2669,7 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 	function render(item) {
 		currentData = item;
 		var c = item.client;
-		var icKey = c.icon || helpers.guessIcon(c.name);
-		bigIconBox.replaceChildren(helpers.icon(icKey, 'mf-dr-big-svg'));
+		bigIconBox.replaceChildren(helpers.deviceIcon(c, 'mf-dr-big-svg'));
 
 		setText(nameEl, c.name);
 		var isOffline = c.online === false || c.state === 'OFFLINE';

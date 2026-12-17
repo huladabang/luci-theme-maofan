@@ -141,6 +141,68 @@ function formatLastSeen(ts, nowSec) {
 	return days + ' 天前 · ' + (d.getMonth() + 1) + '-' + d.getDate();
 }
 
+/* ---- Device vendor (OUI) icons, ported to MaoFan v1.3.0 (721ab75) ---- */
+var vendorDatabase;
+var vendorLabels = {};
+
+function loadDeviceVendors() {
+	if (!vendorDatabase) {
+		vendorDatabase = fetch(L.resource('maofan/oui/vendors-d337209f8c00.json'))
+			.then(function(response) { return response.ok ? response.json() : null; })
+			.catch(function() { return null; });
+	}
+	return vendorDatabase;
+}
+
+function vendorIconKey(database, client) {
+	var selected = client.icon;
+	if (selected && selected !== 'auto')
+		return selected;
+
+	var fallback = guessDeviceIcon(client.name);
+	var mac = String(client.mac || '').replace(/[:-]/g, '').toUpperCase();
+	if (!/^[0-9A-F]{12}$/.test(mac))
+		return fallback;
+
+	var first = parseInt(mac.slice(0, 2), 16);
+	if (first & 1)
+		return fallback;                 // multicast / invalid
+	if (first & 2)
+		return 'phone';                   // locally administered (private / random MAC)
+
+	if (!database || !database.prefixes || !Array.isArray(database.vendors))
+		return fallback;
+
+	var lengths = [9, 7, 6];
+	for (var i = 0; i < lengths.length; i++) {
+		var prefix = mac.slice(0, lengths[i]);
+		if (!Object.prototype.hasOwnProperty.call(database.prefixes, prefix))
+			continue;
+		var index = database.prefixes[prefix];
+		var vendor = index == null ? null : database.vendors[index];
+		if (!vendor || !/^[a-z0-9]+$/.test(vendor[0]))
+			return fallback;
+		vendorLabels['vendor:' + vendor[0]] = vendor[1];
+		return 'vendor:' + vendor[0];
+	}
+	return fallback;
+}
+
+function renderDeviceIcon(key, cls, fallback) {
+	if (String(key).indexOf('vendor:') !== 0)
+		return icon(key, cls);
+	var image = el('img', cls);
+	image.alt = '';
+	image.title = vendorLabels[key] || 'Unknown vendor';
+	image.style.cssText = 'width:20px;height:20px;object-fit:contain;background:#fff;border-radius:4px;padding:2px;box-sizing:content-box;opacity:1;flex:none';
+	image.onerror = function() {
+		if (image.parentNode)
+			image.replaceWith(icon(fallback || 'devices', cls));
+	};
+	image.src = L.resource('maofan/oui/' + key.slice(7) + '.svg');
+	return image;
+}
+
 function guessDeviceIcon(name) {
 	var s = String(name || '').toLowerCase();
 	if (/tv|appletv|mitv|sony|lg|bravia|roku|firetv|chromecast/.test(s))
@@ -833,6 +895,23 @@ function createTrafficChart(container) {
 }
 
 function mount(root, api) {
+	var deviceVendors = null;
+	loadDeviceVendors().then(function(database) {
+		deviceVendors = database;
+		if (!database)
+			return;
+		/* OUI data may arrive after the first render: repaint existing rows at once */
+		rowMap.forEach(function(entry, mac) {
+			var item = latestDeviceList.find(function(x) { return x.client.mac === mac; });
+			if (!item)
+				return;
+			var key = vendorIconKey(database, item.client);
+			if (key === entry.iconKey)
+				return;
+			entry.iconKey = key;
+			entry.devIcoBox.replaceChildren(renderDeviceIcon(key, 'mf-dev-ico', guessDeviceIcon(item.client.name)));
+		});
+	});
 	var deviceBase = null;
 	var fallbackDeviceRates = {};
 	var last = null;
@@ -2377,7 +2456,10 @@ function mount(root, api) {
 
 		var overlayHelpers = {
 			icon: icon,
-			guessIcon: guessDeviceIcon
+			guessIcon: guessDeviceIcon,
+			deviceIcon: function(client, cls) {
+				return renderDeviceIcon(vendorIconKey(deviceVendors, client), cls, guessDeviceIcon(client.name));
+			}
 		};
 		updateModal = createUpdateModal();
 		settingsModal = createSettingsModal();
@@ -2506,10 +2588,10 @@ function mount(root, api) {
 		}
 	}
 
-	function createDeviceRow(mac, initialIconKey) {
+	function createDeviceRow(mac, initialIconKey, fallbackIcon) {
 		var tr = el('tr');
 
-		var devIcoBox = add(el('span', 'mf-dev-ico-box'), [icon(initialIconKey, 'mf-dev-ico')]);
+		var devIcoBox = add(el('span', 'mf-dev-ico-box'), [renderDeviceIcon(initialIconKey, 'mf-dev-ico', fallbackIcon)]);
 		var nameStrong = el('strong', 'mf-dev-name', '');
 		var ipSmall = el('small', 'mf-note', '');
 		var nameTd = el('td');
@@ -2582,16 +2664,17 @@ function mount(root, api) {
 		visible.forEach(function(d) {
 			var mac = d.client.mac;
 			activeMacs.add(mac);
-			var newIconKey = d.client.icon || guessDeviceIcon(d.client.name);
+			var newIconKey = vendorIconKey(deviceVendors, d.client);
+			var fallbackIcon = guessDeviceIcon(d.client.name);
 			var entry = rowMap.get(mac);
 			if (!entry) {
-				entry = createDeviceRow(mac, newIconKey);
+				entry = createDeviceRow(mac, newIconKey, fallbackIcon);
 				rowMap.set(mac, entry);
 			}
 
 			if (entry.iconKey !== newIconKey) {
 				entry.iconKey = newIconKey;
-				entry.devIcoBox.replaceChildren(icon(newIconKey, 'mf-dev-ico'));
+				entry.devIcoBox.replaceChildren(renderDeviceIcon(newIconKey, 'mf-dev-ico', fallbackIcon));
 			}
 
 			entry.tr.classList.toggle('is-selected', mac === selectedMac);
