@@ -105,6 +105,33 @@ function query_doh_a(domain) {
 	return null;
 }
 
+function nft_popen(cmd) {
+	let p = fs.popen(cmd, 'r');
+	if (!p)
+		return '';
+	let out = p.read(4096) ?? '';
+	p.close();
+	return out;
+}
+
+// RFC 5780 filtering probes get replies from a different source IP/port, which
+// fw4 classifies as new input on the WAN and rejects (issue #62). Open a narrow
+// temporary hole only for STUN reply ports while the 1-3s probe runs, then
+// delete it by handle. Keeps the WAN input policy otherwise untouched.
+function add_stun_accept(wan_dev) {
+	if (type(wan_dev) != 'string' || !match(wan_dev, /^[A-Za-z0-9_.:-]{1,32}$/))
+		return null;
+	let out = nft_popen("nft -e -a insert rule inet fw4 input iifname '" + wan_dev +
+		"' udp sport 3478-65535 accept comment 'maofan-stun-tmp' 2>/dev/null");
+	let m = match(out, /handle ([0-9]+)/);
+	return m ? m[1] : null;
+}
+
+function del_stun_accept(handle) {
+	if (handle)
+		nft_popen('nft delete rule inet fw4 input handle ' + handle + ' 2>/dev/null');
+}
+
 function run_native_stun(target_host, target_port, wan_ip, wan_dev, wan_status, forced_ip) {
 	if (!match(target_host, /^[A-Za-z0-9.-]{1,253}$/))
 		return null;
@@ -136,11 +163,15 @@ function run_native_stun(target_host, target_port, wan_ip, wan_dev, wan_status, 
 		if (i > 0) cmd += ' ';
 		cmd += "'" + args[i] + "'";
 	}
+	let tmp_handle = add_stun_accept(wan_dev);
 	let p = fs.popen(cmd + ' 2>/dev/null', 'r');
-	if (!p)
+	if (!p) {
+		del_stun_accept(tmp_handle);
 		return null;
+	}
 	let out = p.read(8192) ?? '';
 	p.close();
+	del_stun_accept(tmp_handle);
 	if (!length(trim(out)))
 		return null;
 	try {

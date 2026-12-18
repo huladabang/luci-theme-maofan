@@ -3041,9 +3041,17 @@ function mount(root, api) {
 			setText(ui.gwLatPill, latText);
 			ui.gwLatPill.title = '路由器到默认网关 ' + activeWan.gateway + ' 的 ICMP 往返延迟';
 		} else {
+			var gwMiss = activeWan && activeWan.gateway_latency_miss;
 			ui.gwLatPill.className = 'mf-badge-sm muted mf-gw-lat-pill';
-			setText(ui.gwLatPill, wanUp ? '检测中' : '—');
-			ui.gwLatPill.title = '等待首次网关延迟探测';
+			if (!wanUp)
+				setText(ui.gwLatPill, '—');
+			else if (gwMiss != null && gwMiss >= 3)
+				setText(ui.gwLatPill, '不可用');
+			else
+				setText(ui.gwLatPill, '检测中');
+			ui.gwLatPill.title = (gwMiss != null && gwMiss >= 3)
+				? '网关未响应 ICMP（可能被上游禁用）'
+				: '等待首次网关延迟探测';
 		}
 		var dnsList = ((activeWan && activeWan.dns) || []).slice(0, 2);
 		var dnsKey = dnsList.join(',');
@@ -3404,9 +3412,10 @@ function mount(root, api) {
 			}
 		} finally {
 			busy = false;
-			// #39: keep 3s refresh on fast routers, gently adapt on slower CPUs
+			// #39/#52: keep a responsive refresh on fast routers, but never hammer
+			// low-end CPUs with a 3s full snapshot; start at 4s and back off to 12s.
 			var elapsed = Math.max(0, Date.now() - t0);
-			var nextMs = Math.max(3000, Math.min(10000, Math.round(elapsed * 2.5)));
+			var nextMs = Math.max(4000, Math.min(12000, Math.round(elapsed * 2.5)));
 			schedule(myEpoch !== settingsEpoch ? 80 : nextMs);
 		}
 	}

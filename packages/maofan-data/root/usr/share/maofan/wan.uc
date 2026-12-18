@@ -243,7 +243,7 @@ function has_no_device_error(st) {
 	return false;
 }
 
-function is_aux_wan_member(st, active_uplinks) {
+function is_aux_wan_member(st, active_uplinks, carriers) {
 	if (!st || !st.interface)
 		return false;
 	let name = lc(st.interface);
@@ -257,6 +257,17 @@ function is_aux_wan_member(st, active_uplinks) {
 	if (length(active_uplinks) > 0 && !st.up && (st.available === false || has_no_device_error(st))) {
 		for (let u in active_uplinks) {
 			if (u.interface != st.interface && (u.up || u.available !== false))
+				return true;
+		}
+	}
+
+	// Hide an unplugged physical WAN port (e.g. wan with NO-CARRIER while wwan keeps
+	// the link). Without this the dashboard reports a misleading "WAN partially
+	// online" state whenever the backup uplink is active (#60). Requires carrier
+	// data passed by discover_wans(); stays invisible to pure resolve_wans() tests.
+	if (length(active_uplinks) > 0 && !st.up && carriers && carriers[st.device] === false) {
+		for (let u in active_uplinks) {
+			if (u.interface != st.interface && u.up)
 				return true;
 		}
 	}
@@ -429,7 +440,7 @@ function resolve_wans(cfg_wan, dump_list, fw_zones, opts) {
 
 	let auto_names = [];
 	for (let n in non_v6_names) {
-		if (!is_aux_wan_member(by_name[n], active_uplinks))
+		if (!is_aux_wan_member(by_name[n], active_uplinks, opts?.carriers))
 			push(auto_names, n);
 	}
 	if (!length(auto_names) && length(non_v6_names))
@@ -583,7 +594,19 @@ function discover_wans(cfg, ubus_call_fn) {
 	let dump = ubus_call_fn('network.interface', 'dump', {}) ?? {};
 	let dump_list = type(dump.interface) == 'array' ? dump.interface : [];
 
-	let res = resolve_wans(cfg_wan, dump_list, fw_zones);
+	// Physical carrier state is not part of network.interface dump; fetch it per
+	// device so auto mode can ignore an unplugged WAN port (#60).
+	let carriers = {};
+	for (let item in dump_list) {
+		let dev = item?.device;
+		if (type(dev) != 'string' || !length(dev) || carriers[dev] != null)
+			continue;
+		let dstat = ubus_call_fn('network.device', 'status', { name: dev }) ?? {};
+		if (type(dstat.carrier) == 'bool')
+			carriers[dev] = dstat.carrier;
+	}
+
+	let res = resolve_wans(cfg_wan, dump_list, fw_zones, { carriers: carriers });
 	let need_sys_gw = (res.role == 'lan' && !res.primary?.gateway);
 	let missing_v6_devs = [];
 	for (let w in res.wans) {
@@ -593,7 +616,7 @@ function discover_wans(cfg, ubus_call_fn) {
 	if (!need_sys_gw && !length(missing_v6_devs))
 		return res;
 
-	let opts = { kernel_v6: {} };
+	let opts = { kernel_v6: {}, carriers: carriers };
 	if (need_sys_gw) {
 		let route_out = run_cmd('ip -4 route show default 2>/dev/null');
 		let rm = match(route_out, /default via (\d+\.\d+\.\d+\.\d+)/);

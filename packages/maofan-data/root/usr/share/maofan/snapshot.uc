@@ -31,6 +31,22 @@ function parse(s) {
 	}
 }
 
+// nlbwmon can expose PPE/NSS 32-bit counter wraparound as a bogus multi-GB
+// jump (#52). Real Ethernet frames average far above 40 bytes, so a bytes
+// value below packets * 40 is obviously a wrapped counter.
+const U32_WRAP = 4294967296;
+function clean_u32(bytes, pkts) {
+	let b = +bytes || 0;
+	let p = +pkts || 0;
+	if (p >= U32_WRAP && b >= U32_WRAP && b < p * 40) {
+		let w = int(p / U32_WRAP);
+		b -= w * U32_WRAP;
+		if (b < 0)
+			b = b % U32_WRAP;
+	}
+	return b > 0 ? b : 0;
+}
+
 function command(cmd) {
 	let p = fs.popen(cmd, 'r');
 	if (p == null)
@@ -479,10 +495,15 @@ function collect_features() {
 	let hnat_hook = lc(trim(fs.readfile('/sys/kernel/debug/hnat/hook_toggle') ?? ''));
 	let mtk_hnat_on = (hnat_hook == 'enabled') || (ta_fp == 'mediatek_hnat' && ta_mh_eth && hnat_hook != 'disabled');
 	let ta_other_hnat = (ta_fp != 'mediatek_hnat' && index(ta_fp, 'hnat') >= 0);
+	// Qualcomm IPQ50xx uses NSS/ECM instead of the MTK HNAT knobs; report it as
+	// hardware acceleration when the ECM module is loaded and nss is enabled (#54).
+	let nss_on = (lc(trim('' + (cfg.get('nss', 'general', 'enabled') ?? ''))) == '1') && fs.access('/sys/module/ecm');
 
 	let offload;
 	if (hnat_hook == 'enabled')
 		offload = { enabled: true, mode: 'hw', label: '硬件加速' };
+	else if (nss_on)
+		offload = { enabled: true, mode: 'hw', label: 'NSS 硬件加速' };
 	else if (ta_has_fp && (ta_fp == 'none' || ta_fp == '0' || ta_fp == 'off' || ta_fp == 'disabled'))
 		offload = { enabled: false, mode: 'off', label: '未开启加速' };
 	else if (fw_hw || mtk_hnat_on || ta_fp == 'hw' || ta_other_hnat || ta_fp == 'flow_offloading_hw' || (ta_fp == 'flow_offloading' && ta_fo_hw))
@@ -514,25 +535,38 @@ let features = collect_features();
 // Fast per-IP active connection counter (avoid per-line IPv6 canonicalization on low-spec routers)
 // + HW_OFFLOAD detection. /proc/net/nf_conntrack already emits lowercase expanded IPv6; we keep
 // raw IP strings as keys here and check both raw and canonical keys for each known LAN client.
+const CT_SCAN_CACHE = '/tmp/maofan-ct-scan.json';
 let conn_by_ip = {};
 let has_hw_offload_flows = false;
-let ct_file = fs.open('/proc/net/nf_conntrack', 'r');
-if (ct_file) {
-	let line;
-	while ((line = ct_file.read('line')) != null && length(line)) {
-		if (!has_hw_offload_flows && index(line, '[HW_OFFLOAD]') >= 0)
-			has_hw_offload_flows = true;
-		let m = match(line, /\bsrc=([0-9a-fA-F:.]+)\s+dst=([0-9a-fA-F:.]+)/);
-		if (!m)
-			continue;
-		let k1 = m[1];
-		let k2 = m[2];
-		if (length(k1))
-			conn_by_ip[k1] = (conn_by_ip[k1] ?? 0) + 1;
-		if (length(k2) && k2 != k1)
-			conn_by_ip[k2] = (conn_by_ip[k2] ?? 0) + 1;
+let ct_cache_stat = fs.stat(CT_SCAN_CACHE);
+let ct_cache = null;
+if (ct_cache_stat && (now - (ct_cache_stat.mtime ?? 0)) <= 9)
+	ct_cache = parse(fs.readfile(CT_SCAN_CACHE) ?? '');
+if (type(ct_cache?.conn_by_ip) == 'object') {
+	conn_by_ip = ct_cache.conn_by_ip;
+	has_hw_offload_flows = !!ct_cache.hw_flows;
+} else {
+	let ct_file = fs.open('/proc/net/nf_conntrack', 'r');
+	if (ct_file) {
+		let line;
+		while ((line = ct_file.read('line')) != null && length(line)) {
+			if (!has_hw_offload_flows && index(line, '[HW_OFFLOAD]') >= 0)
+				has_hw_offload_flows = true;
+			let m = match(line, /\bsrc=([0-9a-fA-F:.]+)\s+dst=([0-9a-fA-F:.]+)/);
+			if (!m)
+				continue;
+			let k1 = m[1];
+			let k2 = m[2];
+			if (length(k1))
+				conn_by_ip[k1] = (conn_by_ip[k1] ?? 0) + 1;
+			if (length(k2) && k2 != k1)
+				conn_by_ip[k2] = (conn_by_ip[k2] ?? 0) + 1;
+		}
+		ct_file.close();
 	}
-	ct_file.close();
+	let payload = sprintf('%J', { conn_by_ip: conn_by_ip, hw_flows: has_hw_offload_flows });
+	if (fs.writefile(CT_SCAN_CACHE + '.new', payload))
+		fs.rename(CT_SCAN_CACHE + '.new', CT_SCAN_CACHE);
 }
 if (features?.offload)
 	features.offload.hw_flows = has_hw_offload_flows;
@@ -631,7 +665,16 @@ for (let mac, client in online_map) {
 	});
 }
 
-let usage = parse(command('/usr/libexec/maofan-run accounting 2>/dev/null'));
+const ACCT_CACHE = '/tmp/maofan-acct-cache.json';
+let usage = null;
+let acct_stat = fs.stat(ACCT_CACHE);
+if (acct_stat && (now - (acct_stat.mtime ?? 0)) <= 15)
+	usage = parse(fs.readfile(ACCT_CACHE) ?? '');
+if (usage == null) {
+	usage = parse(command('/usr/libexec/maofan-run accounting 2>/dev/null'));
+	if (usage != null && fs.writefile(ACCT_CACHE + '.new', sprintf('%J', usage)))
+		fs.rename(ACCT_CACHE + '.new', ACCT_CACHE);
+}
 let totals = {};
 if (type(usage?.columns) == 'array') {
 	let cols = {};
@@ -643,8 +686,8 @@ if (type(usage?.columns) == 'array') {
 			continue;
 		if (!totals[mac])
 			totals[mac] = { rx: 0, tx: 0 };
-		totals[mac].rx += +row[cols.rx_bytes] || 0;
-		totals[mac].tx += +row[cols.tx_bytes] || 0;
+		totals[mac].rx += clean_u32(+row[cols.rx_bytes] || 0, +row[cols.rx_pkts] || 0);
+		totals[mac].tx += clean_u32(+row[cols.tx_bytes] || 0, +row[cols.tx_pkts] || 0);
 	}
 }
 
@@ -1221,6 +1264,9 @@ for (let w in wan_info.wans) {
 	let wlat = (cache_valid && cache.wan_latencies?.[w.name]?.ip == w.gateway)
 		? cache.wan_latencies[w.name].ms
 		: ((cache_valid && w.name == iface && cache.gateway_latency_ip == w.gateway) ? cache.gateway_latency_ms : null);
+	let wlat_miss = (cache_valid && cache.wan_latencies?.[w.name]?.ip == w.gateway)
+		? (cache.wan_latencies[w.name].miss ?? 0)
+		: null;
 	let wrate = cache_valid ? (cache.wan_rates?.[w.name] ?? null) : null;
 	let wnat = match_wan_nat(raw_nat, w, stun_host);
 	push(wans_out, {
@@ -1237,6 +1283,7 @@ for (let w in wan_info.wans) {
 		ip: w.ip,
 		gateway: w.gateway,
 		gateway_latency_ms: wlat,
+		gateway_latency_miss: wlat_miss,
 		dns: w.dns,
 		ipv6: w.ipv6,
 		ipv6_addr: w.ipv6_addr,

@@ -2765,10 +2765,15 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 			], dhcpSub, openConnsFn));
 		} else {
 			setText(qualityTitle, '连接状态');
+			var customWifi = c.custom_access && c.custom_access !== 'wired';
+			var accessIcon = customWifi ? 'wifi' : 'wired';
+			var accessLabel = customWifi
+				? (c.custom_access === '5g' ? 'Wi-Fi · 5 GHz' : (c.custom_access === '2.4g' ? 'Wi-Fi · 2.4 GHz' : 'Wi-Fi 接入'))
+				: '有线接入';
 			tiles.push(makeQualityTile('接入方式', [
-				helpers.icon('wired', 'mf-ico'),
-				el('strong', 'mf-dr-qval', '有线接入')
-			], '接口 ' + (c.device || 'br-lan')));
+				helpers.icon(accessIcon, 'mf-ico'),
+				el('strong', 'mf-dr-qval', accessLabel)
+			], customWifi ? '用户指定接入方式' : ('接口 ' + (c.device || 'br-lan'))));
 
 			tiles.push(makeQualityTile('活跃连接', [
 				el('strong', 'mf-dr-qval', connsCount + ' 条'),

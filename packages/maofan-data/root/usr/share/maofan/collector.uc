@@ -151,6 +151,21 @@ function run_command(cmd) {
 	return out;
 }
 
+// Guard against nlbwmon 32-bit counter wraparound on PPE/NSS hardware offload
+// (#52): a wrap can make one device appear to transfer ~4.29 GB in a sample.
+const U32_WRAP = 4294967296;
+function clean_u32(bytes, pkts) {
+	let b = +bytes || 0;
+	let p = +pkts || 0;
+	if (p >= U32_WRAP && b >= U32_WRAP && b < p * 40) {
+		let w = int(p / U32_WRAP);
+		b -= w * U32_WRAP;
+		if (b < 0)
+			b = b % U32_WRAP;
+	}
+	return b > 0 ? b : 0;
+}
+
 function read_nlbw_totals() {
 	let raw = run_command('/usr/libexec/maofan-run accounting 2>/dev/null');
 	if (!raw || !length(raw))
@@ -173,8 +188,8 @@ function read_nlbw_totals() {
 			continue;
 		if (!totals[mac])
 			totals[mac] = { rx: 0, tx: 0 };
-		totals[mac].rx += +row[cols.rx_bytes] || 0;
-		totals[mac].tx += +row[cols.tx_bytes] || 0;
+		totals[mac].rx += clean_u32(+row[cols.rx_bytes] || 0, +row[cols.rx_pkts] || 0);
+		totals[mac].tx += clean_u32(+row[cols.tx_bytes] || 0, +row[cols.tx_pkts] || 0);
 	}
 	return totals;
 }
@@ -851,7 +866,7 @@ function write_history(now, mono, primary_name) {
 	}
 	let exported_lat = {};
 	for (let name, st in wan_latencies)
-		exported_lat[name] = { ms: st.ms, ip: st.ip };
+		exported_lat[name] = { ms: st.ms, ip: st.ip, miss: st.miss };
 	let payload = {
 		version: 2,
 		updated: now,
@@ -999,7 +1014,11 @@ while (running) {
 	// even when nlbwmon is active, so client speeds respond in real time alongside WAN speed.
 	if (mono != null) {
 		let ct_cnt = read_num('/proc/sys/net/netfilter/nf_conntrack_count') ?? 0;
-		let ct_gap = ct_cnt > 6000 ? 9 : (ct_cnt > 3500 ? 6 : CT_LIVE_INTERVAL);
+		// Scale conntrack sampling with table size. Parsing the full table on a
+		// low-end router is the collector's main CPU cost (#51): at a few hundred
+		// flows a 9s gap keeps per-device rates cheap while WAN rates still
+		// refresh at 3s from interface counters.
+		let ct_gap = ct_cnt > 3000 ? 15 : (ct_cnt > 800 ? 12 : (ct_cnt > 300 ? 9 : CT_LIVE_INTERVAL));
 		ct_live_interval = ct_gap;
 		if ((mono - ct_last_poll_mono) >= ct_gap) {
 			if (!length(keys(lan_ip_to_mac)))

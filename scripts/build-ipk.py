@@ -2,6 +2,7 @@
 """Build architecture-independent opkg packages without an SDK. Native APKs: use SDK Makefiles."""
 from pathlib import Path
 import io
+import os
 import tarfile
 import hashlib
 import time
@@ -9,7 +10,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'dist'
 OUT.mkdir(exist_ok=True)
-VERSION = '1.3.0-r1'
+VERSION = os.environ.get('MF_VERSION', '1.3.0-r1')
 BUILD_MTIME = int(time.time())
 
 DEPS = {
