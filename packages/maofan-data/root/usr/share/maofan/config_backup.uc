@@ -120,7 +120,7 @@ if (action == 'import') {
 	} catch (e) {}
 
 	if (type(req) != 'object') {
-		print({ ok: false, error: '无效的导入请求' }, '\n');
+		print({ ok: false, error: 'Invalid import request' }, '\n');
 		exit(0);
 	}
 
@@ -134,7 +134,7 @@ if (action == 'import') {
 	}
 
 	if (type(data) != 'object' || (type(data.devices) != 'array' && type(data.settings) != 'object')) {
-		print({ ok: false, error: '备份 JSON 格式不正确，缺少 devices 或 settings 字段' }, '\n');
+		print({ ok: false, error: 'Invalid backup JSON; missing the devices or settings field' }, '\n');
 		exit(0);
 	}
 
@@ -247,7 +247,7 @@ if (action == 'import') {
 	}
 
 	if (!cfg.commit('maofan')) {
-		print({ ok: false, error: '写入配置失败' }, '\n');
+		print({ ok: false, error: 'Failed to write configuration' }, '\n');
 		exit(0);
 	}
 
@@ -266,4 +266,4 @@ if (action == 'import') {
 	exit(0);
 }
 
-print({ ok: false, error: '未知操作' }, '\n');
+print({ ok: false, error: 'Unknown action' }, '\n');

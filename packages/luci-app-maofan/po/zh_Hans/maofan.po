@@ -1,0 +1,3833 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-maofan 1.3.1\n"
+"PO-Revision-Date: 2026-12-19 07:00+0000\n"
+"Last-Translator: MaoFan i18n migration\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1317
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1333
+msgid "%d connection"
+msgid_plural "%d connections"
+msgstr[0] "%d 条连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1351
+msgid "%d connections (TCP %d / UDP %d)"
+msgstr "%d 条连接（TCP %d / UDP %d）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:181
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3243
+msgid "%d core"
+msgid_plural "%d cores"
+msgstr[0] "%d 核"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:111
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:141
+msgid "%d days %d hours"
+msgstr "%d 天 %d 小时"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:141
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:131
+msgid "%d days ago · %s"
+msgstr "%d 天前 · %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1318
+msgid "%d destination"
+msgid_plural "%d destinations"
+msgstr[0] "%d 个目标"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1332
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1598
+msgid "%d device"
+msgid_plural "%d devices"
+msgstr[0] "%d 台设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2773
+msgid "%d device ›"
+msgid_plural "%d devices ›"
+msgstr[0] "%d 台设备 ›"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1648
+msgid "%d devices → %d destinations"
+msgstr "%d 台设备 → %d 个目标"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1646
+msgid "%d devices → %d destinations · %d collapsed"
+msgstr "%d 台设备 → %d 个目标 · 已折叠 %d 项"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1541
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1597
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2767
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2778
+msgid "%d entry"
+msgid_plural "%d entries"
+msgstr[0] "%d 条"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:112
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:143
+msgid "%d hours %d minutes"
+msgstr "%d 小时 %d 分钟"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2983
+msgid "%d hours ago"
+msgstr "%d 小时前"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:137
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:127
+msgid "%d hours ago · %s"
+msgstr "%d 小时前 · %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:144
+msgid "%d minutes"
+msgstr "%d 分钟"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2983
+msgid "%d minutes ago"
+msgstr "%d 分钟前"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:135
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:125
+msgid "%d minutes ago · %s"
+msgstr "%d 分钟前 · %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2896
+msgid "%d online client"
+msgid_plural "%d online clients"
+msgstr[0] "%d 台在线客户端"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2697
+msgid "%s (%s) · %s"
+msgstr "%s（%s）· %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:35
+msgid "%s IPv4 not connected"
+msgstr "%s IPv4 未连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3366
+msgid "%s TCP congestion control enabled"
+msgstr "已启用 %s TCP 拥塞控制"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3355
+msgid "%s acceleration"
+msgstr "%s 加速"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:64
+msgid "%s actual receive rate"
+msgstr "%s 实际接收速率"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:65
+msgid "%s actual transmit rate"
+msgstr "%s 实际发送速率"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:351
+msgid "%s archive verification failed"
+msgstr "%s 归档校验失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3355
+msgid "%s default"
+msgstr "%s 默认"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1814
+msgid "%s devices"
+msgstr "%s 台设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2664
+msgid "%s download"
+msgstr "%s 下载"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3365
+msgid "%s enabled (best performance)"
+msgstr "已启用 %s（最佳性能）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3225
+msgid ""
+"%s is enabled; some accelerated traffic may bypass kernel accounting, "
+"causing real-time rates or per-device traffic to be underestimated or "
+"overestimated."
+msgstr ""
+"已启用 %s；部分加速流量可能绕过内核统计，导致实时速率或单设备流量偏低/偏高。"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:353
+msgid "%s is missing data.tar.gz"
+msgstr "%s 缺少 data.tar.gz"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2929
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2930
+msgid "%s offline"
+msgstr "%s 离线"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2666
+msgid "%s total"
+msgstr "%s 总计"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3125
+msgid "%s traffic"
+msgstr "%s 流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2665
+msgid "%s upload"
+msgstr "%s 上传"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1661
+msgid "%s · Click to highlight / click again to view details"
+msgstr "%s · 单击高亮 / 再点看详情"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3327
+msgid "%s · Wireless RF chip temperature"
+msgstr "%s · 无线射频芯片温度"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1673
+msgid "%s · collecting first-round speed..."
+msgstr "%s · 正在采集首轮速率…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1650
+msgid "%s · intranet included"
+msgstr "%s · 已含内网"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1675
+msgid ""
+"%s · kernel byte statistics are not enabled; displayed by number of "
+"connections"
+msgstr "%s · 内核未开启字节统计，按连接数展示"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2614
+msgid "%s · signal %s dBm"
+msgstr "%s · 信号 %s dBm"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1685
+msgid "(%s)"
+msgstr "（%s）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3286
+msgid "(Insufficient space)"
+msgstr "(空间不足)"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1685
+msgid "(bypass router mode · %s)"
+msgstr "（旁路由模式 · %s）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3007
+msgid "(offline)"
+msgstr "（离线）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3007
+msgid "(online)"
+msgstr "（在线）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:588
+msgid "/24 subnet"
+msgstr "/24 网段"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2789
+msgid "0 devices"
+msgstr "0 台设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1943
+msgid "0 devices found"
+msgstr "0 台已发现设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:180
+msgid "1 core"
+msgstr "单核"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:180
+msgid "12 cores"
+msgstr "十二核"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2079
+msgid "15 minutes"
+msgstr "15 分钟"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:180
+msgid "16 cores"
+msgstr "十六核"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:180
+msgid "2 cores"
+msgstr "双核"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:180
+msgid "4 cores"
+msgstr "四核"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:180
+msgid "6 cores"
+msgstr "六核"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2081
+msgid "7 days"
+msgstr "7 天"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2653
+msgid "7-day downloads"
+msgstr "7 天下载"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2655
+msgid "7-day total"
+msgstr "7 天总计"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2500
+msgid "7-day total: %s"
+msgstr "7 天总计：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2654
+msgid "7-day upload"
+msgstr "7 天上传"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:180
+msgid "8 cores"
+msgstr "八核"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:253
+msgid "Acceleration disabled"
+msgstr "加速未开启"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:886
+msgid "Acceleration ×%d"
+msgstr "加速 ×%d"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2233
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2577
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2132
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2772
+msgid "Access type"
+msgstr "接入方式"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:152
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:157
+msgid "Active"
+msgstr "活跃"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2766
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2777
+msgid "Active connections"
+msgstr "活跃连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2154
+msgid "Active first · prevents flicker while idle"
+msgstr "活跃优先 · 待机防跳动"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2037
+msgid "Active online"
+msgstr "活跃在线"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1696
+msgid "Active sessions %d"
+msgstr "活跃会话 %d"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2939
+msgid "Aggregated multi-WAN receive rate"
+msgstr "多 WAN 聚合接收速率"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2940
+msgid "Aggregated multi-WAN transmit rate"
+msgstr "多 WAN 聚合发送速率"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:20
+msgid "Air conditioner appliance"
+msgstr "空调家电"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2250
+msgid "Ali DNS (223.5.5.5 / 223.6.6.6)"
+msgstr "阿里 DNS (223.5.5.5 / 223.6.6.6)"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:549
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:587
+msgid "All"
+msgstr "全部"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:521
+msgid "All devices"
+msgstr "全部设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2204
+msgid "Allocation method"
+msgstr "分配方式"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2156
+msgid "Alphabetical order"
+msgstr "按名称排序"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1640
+msgid "Already running the latest version v%s"
+msgstr "已是最新版本 v%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:295
+msgid "An upgrade task is already running"
+msgstr "已有升级任务正在运行"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2541
+msgid "Applying…"
+msgstr "应用中…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:271
+msgid "At most 8 interfaces can be monitored"
+msgstr "最多可监控 8 个接口"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:8
+msgid "Auto"
+msgstr "自动"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2105
+msgid "Auto detect (default)"
+msgstr "自动识别（默认）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1678
+msgid "Auto detect (recommended: supports single/multi-WAN and bypass routers)"
+msgstr "自动识别（推荐：支持单/多 WAN 与旁路由）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1667
+msgid "Auto-refresh every %d seconds"
+msgstr "每 %d 秒自动刷新"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1667
+msgid "Auto-refresh paused"
+msgstr "已暂停自动刷新"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1346
+msgid ""
+"Automatically detect single or multiple WANs. Bypass routers fall back to "
+"LAN automatically; interfaces can also be specified manually."
+msgstr "自动识别单/多 WAN，旁路由自动回退到 LAN，也可手动指定接口。"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2749
+msgid "Background noise %s dBm"
+msgstr "背景噪声 %s dBm"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1416
+msgid ""
+"Backs up custom device names, icons, access types, and saved theme/dashboard "
+"settings. After reinstalling or replacing the router, restore them from this "
+"JSON file."
+msgstr ""
+"备份自定义设备名称、图标、接入方式以及已保存的主题/仪表盘设置。重装或更换路由"
+"器后，可通过此 JSON 文件恢复。"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1502
+msgid "Backup file is too large (maximum 64 KB)"
+msgstr "备份文件过大（上限 64 KB）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:256
+msgid "Bar chart of daily upstream and downstream traffic over the last 7 days"
+msgstr "最近 7 天每日上下行流量柱状图"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:202
+msgid "Basic mode · 20 MHz"
+msgstr "基础模式 · 20 MHz"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1381
+msgid "Bing daily 4K wallpaper (default)"
+msgstr "Bing 每日 4K 壁纸（默认）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2420
+msgid "Bound"
+msgstr "已绑定"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1383
+msgid "Built-in fluid gradient (no network requests)"
+msgstr "内置流体渐变（无网络请求）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:589
+msgid "By connection count"
+msgstr "按连接数"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2156
+msgid "By device name"
+msgstr "按设备名称"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2156
+msgid "By name"
+msgstr "按名称"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2154
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2155
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2158
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:589
+msgid "By real-time rate"
+msgstr "按实时速率"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2155
+msgid "By total traffic"
+msgstr "按总流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:67
+msgid "Bypass router"
+msgstr "旁路由"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:62
+msgid "Bypass router · online"
+msgstr "旁路由 · 已联网"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3032
+msgid "Bypass routing: access to the upstream network via the LAN port · %s"
+msgstr "旁路由：通过 LAN 口接入上游网络 · %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3322
+msgid "CPU cores"
+msgstr "CPU 核心"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3322
+msgid "CPU sensor temperature (healthy range < 62°C)"
+msgstr "CPU 传感器温度（健康区间 < 62℃）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:18
+msgid "Camera"
+msgstr "摄像头"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1613
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2119
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js:203
+msgid "Cancel"
+msgstr "取消"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2756
+msgid "Channel %s"
+msgstr "信道 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1396
+msgid "Check for new versions in the background (every 24 hours)"
+msgstr "后台检查新版本（每 24 小时）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1603
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1646
+msgid "Check for updates"
+msgstr "检查更新"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:298
+msgid "Checking runtime environment and disk space…"
+msgstr "正在检查运行环境和磁盘空间…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:299
+msgid "Checking the official latest version…"
+msgstr "正在检查官方最新版本…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1626
+msgid "Checking…"
+msgstr "检查中…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2211
+msgid "Clear filter ×"
+msgstr "清除筛选 ×"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1287
+msgid "Click the node again to view details"
+msgstr "再次点击节点查看详情"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:666
+msgid "Click to clear the current device filter and show all devices again"
+msgstr "点击清除当前设备筛选，恢复查看全部设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2775
+msgid "Click to clear the filter and show all online devices"
+msgstr "点击取消筛选，显示全部在线设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3095
+msgid "Click to copy the IPv6 PD prefix"
+msgstr "点击复制 IPv6 PD 前缀"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3078
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2788
+msgid "Click to copy the IPv6 address"
+msgstr "点击复制 IPv6 地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2775
+msgid "Click to view devices connected to %s (%s)"
+msgstr "点击查看连接在 %s（%s）的设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1978
+msgid "Click to view real-time connection details"
+msgstr "点击查看实时连接明细"
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1045
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1331
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:481
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2019
+msgid "Close"
+msgstr "关闭"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2266
+msgid "Close notice"
+msgstr "关闭提示"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:154
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:587
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1658
+msgid "Closing"
+msgstr "等待关闭"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2302
+msgid "Collapse"
+msgstr "收起"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2667
+msgid "Collapse list"
+msgstr "折叠列表"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:709
+msgid "Collecting live traffic…"
+msgstr "正在采集真实流量…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:214
+msgid "Collecting trend data…"
+msgstr "趋势数据积累中…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2358
+msgid "Common actions"
+msgstr "常用操作"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1442
+msgid "Configuration backup and restore"
+msgstr "配置备份与恢复"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js:213
+msgid "Confirm reboot"
+msgstr "确定重启"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3366
+msgid "Congestion control"
+msgstr "拥塞控制"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:215
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2043
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2692
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2697
+msgid "Connected"
+msgstr "已连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2720
+msgid "Connected %d / %d"
+msgstr "已连接 %d / %d"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2698
+msgid "Connected for %s"
+msgstr "已连接 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2695
+msgid "Connected · %s"
+msgstr "已连接 · %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:156
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1657
+msgid "Connecting"
+msgstr "连接中"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:888
+msgid "Connecting ×%d"
+msgstr "连接中 ×%d"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:452
+msgid "Connection list"
+msgstr "连接列表"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:503
+msgid "Connection pool usage"
+msgstr "连接池占用"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2191
+msgid "Connection quality"
+msgstr "连接质量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:587
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2771
+msgid "Connection status"
+msgstr "连接状态"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1981
+msgid "Connections"
+msgstr "连接数"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:21
+msgid "Container/VM"
+msgstr "容器/VM"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2047
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2060
+msgid "Copied"
+msgstr "已复制"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1252
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3084
+msgid "Copied ✓"
+msgstr "已复制 ✓"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1080
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1257
+msgid "Copy"
+msgstr "复制"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1255
+msgid "Copy manually"
+msgstr "请手动复制"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:334
+msgid "Current period"
+msgstr "当前周期"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3365
+msgid ""
+"Currently using %s (software acceleration; hardware acceleration disabled)"
+msgstr "当前使用 %s（软件加速，未开启硬件加速）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3366
+msgid "Currently using the kernel default algorithm %s; BBR is disabled"
+msgstr "当前使用内核默认算法 %s，未开启 BBR"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2253
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2260
+msgid "Custom DNS"
+msgstr "自定义 DNS"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:282
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2532
+msgid "Custom DNS cannot be empty; enter at least one IPv4 address"
+msgstr "自定义 DNS 不能为空，请填写至少一个 IPv4 地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1565
+msgid "Custom brand title"
+msgstr "自定义品牌标题"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1689
+msgid "Custom interface list (for example wan1,wan2)…"
+msgstr "自定义多接口列表（如 wan1,wan2）…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:189
+msgid "DHCP"
+msgstr "DHCP"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2792
+msgid "DHCP dynamic allocation"
+msgstr "DHCP 动态分配"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2724
+msgid "DHCP remaining %s"
+msgstr "DHCP 剩余 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2216
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2427
+msgid "DHCP settings ›"
+msgstr "DHCP 设置 ›"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2792
+msgid "DHCP static binding"
+msgstr "DHCP 静态绑定"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2739
+msgid "DHCP status"
+msgstr "DHCP 状态"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2113
+msgid "DNS server"
+msgstr "DNS 服务器"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2269
+msgid "DNS server address"
+msgstr "DNS 服务器地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:389
+msgid ""
+"Daily statistics for the last 7 days are enabled and accumulate "
+"automatically with traffic"
+msgstr "近 7 天按日统计已开启，随流量自动累积"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:481
+msgid ""
+"Daily upstream and downstream traffic for the whole household over the last "
+"7 days"
+msgstr "最近 7 天全家庭每日上下行流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3396
+msgid "Data interface unavailable"
+msgstr "数据接口不可用"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3412
+msgid "Data update failed: %s"
+msgstr "数据更新失败：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:470
+msgid "Day %d"
+msgstr "第 %d 天"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2105
+msgid "Default gateway"
+msgstr "默认网关"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:11
+msgid "Desktop"
+msgstr "台式机"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:588
+msgid "Destination IP"
+msgstr "目标 IP"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:704
+msgid "Destination address"
+msgstr "目标地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:588
+msgid "Destination grouping"
+msgstr "目标聚合"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1158
+msgid "Destination servers · %d"
+msgstr "目标服务器 · %d"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2225
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2239
+msgid "Device"
+msgstr "设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2242
+msgid "Device Gateway"
+msgstr "指定网关"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2424
+msgid "Device Gateway ›"
+msgstr "指定网关 ›"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2014
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2022
+msgid "Device details"
+msgstr "终端详情"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2134
+msgid "Device icon"
+msgstr "设备图标"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2130
+msgid "Device name"
+msgstr "设备名称"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1151
+msgid "Device-to-server connection graph"
+msgstr "设备与服务器连接关系图"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2959
+msgid "Direct public connection"
+msgstr "公网直连"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3350
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3359
+msgid "Disabled"
+msgstr "已关闭"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:213
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1684
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2044
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2692
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2697
+msgid "Disconnected"
+msgstr "未连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2265
+msgid "Do not show again in this session"
+msgstr "本次会话不再提示"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:390
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:513
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2075
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2234
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:302
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1654
+msgid "Download"
+msgstr "下载"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1399
+msgid "Download backup"
+msgstr "下载备份"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1971
+msgid "Download speed"
+msgstr "下载速度"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:300
+msgid "Downloading the SHA256SUMS.txt checksum manifest…"
+msgstr "正在下载 SHA256SUMS.txt 校验清单…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:304
+msgid "Downloading the STUN probe tool (4/4)…"
+msgstr "正在下载 STUN 探测工具（4/4）…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:301
+msgid "Downloading the core data component (1/4)…"
+msgstr "正在下载核心数据组件（1/4）…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:302
+msgid "Downloading the dashboard interface (2/4)…"
+msgstr "正在下载仪表盘界面（2/4）…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:303
+msgid "Downloading the theme shell (3/4)…"
+msgstr "正在下载主题外壳（3/4）…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2153
+msgid "Downloads this month"
+msgstr "本月下载"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2885
+msgid "Dual WAN normal"
+msgstr "双 WAN 正常"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2215
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2420
+msgid "Dynamic allocation"
+msgstr "动态分配"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:254
+msgid "ECM acceleration"
+msgstr "ECM 加速"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2034
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2035
+msgid "Edit name, access type, and icon"
+msgstr "编辑名称、接入方式与图标"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3350
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3359
+msgid "Enabled"
+msgstr "已启用"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:250
+msgid "Encrypted"
+msgstr "已加密"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2083
+msgid "Enter a custom name (leave empty to restore default)"
+msgstr "输入自定义名称（留空恢复默认）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2387
+msgid "Enter a name (leave empty to restore: %s)"
+msgstr "输入名称（留空恢复为：%s）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:278
+msgid "Enter a valid IPv4 address (for example 192.168.1.100)"
+msgstr "请输入有效 IPv4 地址（例如 192.168.1.100）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2524
+msgid "Enter a valid IPv4 address, for example 192.168.1.100"
+msgstr "请输入有效的 IPv4 地址，例如 192.168.1.100"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:150
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:587
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1656
+msgid "Established"
+msgstr "已建立"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1693
+msgid "Established %d · closing %d"
+msgstr "已建立 %d · 等待关闭 %d"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1344
+msgid "Example: wan1, wan2, or an interface name such as eth0"
+msgstr "例如：wan1,wan2 或 eth0 对应接口名"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:164
+msgid "Excellent"
+msgstr "极佳"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1465
+msgid "Export failed"
+msgstr "导出失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1485
+msgid "Export failed: %s"
+msgstr "导出失败：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:259
+msgid "External network"
+msgstr "外部网络"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:590
+msgid "External only"
+msgstr "仅外网"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:349
+msgid ""
+"Failed to download %s; toggle mirror acceleration or check the network and "
+"try again"
+msgstr "%s 下载失败；请切换镜像加速或检查网络后重试"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:348
+msgid ""
+"Failed to download SHA256SUMS.txt (release assets for %s may still be "
+"building)"
+msgstr "SHA256SUMS.txt 下载失败（%s 的发布文件可能仍在构建）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:354
+msgid "Failed to extract %s"
+msgstr "解压 %s 失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1894
+msgid "Failed to read connections: %s"
+msgstr "读取连接失败：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2488
+msgid "Failed to read static IP configuration"
+msgstr "读取静态 IP 配置失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:291
+msgid "Failed to reload dnsmasq; the original configuration was restored"
+msgstr "重新加载 dnsmasq 失败，已恢复原配置"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:286
+msgid "Failed to save Device Gateway configuration"
+msgstr "保存设备网关配置失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:268
+msgid "Failed to save configuration"
+msgstr "保存配置失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:272
+msgid ""
+"Failed to save configuration; check for a read-only filesystem or permission "
+"problem"
+msgstr "保存配置失败；请检查文件系统是否为只读或权限是否不足"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:297
+msgid "Failed to start the background upgrade process"
+msgstr "启动后台升级进程失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:276
+msgid ""
+"Failed to synchronize Device Gateway rules; the original configuration was "
+"restored"
+msgstr "同步设备网关规则失败，已恢复原配置"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:287
+msgid "Failed to synchronize rules; the original configuration was preserved"
+msgstr "同步规则失败，已保留原配置"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:352
+msgid "Failed to unpack %s"
+msgstr "解包 %s 失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:284
+msgid "Failed to update the existing system static lease"
+msgstr "更新现有系统静态租约失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:275
+msgid "Failed to write DHCP configuration"
+msgstr "写入 DHCP 配置失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:274
+msgid "Failed to write Device Gateway configuration"
+msgstr "写入设备网关配置失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:264
+msgid "Failed to write configuration"
+msgstr "写入配置失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:168
+msgid "Fair"
+msgstr "一般"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:258
+msgid "Fake-IP network"
+msgstr "Fake-IP 网络"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:623
+msgid "Filter"
+msgstr "筛选"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:516
+msgid "Filter connections by device"
+msgstr "按设备筛选连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:327
+msgid "Filtering probe handshake failed"
+msgstr "过滤探测握手失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2350
+msgid "Firewall"
+msgstr "防火墙"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3361
+msgid "FlowCone eBPF full-cone NAT is enabled"
+msgstr "FlowCone eBPF 全锥型 NAT 已启用"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2249
+msgid "Follow default"
+msgstr "跟随默认"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2443
+msgid "Follow main router (not specified)"
+msgstr "跟随主路由（不指定）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2434
+msgid "For example %s"
+msgstr "例如 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2233
+msgid "For example, 192.168.1.100"
+msgstr "例如 192.168.1.100"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2690
+msgid "Full duplex"
+msgstr "全双工"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3362
+msgid "Full-cone NAT is currently disabled"
+msgstr "全锥形 NAT 当前已关闭"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3361
+msgid "Full-cone NAT is enabled"
+msgstr "全锥形 NAT 已开启"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:17
+msgid "Game console"
+msgstr "游戏机"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3054
+msgid "Gateway is not responding to ICMP (possibly disabled upstream)"
+msgstr "网关未响应 ICMP（可能被上游禁用）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2108
+msgid "Gateway latency"
+msgstr "网关延迟"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1583
+msgid "GitHub project homepage"
+msgstr "GitHub 项目主页"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:166
+msgid "Good"
+msgstr "良好"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:452
+msgid "Graph"
+msgstr "关系图"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2690
+msgid "Half-duplex"
+msgstr "半双工"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:251
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3349
+msgid "Hardware acceleration"
+msgstr "硬件加速"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3365
+msgid "Hardware acceleration, SFE, and software flow offloading are disabled"
+msgstr "未开启硬件加速、SFE 或软件流量卸载"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3224
+msgid "Hardware flow offloading"
+msgstr "硬件流卸载"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:248
+msgid "History"
+msgstr "历史记录"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/root/usr/share/luci/menu.d/zzz-luci-app-maofan.json:3
+msgid "Home"
+msgstr "首页"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2284
+msgid "Hostname (optional)"
+msgstr "主机名（可选）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:481
+msgid "Hourly household upstream and downstream traffic today"
+msgstr "今日每小时全家庭上下行流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:515
+msgid "Household total"
+msgstr "全家庭合计"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1699
+msgid "ICMP / other"
+msgstr "ICMP / 其他"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3043
+msgid "ICMP round-trip latency from the router to the default gateway %s"
+msgstr "路由器到默认网关 %s 的 ICMP 往返延迟"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:344
+msgid "IP %s is already used by Device Gateway rule \"%s\""
+msgstr "IP %s 已被设备网关规则“%s”使用"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:343
+msgid "IP %s is already used by static lease \"%s\""
+msgstr "IP %s 已被静态租约“%s”使用"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:588
+msgid "IP:port"
+msgstr "IP:端口"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2197
+msgid "IPv6 address"
+msgstr "IPv6 地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1094
+msgid "Ignore this version"
+msgstr "忽略此版本"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1521
+msgid "Import failed"
+msgstr "导入失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1546
+msgid "Import failed: %s"
+msgstr "导入失败：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1525
+msgid "Import successful: restored %d custom device records"
+msgstr "导入成功：已恢复 %d 条自定义设备记录"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1528
+msgid ""
+"Import successful: restored %d custom device records and theme configuration"
+msgstr "导入成功：已恢复 %d 条自定义设备记录和主题配置"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1541
+msgid ""
+"Import successful: restored %d custom device records and theme "
+"configuration; reopen settings to view the restored values"
+msgstr ""
+"导入成功：已恢复 %d 条自定义设备记录和主题配置；重新打开设置可查看恢复后的值"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:590
+msgid "Include intranet"
+msgstr "包含内网"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1285
+msgid ""
+"Includes interface optimizations and bug fixes. Upgrading to the latest "
+"version is recommended."
+msgstr "包含界面优化与问题修复，建议升级到最新版本。"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:356
+msgid "Installing the %s package set and refreshing caches…"
+msgstr "正在安装 %s 软件包集并刷新缓存…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:306
+msgid "Installing the package set in compatibility unpack mode"
+msgstr "正在以兼容解包模式安装软件包集"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:307
+msgid "Installing update packages with opkg…"
+msgstr "正在使用 opkg 安装更新包…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:346
+msgid ""
+"Insufficient free router flash space (%d KB available; at least 400 KB "
+"required)"
+msgstr "路由器闪存剩余空间不足（可用 %d KB，至少需要 400 KB）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:347
+msgid ""
+"Insufficient temporary space in /tmp (%d KB available; at least 1024 KB "
+"required)"
+msgstr "/tmp 临时空间不足（可用 %d KB，至少需要 1024 KB）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2775
+msgid "Interface %s"
+msgstr "接口 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2131
+msgid "Internet access"
+msgstr "互联网接入"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3033
+msgid "Internet access method: %s"
+msgstr "上网方式：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:281
+msgid "Invalid DNS mode"
+msgstr "DNS 模式无效"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:267
+msgid "Invalid MAC address format"
+msgstr "MAC 地址格式无效"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:263
+msgid "Invalid backup JSON; missing the devices or settings field"
+msgstr "备份 JSON 无效，缺少 devices 或 settings 字段"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:342
+msgid "Invalid custom DNS address: %s"
+msgstr "自定义 DNS 地址无效：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:262
+msgid "Invalid import request"
+msgstr "导入请求无效"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:341
+msgid "Invalid interface name: %s"
+msgstr "接口名称无效：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:269
+msgid "Invalid request format"
+msgstr "请求格式无效"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:270
+msgid "Invalid request parameters"
+msgstr "请求参数无效"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:296
+msgid "Invalid target version format"
+msgstr "目标版本格式无效"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1518
+msgid "JSON is missing the devices or settings field"
+msgstr "JSON 缺少 devices 或 settings 字段"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2983
+msgid "Just now"
+msgstr "刚刚"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:133
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:123
+msgid "Just went offline"
+msgstr "刚刚离线"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1688
+msgid "LAN (forced bypass routing mode)"
+msgstr "LAN（强制旁路由模式）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:67
+msgid "LAN access"
+msgstr "LAN 接入"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:62
+msgid "LAN connected"
+msgstr "LAN 已连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1156
+msgid "LAN devices · %d"
+msgstr "LAN 设备 · %d"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:260
+msgid "LAN host"
+msgstr "LAN 主机"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:257
+msgid "LAN network"
+msgstr "LAN 网络"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:63
+msgid "LAN not connected"
+msgstr "LAN 未连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:10
+msgid "Laptop"
+msgstr "笔记本"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:337
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2166
+msgid "Last 7 days"
+msgstr "近 7 天"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2577
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2610
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2738
+msgid "Last access"
+msgstr "最后接入"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2738
+msgid "Last access: %s"
+msgstr "最后接入：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2236
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2736
+msgid "Last seen"
+msgstr "最后在线"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2691
+msgid "Last seen: %s"
+msgstr "最后在线：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2740
+msgid "Lease active"
+msgstr "租约有效"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1377
+msgid ""
+"Leave empty to use the system firmware name (such as OpenWrt / ImmortalWrt)"
+msgstr "留空自动读取系统固件名（如 OpenWrt / ImmortalWrt）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1354
+msgid "Left sidebar (default, supports 68px collapsible icon bar)"
+msgstr "左侧边栏（默认，支持 68px 折叠图标栏）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:589
+msgid "Line width"
+msgstr "连线粗细"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1641
+msgid "Line width=connections"
+msgstr "线宽=连接数"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1640
+msgid "Line width=rate"
+msgstr "线宽=速率"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1641
+msgid "Line width=traffic"
+msgstr "线宽=流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:712
+msgid "Loading real-time connections…"
+msgstr "正在读取实时连接…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3427
+msgid "Loading router data…"
+msgstr "正在读取路由器数据…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2227
+msgid "Loading static IP configuration…"
+msgstr "正在读取静态 IP 配置…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1566
+msgid "Login page wallpaper mode"
+msgstr "登录页壁纸模式"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1599
+msgid "Made with love · buy the author a coffee"
+msgstr "用爱制作 · 请作者喝杯咖啡"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2341
+msgid "Manage ›"
+msgstr "管理 ›"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1327
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1336
+msgid "MaoFan theme and dashboard settings"
+msgstr "MaoFan 主题与仪表盘设置"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1671
+msgid "Matched %d connection"
+msgid_plural "Matched %d connections"
+msgstr[0] "匹配 %d 条连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1681
+msgid "Matched %d connections; displaying %d entries"
+msgstr "匹配 %d 条连接，正在显示 %d 条"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2305
+msgid "Memory"
+msgstr "内存"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:266
+msgid "Missing a valid MAC address"
+msgstr "缺少有效 MAC 地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1562
+msgid "Monitored uplink interfaces"
+msgstr "监控上联接口"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2885
+msgid "Multi-WAN normal (%d/%d)"
+msgstr "多 WAN 正常（%d/%d）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2267
+msgid ""
+"Multiple addresses are separated by spaces or commas, such as 223.5.5.5, "
+"119.29.29.29"
+msgstr "多个地址用空格或逗号分隔，如 223.5.5.5, 119.29.29.29"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:68
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2010
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2895
+msgid "NAT type"
+msgstr "NAT 类型"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:315
+msgid ""
+"NAT1 (full cone): mappings are consistent and any external host can initiate "
+"a return connection"
+msgstr "NAT1（全锥型）：映射一致，任何外部主机都可以主动发起回连"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2960
+msgid "NAT1 · full cone"
+msgstr "NAT1 · 全锥型"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:316
+msgid ""
+"NAT2 (restricted cone): mappings are consistent; the same IP can return "
+"traffic from another port"
+msgstr "NAT2（受限锥型）：映射一致，同一 IP 可从其他端口回传流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2961
+msgid "NAT2 · restricted cone"
+msgstr "NAT2 · 受限锥型"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:317
+msgid ""
+"NAT3 (port-restricted cone): mappings are consistent; only the original IP "
+"and port can return traffic"
+msgstr "NAT3（端口受限锥型）：映射一致，仅原 IP 和端口可以回传流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2962
+msgid "NAT3 · port-restricted"
+msgstr "NAT3 · 端口受限锥型"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:314
+msgid "NAT4 (symmetric): UDP public mappings differ for different destinations"
+msgstr "NAT4（对称型）：不同目标的 UDP 公网映射不同"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2963
+msgid "NAT4 · symmetric"
+msgstr "NAT4 · 对称型"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:252
+msgid "NSS hardware acceleration"
+msgstr "NSS 硬件加速"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1563
+msgid "Navigation bar position"
+msgstr "导航栏位置"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2761
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2762
+msgid "Negotiated physical rate"
+msgstr "物理协商速率"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2889
+msgid "Neither WAN is connected"
+msgstr "WAN 均未连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2257
+msgid ""
+"Neither nlbwmon nor kernel conntrack accounting was detected, so per-device "
+"traffic statistics are unavailable."
+msgstr "暂未检测到 nlbwmon 或内核 conntrack 流量计数，单设备流量暂不可用。"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2210
+msgid "Network information"
+msgstr "网络信息"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2349
+msgid "Network interfaces"
+msgstr "网络接口"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:62
+msgid "Network normal"
+msgstr "网络正常"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1942
+msgid "Network test in progress"
+msgstr "网络检测中"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1040
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1042
+msgid "New version available"
+msgstr "发现新版本"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1830
+msgid "New version v%s ↑"
+msgstr "新版本 v%s ↑"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2725
+msgid "No DHCP lease"
+msgstr "无 DHCP 租约"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3366
+msgid "No TCP congestion control algorithm detected"
+msgstr "未检测到 TCP 拥塞控制算法"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2740
+msgid "No active lease"
+msgstr "无活跃租约"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3112
+msgid "No address obtained"
+msgstr "未获取地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:312
+msgid "No address or port translation was observed in this UDP probe"
+msgstr "本次 UDP 探测未观察到地址或端口转换"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2695
+msgid "No device inserted"
+msgstr "未插入设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2245
+msgid "No devices found yet"
+msgstr "暂无已发现设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:249
+msgid "No encryption"
+msgstr "无加密"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3218
+msgid "No offline client records"
+msgstr "暂无离线客户端记录"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3218
+msgid "No online clients at the moment"
+msgstr "暂无在线客户端"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3218
+msgid "No online devices on this wireless network"
+msgstr "该无线网络下暂无在线设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3354
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3355
+msgid "Not tested"
+msgstr "未检测"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2016
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2974
+msgid "Not yet detected"
+msgstr "尚未检测"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2980
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3030
+msgid "Offline"
+msgstr "离线"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3188
+msgid "Offline %d"
+msgstr "离线 %d"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2144
+msgid "Offline 0"
+msgstr "离线 0"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2688
+msgid "Offline device"
+msgstr "离线终端"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2735
+msgid "Offline status"
+msgstr "离线状态"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1684
+msgid "Online"
+msgstr "在线"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3187
+msgid "Online %d"
+msgstr "在线 %d"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2137
+msgid "Online 0"
+msgstr "在线 0"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2972
+msgid "Online test required"
+msgstr "需在线检测"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2023
+msgid "Open mao.fan/mynat to test your NAT type online"
+msgstr "打开 mao.fan/mynat 在线检测 NAT 类型"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2238
+msgid "Optional; leave blank to not modify"
+msgstr "可选，留空不修改"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1077
+msgid "Or upgrade manually via SSH:"
+msgstr "或通过 SSH 手动升级："
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2207
+msgid "Original hostname"
+msgstr "原始主机名"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:502
+msgid "Other protocols"
+msgstr "其他协议"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:187
+msgid "PPPoE dial-up"
+msgstr "PPPoE 拨号"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:311
+msgid ""
+"Package SHA-256 verification failed; system files will not be overwritten"
+msgstr "软件包 SHA-256 校验失败，系统文件不会被覆盖"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:721
+msgid "Pause refresh"
+msgstr "暂停刷新"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2980
+msgid "Pending detection"
+msgstr "待检测"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:9
+msgid "Phone"
+msgstr "手机"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2039
+msgid "Physical interface"
+msgstr "物理接口"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3101
+msgid "Prefix copied ✓"
+msgstr "已复制前缀 ✓"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:19
+msgid "Printer"
+msgstr "打印机"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:704
+msgid "Protocol"
+msgstr "协议"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1036
+msgid "Protocols, filters, or search terms can be adjusted"
+msgstr "可调整协议、筛选条件或搜索词"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2104
+msgid "Public IPv4"
+msgstr "公网 IPv4"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:41
+msgid "Public IPv4 available"
+msgstr "拥有公网 IPv4"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:37
+msgid "Public IPv4 not yet detected"
+msgstr "尚未检测公网 IPv4"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:320
+msgid "Public IPv4 obtained, but the NAT subtype could not be determined"
+msgstr "已获取公网 IPv4，但无法判断 NAT 子类型"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:313
+msgid ""
+"Public IPv4 obtained; the server alternate address did not respond, so the "
+"NAT subtype cannot be determined"
+msgstr "已获取公网 IPv4；服务器备用地址未响应，因此无法判断 NAT 子类型"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:318
+msgid ""
+"Public IPv4 obtained; the server did not return the alternate address "
+"required for a complete probe"
+msgstr "已获取公网 IPv4；服务器未返回完整探测所需的备用地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:44
+msgid "Public IPv4 result cannot be confirmed"
+msgstr "公网 IPv4 结果无法确认"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1284
+msgid "Published on %s"
+msgstr "发布于 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:295
+msgid ""
+"Rates are estimated over a 30-second interval and are affected by hardware "
+"acceleration"
+msgstr "速率按 30 秒周期估算，受硬件加速影响"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/root/usr/share/rpcd/acl.d/luci-app-maofan.json:3
+msgid "Read Maofan dashboard and connection telemetry"
+msgstr "读取 MaoFan 仪表盘和连接遥测数据"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2501
+msgid "Read failed: %s"
+msgstr "读取失败：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:446
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:487
+msgid "Real-time connection monitoring"
+msgstr "实时连接监控"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2059
+msgid "Real-time traffic"
+msgstr "实时流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2160
+msgid "Real-time trends"
+msgstr "实时趋势"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1933
+msgid "Reboot failed: %s"
+msgstr "重启失败：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1929
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js:194
+msgid "Reboot router"
+msgstr "重启路由器"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:190
+msgid "Recent device traffic trend"
+msgstr "设备近期流量趋势"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:127
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:117
+msgid "Recently online"
+msgstr "近期曾在线"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2008
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:478
+msgid "Refresh"
+msgstr "刷新"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1152
+msgid "Refresh page now"
+msgstr "立即刷新页面"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1096
+msgid "Release page ↗"
+msgstr "发布页 ↗"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3287
+msgid "Remaining %s"
+msgstr "剩余 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1779
+msgid "Remote %s"
+msgstr "远端 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:592
+msgid "Reorder nodes"
+msgstr "重新排序节点"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:603
+msgid "Restore defaults"
+msgstr "恢复默认"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1401
+msgid "Restore from backup"
+msgstr "从备份恢复"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2970
+msgid "Result expired"
+msgstr "检测已过期"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:721
+msgid "Resume refresh"
+msgstr "继续刷新"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2009
+msgid "Retest NAT type"
+msgstr "重新检测 NAT 类型"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1170
+msgid "Retry online upgrade"
+msgstr "重试在线升级"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1382
+msgid "Rotate local directory (/www/luci-static/maofan/background/)"
+msgstr "本地目录轮播（/www/luci-static/maofan/background/）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:261
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1709
+msgid "Router itself"
+msgstr "路由器自身"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2330
+msgid "Router status"
+msgstr "路由器状态"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:15
+msgid "Router/AP"
+msgstr "路由/AP"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/root/usr/share/rpcd/acl.d/luci-app-maofan.json:16
+msgid "Run a bounded STUN probe on the configured WAN"
+msgstr "在配置的 WAN 上执行受限 STUN 探测"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1127
+msgid "Running the online upgrade…"
+msgstr "正在执行在线升级…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:255
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3349
+msgid "SFE acceleration"
+msgstr "SFE 加速"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3224
+msgid "SFE fast forwarding"
+msgstr "SFE 快速转发"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:350
+msgid ""
+"SHA256SUMS.txt does not contain a checksum entry for %s; installation aborted"
+msgstr "SHA256SUMS.txt 不包含 %s 的校验条目，已中止安装"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:345
+msgid "STUN server %s has no usable IPv4 resolution"
+msgstr "STUN 服务器 %s 没有可用的 IPv4 解析结果"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:321
+msgid "STUN server has no usable IPv4 resolution"
+msgstr "STUN 服务器无可用 IPv4 解析"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2125
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2608
+msgid "Save"
+msgstr "保存"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1615
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1788
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2308
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2541
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2569
+msgid "Save and apply"
+msgstr "保存并应用"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1773
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2555
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2598
+msgid "Save failed"
+msgstr "保存失败"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1784
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2563
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2603
+msgid "Save failed: %s"
+msgstr "保存失败：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1775
+msgid "Saved and applied"
+msgstr "已保存并应用"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1775
+msgid "Saved and applied; collecting uplink data again…"
+msgstr "已保存并应用，正在重新采集上联数据…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1761
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2588
+msgid "Saving…"
+msgstr "正在保存…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:676
+msgid "Search device name, IP, or port…"
+msgstr "搜索设备名称、IP 或端口…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2667
+msgid "Show all %d offline clients"
+msgstr "显示全部 %d 台离线客户端"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2667
+msgid "Show all %d online clients"
+msgstr "显示全部 %d 台在线客户端"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1682
+msgid "Showing %d matching connection"
+msgid_plural "Showing %d matching connections"
+msgstr[0] "正在显示 %d 条匹配连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3211
+msgid "Showing only devices connected to %s (%s): %d devices"
+msgstr "仅显示连接在 %s（%s）的设备：%d 台"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2745
+msgid "Signal strength"
+msgstr "信号强度"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1540
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1595
+msgid "Silence for now"
+msgstr "暂时静默"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:22
+msgid "Smart home"
+msgstr "智能家居"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:256
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3349
+msgid "Software flow offloading"
+msgstr "软件卸载"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2352
+msgid "Software packages"
+msgstr "软件包"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2155
+msgid "Sort by total traffic for today / this month in descending order"
+msgstr "按今日 / 本月总流量降序"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:704
+msgid "Source device"
+msgstr "来源终端"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:16
+msgid "Speaker"
+msgstr "音箱"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1203
+msgid "Starting the background upgrade task…"
+msgstr "正在启动后台升级任务…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1220
+msgid "Startup failed: %s"
+msgstr "启动失败：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:191
+msgid "Static IP"
+msgstr "静态 IP"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2221
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2348
+msgid "Static IP assignment"
+msgstr "静态 IP 分配"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:277
+msgid "Static IP binding removed; the device will use dynamic assignment again"
+msgstr "静态 IP 绑定已移除，设备将重新使用动态分配"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2559
+msgid "Static IP configuration applied"
+msgstr "静态 IP 配置已生效"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:288
+msgid ""
+"Static IP configuration applied; it will take effect after the device "
+"reconnects or renews its lease"
+msgstr "静态 IP 配置已生效；设备重连或续租后生效"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:292
+msgid ""
+"Static IP saved and applied; it will take effect after the device reconnects "
+"or renews its lease"
+msgstr "静态 IP 已保存并应用；设备重连或续租后生效"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2280
+msgid "Static IPv4 address"
+msgstr "静态 IPv4 地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2792
+msgid "Static address / unknown"
+msgstr "静态地址 / 未知"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2740
+msgid "Static binding"
+msgstr "静态绑定"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2725
+msgid "Static binding configured"
+msgstr "已配置静态绑定"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2559
+msgid "Static binding removed"
+msgstr "静态绑定已移除"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:681
+msgid ""
+"Statistics for the last 7 days are enabled and accumulate automatically with "
+"household traffic"
+msgstr "已开启最近 7 天统计，并会随家庭流量自动累计"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:590
+msgid "Statistics scope"
+msgstr "统计范围"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:704
+msgid "Status"
+msgstr "状态"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:290
+msgid "Status: %s"
+msgstr "状态：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2315
+msgid "Storage"
+msgstr "存储"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:355
+msgid "Successfully upgraded to %s; the page will refresh automatically"
+msgstr "已成功升级到 %s，页面将自动刷新"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1600
+msgid "Support the author"
+msgstr "支持作者"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2165
+msgid "Switch client sorting method"
+msgstr "切换客户端排序方式"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1038
+msgid "Switch to \"include intranet\""
+msgstr "切换为“包含内网”"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2351
+msgid "System log"
+msgstr "系统日志"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:500
+msgid "TCP connection"
+msgstr "TCP 连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:13
+msgid "TV"
+msgstr "电视"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:12
+msgid "Tablet"
+msgstr "平板"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2323
+msgid "Temperature"
+msgstr "温度"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1564
+msgid "Temperature display layout"
+msgstr "温度显示方式"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2251
+msgid "Tencent DNS (119.29.29.29)"
+msgstr "腾讯 DNS (119.29.29.29)"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2019
+msgid "Test NAT ↗"
+msgstr "测 NAT ↗"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2980
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3052
+msgid "Testing"
+msgstr "检测中"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2968
+msgid "Testing…"
+msgstr "检测中…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:279
+msgid ""
+"The Device Gateway plugin is currently disabled. Enable it on the Device "
+"Gateway page before saving."
+msgstr "设备网关插件当前已禁用。请先在设备网关页面启用后再保存。"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2470
+msgid ""
+"The Device Gateway plugin is globally disabled. Enable it on the Device "
+"Gateway page before saving."
+msgstr "「指定网关」插件当前处于全局停用状态，保存前请先前往指定网关页面启用。"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:310
+msgid "The SHA256 checksum manifest is incomplete"
+msgstr "SHA256 校验清单不完整"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:325
+msgid "The STUN alternate address did not respond"
+msgstr "STUN 备用地址无响应"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:333
+msgid "The STUN probe process produced no output"
+msgstr "STUN 探测进程没有输出"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:323
+msgid "The STUN server did not respond or returned an incompatible response"
+msgstr "STUN 服务器无响应或返回不兼容的响应"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1458
+msgid "The current backend does not support export yet"
+msgstr "当前后端暂不支持导出"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1506
+msgid "The current backend does not support import yet"
+msgstr "当前后端暂不支持导入"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:332
+msgid ""
+"The maofan-stun tool or ucode-mod-socket is missing; run the one-click "
+"installer to upgrade or click \"Test NAT ↗\""
+msgstr ""
+"缺少 maofan-stun 工具或 ucode-mod-socket；请运行一键安装脚本升级，或点击“测 "
+"NAT ↗”"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js:195
+msgid "The network will be temporarily disconnected during reboot. Continue?"
+msgstr "重启期间网络会暂时断开，确定继续吗？"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:280
+msgid "The selected gateway preset does not exist; refresh and try again"
+msgstr "所选网关预设不存在，请刷新后重试"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:324
+msgid "The server did not return OTHER-ADDRESS/CHANGED-ADDRESS"
+msgstr "服务器未返回 OTHER-ADDRESS/CHANGED-ADDRESS"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:39
+msgid "The test result has expired; test again"
+msgstr "检测结果已过期，请重新检测"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:293
+msgid ""
+"The upgrade process stopped unexpectedly; check the log or upgrade using the "
+"SSH command instead"
+msgstr "升级进程意外停止；请查看日志或改用 SSH 命令升级"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:331
+msgid "The uplink interface has no usable IPv4 address"
+msgstr "上联接口没有可用的 IPv4 地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1483
+msgid "Theme configuration exported with %d custom device records"
+msgstr "主题配置已导出，包含 %d 条自定义设备记录"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1731
+msgid "There are no active connections under the current filter criteria"
+msgstr "当前筛选条件下没有活跃连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1035
+msgid ""
+"There are no connection relationships to display under the current filter "
+"conditions"
+msgstr "当前筛选条件下没有可展示的连接关系"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:43
+msgid "There may be another layer of NAT upstream"
+msgstr "上游可能还有一层 NAT"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:283
+msgid ""
+"This MAC belongs to a multi-MAC static lease; adjust it separately on the "
+"DHCP/DNS page"
+msgstr "此 MAC 属于多 MAC 静态租约，请在 DHCP/DNS 页面单独调整"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:289
+msgid ""
+"This MAC belongs to a multi-MAC static lease; edit it on the DHCP/DNS page"
+msgstr "此 MAC 属于多 MAC 静态租约，请在 DHCP/DNS 页面编辑"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3330
+msgid "This device does not report temperature"
+msgstr "此设备未提供温度"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:335
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2200
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3121
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2663
+msgid "This month"
+msgstr "本月"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:704
+msgid "Timeout"
+msgstr "超时"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:336
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:469
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2080
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2194
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3125
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:329
+msgid "Today"
+msgstr "今天"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:459
+msgid "Today %s - %s"
+msgstr "今日 %s - %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:470
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:299
+msgid "Today · %s"
+msgstr "今日 · %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:681
+msgid ""
+"Today's hourly statistics have been enabled and will automatically "
+"accumulate with household data usage."
+msgstr "今日按小时统计已启动，随家庭流量自动累积"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2238
+msgid "Today's traffic"
+msgstr "今日流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1355
+msgid "Top navigation bar (horizontal desktop menu, full-width content)"
+msgstr "顶部导航栏（桌面端横排菜单，正文全宽展示）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:304
+msgid "Total"
+msgstr "总计"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1356
+msgid "Total %s"
+msgstr "总计 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1690
+msgid "Total %s entries"
+msgstr "共 %s 条"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2155
+msgid "Total this month"
+msgstr "本月总计"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2500
+msgid "Total today: %s"
+msgstr "今日总计：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:704
+msgid "Traffic"
+msgstr "流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3365
+msgid "Traffic acceleration"
+msgstr "流量加速"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2173
+msgid "Traffic and statistics"
+msgstr "流量与统计"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1365
+msgid "Two columns side by side (default, compact single row)"
+msgstr "双列并排（默认，紧凑单行）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:501
+msgid "UDP connection"
+msgstr "UDP 连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2695
+msgid "USB device"
+msgstr "USB 设备"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:358
+msgid "USB device %s"
+msgstr "USB 设备 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:322
+msgid "Unable to bind the WAN egress UDP socket"
+msgstr "无法绑定 WAN 出口 UDP 套接字"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:329
+msgid "Unable to bind the outbound IPv4 address"
+msgstr "无法绑定出站 IPv4 地址"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:330
+msgid "Unable to bind the outbound network interface"
+msgstr "无法绑定出站网络接口"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:328
+msgid "Unable to create a UDP socket"
+msgstr "无法创建 UDP 套接字"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:290
+msgid "Unable to create the DHCP static lease"
+msgstr "无法创建 DHCP 静态租约"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:285
+msgid "Unable to create the Device Gateway rule"
+msgstr "无法创建设备网关规则"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:326
+msgid "Unable to create the filtering behavior probe socket"
+msgstr "无法创建过滤行为探测套接字"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:319
+msgid "Unable to fully determine the NAT type"
+msgstr "无法完全判断 NAT 类型"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1213
+msgid "Unable to initiate online upgrade"
+msgstr "无法启动在线升级"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2964
+msgid "Unable to make a complete determination"
+msgstr "无法完整判定"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:309
+msgid ""
+"Unable to obtain the official latest version; check the router Internet "
+"connection"
+msgstr "无法获取官方最新版本，请检查路由器互联网连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1632
+msgid "Unable to parse version information"
+msgstr "未能解析版本信息"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1836
+msgid "Unable to request update source"
+msgstr "无法请求更新源"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1906
+msgid "Unable to start detection: %s"
+msgstr "无法启动检测：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:273
+msgid "Unable to start the system command"
+msgstr "无法启动系统命令"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3050
+msgid "Unavailable"
+msgstr "不可用"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2563
+msgid "Unbind failed: %s"
+msgstr "解绑失败：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2295
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2542
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2570
+msgid "Unbind static binding"
+msgstr "解除静态绑定"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2542
+msgid "Unbinding…"
+msgstr "解绑中…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1274
+msgid "Unhighlight"
+msgstr "取消高亮"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:162
+msgid "Unknown"
+msgstr "未知"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:265
+msgid "Unknown action"
+msgstr "未知操作"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:194
+msgid "Unknown protocol"
+msgstr "未知协议"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1643
+msgid "Update check failed; verify the internet connection and try again"
+msgstr "检查更新失败，请确认外网连接后重试"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1099
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1280
+msgid "Upgrade online now"
+msgstr "立即在线升级"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:294
+msgid "Upgrade script /usr/libexec/maofan-upgrade.sh was not found"
+msgstr "未找到升级脚本 /usr/libexec/maofan-upgrade.sh"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1142
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1206
+msgid "Upgrading…"
+msgstr "正在升级…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:391
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:514
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2076
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2235
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:303
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1655
+msgid "Upload"
+msgstr "上传"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1972
+msgid "Upload speed"
+msgstr "上传速度"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2154
+msgid "Uploads this month"
+msgstr "本月上传"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:69
+msgid "Upstream"
+msgstr "上游"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:68
+msgid "Upstream NAT"
+msgstr "上游 NAT"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:699
+msgid "Upstream and downstream traffic over the last %d minutes"
+msgstr "最近 %d 分钟上下行流量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2897
+msgid "Uptime %s"
+msgstr "运行时间 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1944
+msgid "Uptime —"
+msgstr "已运行 —"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1063
+msgid ""
+"Use the China mirror (ghfast.top, with automatic fallback to a direct "
+"connection)"
+msgstr "使用中国镜像（ghfast.top，自动回退直连）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3272
+msgid "Used %s · available %s · total %s"
+msgstr "已用 %s · 可用 %s · 总计 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3291
+msgid "Used %s · remaining %s · total %s"
+msgstr "已用 %s · 剩余 %s · 总计 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:305
+msgid "Verifying package SHA-256 integrity…"
+msgstr "正在校验软件包 SHA-256 完整性…"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1366
+msgid "Vertical alignment (same width as CPU / memory / storage)"
+msgstr "纵向对齐（与 CPU / 内存 / 存储等宽对齐）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1815
+msgid "View all %s active devices (total %s connections)"
+msgstr "查看全部 %s 台活跃设备（共 %s 条连接）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1413
+msgid "View backup instructions"
+msgstr "查看备份说明"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1410
+msgid "View configuration backup instructions"
+msgstr "查看配置备份说明"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2331
+msgid "View connections for this device"
+msgstr "查看该设备连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2800
+msgid "View connections for this device (%d)"
+msgstr "查看该设备连接（%d）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1267
+msgid "View details"
+msgstr "查看详情"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1982
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2768
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2779
+msgid "View details ›"
+msgstr "查看明细 ›"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:1711
+msgid "View only: %s"
+msgstr "仅查看：%s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1923
+msgid "View release notes for the new version"
+msgstr "查看新版本更新说明"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1582
+msgid "View the MaoFan theme GitHub project page"
+msgstr "查看 MaoFan 主题 GitHub 项目主页"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1971
+msgid "WAN actual receive rate"
+msgstr "WAN 实际接收速率"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:1972
+msgid "WAN actual transmit rate"
+msgstr "WAN 实际发送速率"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:63
+msgid "WAN not connected"
+msgstr "WAN 未连接"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2887
+msgid "WAN partially online (%d/%d · %s offline)"
+msgstr "WAN 部分在线（%d/%d · %s 离线）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:69
+msgid "WAN port"
+msgstr "WAN 口"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2018
+msgid "Waiting for test"
+msgstr "等待检测"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3055
+msgid "Waiting for the first gateway latency probe"
+msgstr "等待首次网关延迟探测"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:169
+msgid "Weak"
+msgstr "较弱"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:246
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2107
+msgid "Wi-Fi (wireless AP/Mesh)"
+msgstr "Wi-Fi（无线 AP / Mesh）"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2706
+msgid "Wi-Fi access"
+msgstr "Wi-Fi 接入"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3327
+msgid "Wi-Fi radio"
+msgstr "Wi-Fi 射频"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:357
+msgid "Wi-Fi · %s"
+msgstr "Wi-Fi · %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2706
+msgid "Wi-Fi · 2.4 GHz"
+msgstr "Wi-Fi · 2.4 GHz"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2705
+msgid "Wi-Fi · 5 GHz"
+msgstr "Wi-Fi · 5 GHz"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:245
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2610
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2106
+msgid "Wired"
+msgstr "有线"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:247
+msgid "Wired / unidentified"
+msgstr "有线／待识别"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2711
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2774
+msgid "Wired access"
+msgstr "有线接入"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:3327
+msgid "Wireless RF chip temperature"
+msgstr "无线射频芯片温度"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2743
+msgid "Wireless connection quality"
+msgstr "无线连接质量"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:2343
+msgid "Wireless network"
+msgstr "无线网络"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2749
+msgid "Wireless signal strength"
+msgstr "无线信号强度"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:294
+msgid "Wireless signal: %s dBm"
+msgstr "无线信号：%s dBm"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2756
+msgid "Wireless specifications"
+msgstr "无线规格"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js:140
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:130
+msgid "Yesterday at %s"
+msgstr "昨天 %s"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/core.js:308
+msgid ""
+"curl, uclient-fetch, and wget are unavailable; cannot download the update "
+"packages"
+msgstr "curl、uclient-fetch 和 wget 均不可用，无法下载更新包"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:449
+msgid "— total"
+msgstr "共 — 条"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2761
+msgid "↑ %d Mbps · negotiated physical rate"
+msgstr "↑ %d Mbps · 物理协商速率"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2150
+msgid "↑ Current upload"
+msgstr "↑ 当前上传"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2149
+msgid "↓ Current download"
+msgstr "↓ 当前下载"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2683
+msgid "● Active and online"
+msgstr "● 活跃在线"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2683
+msgid "● Offline"
+msgstr "● 已离线"
+
+
+
+#: /home/zag/OpenWrt/package/Applications/huladabang/luci-theme-maofan/packages/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js:2683
+msgid "● Sleep/standby"
+msgstr "● 休眠/待机"
+
+

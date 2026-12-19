@@ -466,7 +466,7 @@ function resolve_wans(cfg_wan, dump_list, fw_zones, opts) {
 			selected_names = length(auto_names) ? auto_names : parsed.names;
 	}
 
-	// Bypass router (旁路由) auto-detection: when no WAN is up and LAN carries a default gateway
+	// Bypass router auto-detection: when no WAN is up and LAN carries a default gateway
 	let role = explicit_lan ? 'lan' : 'wan';
 	let lan_st = by_name['lan'] ?? null;
 	if (!explicit_lan && allow_bypass_fallback) {

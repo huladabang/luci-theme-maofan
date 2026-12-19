@@ -180,7 +180,7 @@ let r_slaac = resolve_wans('auto', slaac_dump, [{ name: 'wan', network: ['wan'] 
 assert_eq(r_slaac.wans[0].ipv6_addr, '2408:8207:1234::9', 'kernel SLAAC addr fallback');
 assert_eq(r_slaac.wans[0].ipv6_prefix, '2408:8207:1234::/60', 'LAN public PD fallback');
 
-// 13. Bypass router (旁路由): WAN down + LAN has IPv4 & default route -> auto switch to LAN
+// 13. Bypass router: WAN down + LAN has IPv4 & default route -> auto switch to LAN
 let bypass_dump = [
 	{ interface: 'lan', up: true, l3_device: 'br-lan', device: 'br-lan', proto: 'static', 'ipv4-address': [{ address: '192.168.1.2', mask: 24 }], route: [{ target: '0.0.0.0', mask: 0, nexthop: '192.168.1.1' }], 'dns-server': ['192.168.1.1'] },
 	{ interface: 'wan', up: false, device: 'eth1', proto: 'dhcp' }
