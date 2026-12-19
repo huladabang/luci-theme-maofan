@@ -75,7 +75,7 @@ return baseclass.extend({
 			var linkurl = submenu.firstElementChild ? '#' : L.url(url, child.name);
 
 			var li = E('li', { 'class': subclass }, [
-				E('a', { 'class': linkclass, 'href': linkurl }, [ _(child.title) ]),
+				E('a', { 'class': linkclass, 'href': linkurl, 'data-menu-name': child.name }, [ _(child.title) ]),
 				submenu
 			]);
 

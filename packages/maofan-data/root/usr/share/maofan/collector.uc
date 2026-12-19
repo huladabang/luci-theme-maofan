@@ -530,7 +530,7 @@ function poll_known_clients(now_ts) {
 			continue;
 		let access = wifi_band[mac]
 			? ('Wi-Fi · ' + wifi_band[mac])
-			: ((prev.access && index(prev.access, 'Wi-Fi') < 0) ? prev.access : '有线');
+			: ((prev.access && index(prev.access, 'Wi-Fi') < 0) ? prev.access : 'Wired');
 		known_clients[mac] = {
 			name: hname,
 			ip: ip,

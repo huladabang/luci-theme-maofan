@@ -17,11 +17,11 @@ let req = null;
 try {
 	req = length(trim(raw)) ? json(raw) : {};
 } catch (e) {
-	reply({ ok: false, error: '请求格式无效' });
+	reply({ ok: false, error: 'Invalid request format' });
 }
 
 if (type(req) != 'object')
-	reply({ ok: false, error: '请求参数无效' });
+	reply({ ok: false, error: 'Invalid request parameters' });
 
 function utf8_truncate(s, max_chars) {
 	if (type(s) != 'string' || !length(s))
@@ -50,14 +50,14 @@ if (length(raw_wan) && lc(raw_wan) != 'auto') {
 		if (!length(p))
 			continue;
 		if (!match(p, /^[A-Za-z0-9_-]{1,32}$/))
-			reply({ ok: false, error: '接口名称不合法：' + p });
+			reply({ ok: false, error: 'Invalid interface name: ' + p });
 		if (!seen[p]) {
 			seen[p] = true;
 			push(clean, p);
 		}
 	}
 	if (length(clean) > 8)
-		reply({ ok: false, error: '监控接口数量不能超过 8 个' });
+		reply({ ok: false, error: 'At most 8 interfaces can be monitored' });
 	if (length(clean))
 		wan_val = join(',', clean);
 }
@@ -100,7 +100,7 @@ cfg.set('maofan', 'main', 'wallpaper_mode', wp_mode);
 cfg.set('maofan', 'main', 'update_check', upd_val);
 
 if (!cfg.commit('maofan'))
-	reply({ ok: false, error: '保存配置失败，请检查只读文件系统或权限' });
+	reply({ ok: false, error: 'Failed to save configuration; check for a read-only filesystem or permission problem' });
 
 // If uplink interface changed, reset cached NAT/history and restart collector asynchronously
 let need_restart = (prev_wan != wan_val || prev_wp != wp_mode);
