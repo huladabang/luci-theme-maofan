@@ -91,7 +91,7 @@ function normalize_dns_list(val) {
 function run_cmd(cmd) {
 	let p = fs.popen(cmd + ' 2>&1', 'r');
 	if (!p)
-		return { rc: -1, out: '无法启动系统命令' };
+		return { rc: -1, out: 'Unable to start the system command' };
 	let out = p.read('all') ?? '';
 	let rc = p.close();
 	return { rc: rc ?? 0, out: trim(out) };
@@ -178,8 +178,8 @@ function check_ip_conflict(cfg, ip, mac, include_dg) {
 			}
 		}
 		if (!is_self) {
-			let who = (type(s.name) == 'string' && length(trim(s.name))) ? trim(s.name) : (macs[0] ?? '其他设备');
-			conflict = `IP ${ip} 已被静态租约「${who}」占用`;
+			let who = (type(s.name) == 'string' && length(trim(s.name))) ? trim(s.name) : (macs[0] ?? 'other device');
+			conflict = `IP ${ip} is already used by static lease "${who}"`;
 		}
 	});
 	if (conflict || !include_dg)
@@ -194,8 +194,8 @@ function check_ip_conflict(cfg, ip, mac, include_dg) {
 			return;
 		let rmac = type(s.mac) == 'string' ? lc(trim(s.mac)) : '';
 		if (rmac != mac) {
-			let who = (type(s.name) == 'string' && length(trim(s.name))) ? trim(s.name) : (rmac || '其他规则');
-			conflict = `IP ${ip} 已被指定网关规则「${who}」占用`;
+			let who = (type(s.name) == 'string' && length(trim(s.name))) ? trim(s.name) : (rmac || 'other rule');
+			conflict = `IP ${ip} is already used by Device Gateway rule "${who}"`;
 		}
 	});
 	return conflict;
@@ -219,7 +219,7 @@ try {
 } catch (e) {}
 
 if (type(req) != 'object' || !valid_mac(req.mac))
-	respond({ ok: false, error: '缺少有效的 MAC 地址' });
+	respond({ ok: false, error: 'Missing a valid MAC address' });
 
 const mac = lc(trim(req.mac));
 const dg_avail = has_device_gateway();
@@ -327,7 +327,7 @@ if (action == 'delete') {
 		}
 		if (removed_dg && !cfg.commit('device-gateway')) {
 			restore_file(DG_CONFIG_PATH, backup_dg);
-			respond({ ok: false, error: '写入指定网关配置失败' });
+			respond({ ok: false, error: 'Failed to write Device Gateway configuration' });
 		}
 	}
 
@@ -350,7 +350,7 @@ if (action == 'delete') {
 			restore_file(DHCP_CONFIG_PATH, backup_dhcp);
 			if (dg_avail)
 				restore_file(DG_CONFIG_PATH, backup_dg);
-			respond({ ok: false, error: '写入 DHCP 配置失败' });
+			respond({ ok: false, error: 'Failed to write DHCP configuration' });
 		}
 		removed_native_dhcp = true;
 	}
@@ -360,7 +360,7 @@ if (action == 'delete') {
 		if (res.rc != 0) {
 			restore_file(DG_CONFIG_PATH, backup_dg);
 			restore_file(DHCP_CONFIG_PATH, backup_dhcp);
-			respond({ ok: false, error: res.out || '同步指定网关规则失败，已恢复原配置' });
+			respond({ ok: false, error: res.out || 'Failed to synchronize Device Gateway rules; the original configuration was restored' });
 		}
 	}
 	if (removed_native_dhcp) {
@@ -371,21 +371,21 @@ if (action == 'delete') {
 		ok: true,
 		mode: dg_avail ? 'device-gateway' : 'dhcp',
 		bound: false,
-		message: '已取消静态 IP 绑定，设备将恢复动态获取'
+		message: 'Static IP binding removed; the device will use dynamic assignment again'
 	});
 }
 
 // action == 'save'
 let ip = type(req.ip) == 'string' ? trim(req.ip) : '';
 if (!valid_ipv4(ip))
-	respond({ ok: false, error: '请输入有效的 IPv4 地址（例如 192.168.1.100）' });
+	respond({ ok: false, error: 'Enter a valid IPv4 address (for example 192.168.1.100)' });
 
 let name_provided = exists(req, 'name');
 let raw_name = (type(req.name) == 'string') ? trim_spaces(req.name) : '';
 if (name_provided && req.name != null && type(req.name) != 'string')
-	respond({ ok: false, error: '主机名必须为字符串' });
+	respond({ ok: false, error: 'Hostname must be a string' });
 if (length(raw_name) && !valid_dhcp_hostname(raw_name))
-	respond({ ok: false, error: '主机名仅支持英文字母、数字和短横线（-），不能包含中文、空格或特殊符号（可留空）' });
+	respond({ ok: false, error: 'Hostnames may only contain letters, digits and hyphens; Chinese characters, spaces and special characters are not allowed (may be left empty)' });
 let name = raw_name;
 let conflict = check_ip_conflict(cfg, ip, mac, dg_avail);
 if (conflict)
@@ -393,30 +393,30 @@ if (conflict)
 
 if (dg_avail) {
 	if (cfg.get('device-gateway', 'main', 'enabled') == '0')
-		respond({ ok: false, error: '「指定网关」插件当前已停用，请先到指定网关页面启用后再保存' });
+		respond({ ok: false, error: 'The Device Gateway plugin is currently disabled. Enable it on the Device Gateway page before saving.' });
 
 	let presets = read_presets(cfg).map;
 	let gw_mode = type(req.gateway_mode) == 'string' ? trim(req.gateway_mode) : 'inherit';
 	if (!length(gw_mode))
 		gw_mode = 'inherit';
 	if (gw_mode != 'inherit' && !presets[gw_mode])
-		respond({ ok: false, error: '所选网关预设不存在，请刷新后重试' });
+		respond({ ok: false, error: 'The selected gateway preset does not exist; refresh and try again' });
 
 	let dns_mode = type(req.dns_mode) == 'string' ? trim(req.dns_mode) : 'inherit';
 	if (!length(dns_mode))
 		dns_mode = 'inherit';
 	const VALID_DNS_MODES = { inherit: true, ali: true, tencent: true, '114': true, custom: true };
 	if (!VALID_DNS_MODES[dns_mode])
-		respond({ ok: false, error: '无效的 DNS 模式' });
+		respond({ ok: false, error: 'Invalid DNS mode' });
 
 	let dns_list = [];
 	if (dns_mode == 'custom') {
 		dns_list = normalize_dns_list(req.dns);
 		if (!length(dns_list))
-			respond({ ok: false, error: '自定义 DNS 不能为空，请填写至少一个 IPv4 地址' });
+			respond({ ok: false, error: 'Custom DNS cannot be empty; enter at least one IPv4 address' });
 		for (let d in dns_list) {
 			if (!valid_ipv4(d))
-				respond({ ok: false, error: `自定义 DNS 地址无效：${d}` });
+				respond({ ok: false, error: `Invalid custom DNS address: ${d}` });
 		}
 	}
 
@@ -433,7 +433,7 @@ if (dg_avail) {
 			let cur_name = type(dhcp_entry.section.name) == 'string' ? trim_spaces(dhcp_entry.section.name) : '';
 			let sync_name = name_provided && (cur_name != name);
 			if (cur_ip != ip || sync_name || gw_mode != 'inherit' || dns_mode != 'inherit')
-				respond({ ok: false, error: '该 MAC 属于多 MAC 静态租约，请前往「DHCP/DNS」页面单独调整' });
+				respond({ ok: false, error: 'This MAC belongs to a multi-MAC static lease; adjust it separately on the DHCP/DNS page' });
 		} else {
 			let cur_ip = type(dhcp_entry.section.ip) == 'string' ? trim(dhcp_entry.section.ip) : '';
 			let cur_name = type(dhcp_entry.section.name) == 'string' ? trim_spaces(dhcp_entry.section.name) : '';
@@ -448,7 +448,7 @@ if (dg_avail) {
 				}
 				if (!cfg.commit('dhcp')) {
 					restore_file(DHCP_CONFIG_PATH, backup_dhcp);
-					respond({ ok: false, error: '更新已有系统静态租约失败' });
+					respond({ ok: false, error: 'Failed to update the existing system static lease' });
 				}
 				touched_dhcp = true;
 			}
@@ -460,7 +460,7 @@ if (dg_avail) {
 	if (!sid) {
 		if (touched_dhcp)
 			restore_file(DHCP_CONFIG_PATH, backup_dhcp);
-		respond({ ok: false, error: '无法创建指定网关规则' });
+		respond({ ok: false, error: 'Unable to create the Device Gateway rule' });
 	}
 
 	cfg.set('device-gateway', sid, 'enabled', '1');
@@ -484,7 +484,7 @@ if (dg_avail) {
 		restore_file(DG_CONFIG_PATH, backup_dg);
 		if (touched_dhcp)
 			restore_file(DHCP_CONFIG_PATH, backup_dhcp);
-		respond({ ok: false, error: '保存指定网关配置失败' });
+		respond({ ok: false, error: 'Failed to save Device Gateway configuration' });
 	}
 
 	let res = run_cmd(DG_SYNC_PATH);
@@ -492,7 +492,7 @@ if (dg_avail) {
 		restore_file(DG_CONFIG_PATH, backup_dg);
 		if (touched_dhcp)
 			restore_file(DHCP_CONFIG_PATH, backup_dhcp);
-		respond({ ok: false, error: res.out || '同步规则失败，已保留原配置' });
+		respond({ ok: false, error: res.out || 'Failed to synchronize rules; the original configuration was preserved' });
 	}
 	if (touched_dhcp) {
 		let reload_res = run_cmd('/etc/init.d/dnsmasq reload');
@@ -501,7 +501,7 @@ if (dg_avail) {
 			restore_file(DHCP_CONFIG_PATH, backup_dhcp);
 			run_cmd(DG_SYNC_PATH);
 			run_cmd('/etc/init.d/dnsmasq reload');
-			respond({ ok: false, error: reload_res.out || '重载 dnsmasq 失败，已恢复原配置' });
+			respond({ ok: false, error: reload_res.out || 'Failed to reload dnsmasq; the original configuration has been restored' });
 		}
 	}
 
@@ -510,7 +510,7 @@ if (dg_avail) {
 		mode: 'device-gateway',
 		bound: true,
 		ip,
-		message: '静态 IP 配置已生效，设备重连或租约续期后即可使用'
+		message: 'Static IP configuration applied; it will take effect after the device reconnects or renews its lease'
 	});
 }
 
@@ -518,11 +518,11 @@ if (dg_avail) {
 let backup_dhcp = fs.readfile(DHCP_CONFIG_PATH);
 let dhcp_entry = find_dhcp_host(cfg, mac);
 if (dhcp_entry && dhcp_entry.multi_mac)
-	respond({ ok: false, error: '该 MAC 属于多 MAC 静态租约，请前往「DHCP/DNS」页面修改' });
+	respond({ ok: false, error: 'This MAC belongs to a multi-MAC static lease; edit it on the DHCP/DNS page' });
 
 let sid = dhcp_entry ? dhcp_entry.sid : cfg.add('dhcp', 'host');
 if (!sid)
-	respond({ ok: false, error: '无法创建 DHCP 静态租约' });
+	respond({ ok: false, error: 'Unable to create the DHCP static lease' });
 
 if (!dhcp_entry)
 	cfg.set('dhcp', sid, 'mac', [mac]);
@@ -538,14 +538,14 @@ if (name_provided) {
 
 if (!cfg.commit('dhcp')) {
 	restore_file(DHCP_CONFIG_PATH, backup_dhcp);
-	respond({ ok: false, error: '写入 DHCP 配置失败' });
+	respond({ ok: false, error: 'Failed to write DHCP configuration' });
 }
 
 let reload_res = run_cmd('/etc/init.d/dnsmasq reload');
 if (reload_res.rc != 0) {
 	restore_file(DHCP_CONFIG_PATH, backup_dhcp);
 	run_cmd('/etc/init.d/dnsmasq reload');
-	respond({ ok: false, error: reload_res.out || '重载 dnsmasq 失败，已恢复原配置' });
+	respond({ ok: false, error: reload_res.out || 'Failed to reload dnsmasq; the original configuration was restored' });
 }
 
 respond({
@@ -553,5 +553,5 @@ respond({
 	mode: 'dhcp',
 	bound: true,
 	ip,
-	message: '静态 IP 已保存并生效，设备重连或租约续期后即可使用'
+	message: 'Static IP saved and applied; it will take effect after the device reconnects or renews its lease'
 });

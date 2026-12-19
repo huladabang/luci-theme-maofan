@@ -54,9 +54,9 @@
 		}
 		var sysIsDark = getSysDark();
 		if (curMode === 'auto') {
-			modeWrap.title = (isDark ? '深色模式' : '浅色模式') + '（跟随系统）';
+			modeWrap.title = _('%s (follows system)').format(isDark ? _('Dark mode') : _('Light mode'));
 		} else {
-			modeWrap.title = (isDark ? '深色模式' : '浅色模式') + '（手动，点' + (sysIsDark ? '深色' : '浅色') + '恢复跟随系统）';
+			modeWrap.title = _('%s (manual; select %s to follow the system)').format(isDark ? _('Dark mode') : _('Light mode'), sysIsDark ? _('dark') : _('light'));
 		}
 	}
 
@@ -94,7 +94,7 @@
 			root.removeAttribute('data-sidebar');
 		if (collapseBtn) {
 			collapseBtn.setAttribute('aria-expanded', String(!collapsed));
-			collapseBtn.title = collapsed ? '展开侧边栏' : '折叠侧边栏';
+			collapseBtn.title = collapsed ? _('Expand sidebar') : _('Collapse sidebar');
 			collapseBtn.setAttribute('aria-label', collapseBtn.title);
 		}
 	}
@@ -190,37 +190,20 @@
 
 	function identify(a) {
 		var href = a.getAttribute('href') || '';
-		var label = a.textContent.trim();
-		if (label === '退出' || /logout/.test(href))
+		var key = a.getAttribute('data-menu-name') || '';
+		if (key === 'logout' || /logout/.test(href))
 			return 'logout';
-		if (/maofan|dashboard/.test(href))
+		if (key === 'dashboard' || key === 'home' || /maofan|dashboard/.test(href))
 			return 'home';
+		if (icons[key])
+			return key;
 		return ['status', 'system', 'services', 'network', 'nas', 'vpn', 'store'].find(function(k) {
 			return href.indexOf('/' + k) !== -1;
-		}) || ({
-			状态: 'status',
-			系统: 'system',
-			服务: 'services',
-			网络: 'network',
-			NAS: 'nas',
-			VPN: 'vpn',
-			iStore: 'store'
-		}[label]) || 'generic';
+		}) || 'generic';
 	}
 
 	function identifyLabel(a, label) {
-		return ({
-			总览: 'home',
-			主页: 'home',
-			状态: 'status',
-			系统: 'system',
-			服务: 'services',
-			网络: 'network',
-			NAS: 'nas',
-			VPN: 'vpn',
-			iStore: 'store',
-			退出: 'logout'
-		}[label]) || identify(a);
+		return identify(a);
 	}
 
 	function decorate() {

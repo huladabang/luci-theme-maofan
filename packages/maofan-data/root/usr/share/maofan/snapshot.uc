@@ -269,7 +269,7 @@ for (let line in split(command('ip neigh show 2>/dev/null'), '\n')) {
 // Load custom device names, icons & access overrides from /etc/config/maofan
 let custom_devices = {};
 function format_custom_access(val) {
-	if (val == 'wired') return '有线';
+	if (val == 'wired') return 'Wired';
 	if (val == 'wifi') return 'Wi-Fi';
 	if (val == '2.4g') return 'Wi-Fi · 2.4 GHz';
 	if (val == '5g') return 'Wi-Fi · 5 GHz';
@@ -316,7 +316,7 @@ function format_wifi_encryption(enc) {
 	if (type(enc) != 'object')
 		return null;
 	if (!enc.enabled)
-		return '无加密';
+		return 'No encryption';
 	let wpa = type(enc.wpa) == 'array' ? enc.wpa : [];
 	let auth = type(enc.authentication) == 'array' ? enc.authentication : [];
 	let has1 = false, has2 = false, has3 = false;
@@ -360,7 +360,7 @@ function format_wifi_encryption(enc) {
 		if (index(d, 'wep') >= 0)
 			return 'WEP';
 	}
-	return '已加密';
+	return 'Encrypted';
 }
 
 function radio_sort_tier(r) {
@@ -591,25 +591,25 @@ function collect_features() {
 
 	let offload;
 	if (hnat_hook == 'enabled' || mtkhnat_uci_on)
-		offload = { enabled: true, mode: 'hw', label: '硬件加速' };
+		offload = { enabled: true, mode: 'hw', label: 'Hardware acceleration' };
 	else if (nss_on)
-		offload = { enabled: true, mode: 'hw', label: 'NSS 硬件加速' };
+		offload = { enabled: true, mode: 'hw', label: 'NSS hardware acceleration' };
 	else if (ta_has_fp && (ta_fp == 'none' || ta_fp == '0' || ta_fp == 'off' || ta_fp == 'disabled'))
-		offload = { enabled: false, mode: 'off', label: '未开启加速' };
+		offload = { enabled: false, mode: 'off', label: 'Acceleration disabled' };
 	else if (fw_hw || mtk_hnat_on || ta_fp == 'hw' || ta_other_hnat || ta_fp == 'flow_offloading_hw' || (ta_fp == 'flow_offloading' && ta_fo_hw))
-		offload = { enabled: true, mode: 'hw', label: '硬件加速' };
+		offload = { enabled: true, mode: 'hw', label: 'Hardware acceleration' };
 	else if (ecm_sfe_on || index(ta_fp, 'shortcut_fe') >= 0 || ta_fp == 'sfe' || ta_fp == 'fast_classifier')
-		offload = { enabled: true, mode: 'sfe', label: ecm_sfe_on ? 'ECM 加速' : 'SFE 加速' };
+		offload = { enabled: true, mode: 'sfe', label: ecm_sfe_on ? 'ECM acceleration' : 'SFE acceleration' };
 	else if (fw_sw || ta_fp == 'flow_offloading' || ta_fp == 'sw')
-		offload = { enabled: true, mode: 'sw', label: '软件流量卸载' };
+		offload = { enabled: true, mode: 'sw', label: 'Software flow offloading' };
 	else
-		offload = { enabled: false, mode: 'off', label: '未开启加速' };
+		offload = { enabled: false, mode: 'off', label: 'Acceleration disabled' };
 
 	let cca = lc(trim(fs.readfile('/proc/sys/net/ipv4/tcp_congestion_control') ?? ''));
 	let congestion = {
 		enabled: cca == 'bbr' || cca == 'bbr2' || cca == 'bbr3',
 		algo: cca || null,
-		label: cca ? (uc(cca) + (index(cca, 'bbr') == 0 ? ' 拥塞控制' : ' 算法')) : null
+		label: cca ? (uc(cca) + (index(cca, 'bbr') == 0 ? ' congestion control' : ' algorithm')) : null
 	};
 
 	// Detect QiuSimons/FlowCone eBPF FullCone NAT (#57)
@@ -772,7 +772,7 @@ for (let mac, client in online_map) {
 		state: client.state,
 		online: true,
 		last_seen: now,
-		access: format_custom_access(cust?.access) ?? (w ? ('Wi-Fi · ' + w.band) : '有线／待识别'),
+		access: format_custom_access(cust?.access) ?? (w ? ('Wi-Fi · ' + w.band) : 'Wired / unidentified'),
 		signal: w?.signal ?? null,
 		wireless: w,
 		dhcp_expires: lease?.expires ?? null,
@@ -1294,7 +1294,7 @@ function collect_usb_ports() {
 		}
 		let prod = read_str(p + '/product');
 		let mfg = read_str(p + '/manufacturer');
-		let label = prod ? (mfg && index(lc(prod), lc(mfg)) < 0 ? (mfg + ' ' + prod) : prod) : (mfg ?? ('USB 设备 ' + name));
+		let label = prod ? (mfg && index(lc(prod), lc(mfg)) < 0 ? (mfg + ' ' + prod) : prod) : (mfg ?? ('USB device ' + name));
 		push(raw_attached, {
 			name,
 			bus,
@@ -1427,16 +1427,16 @@ function collect_usb_ports() {
 let usb_ports = collect_usb_ports();
 
 // Detect nlbwmon accounting cycle label & raw interval for period-safe fallback
-let nlbw_period = '本期';
+let nlbw_period = 'Current period';
 let nlbw_interval_raw = '';
 cfg.foreach('nlbwmon', 'nlbwmon', (s) => {
 	let iv = trim('' + (s.database_interval ?? ''));
 	if (length(iv))
 		nlbw_interval_raw = iv;
 	if (iv == '1' || match(iv, /^(\d+-\d+-\d+\/1m|\d+)$/))
-		nlbw_period = '本月';
+		nlbw_period = 'This month';
 	else if (iv == '1d')
-		nlbw_period = '今日';
+		nlbw_period = 'Today';
 });
 
 // Read 7-day daily ledger from RAM (fallback to flash)
@@ -1582,7 +1582,7 @@ for (let mac in keys(offline_candidates)) {
 		online: false,
 		last_seen: last_seen,
 		custom_access: cust?.access ?? null,
-		access: format_custom_access(cust?.access) ?? known.access ?? '历史记录',
+		access: format_custom_access(cust?.access) ?? known.access ?? 'History',
 		signal: null,
 		wireless: null,
 		dhcp_expires: lease?.expires ?? null,
@@ -1649,7 +1649,7 @@ if (!accounting_available && (
 )) {
 	accounting_available = true;
 	accounting_source = 'conntrack';
-	nlbw_period = '近 7 天';
+	nlbw_period = 'Last 7 days';
 	for (let mac, series in daily_by_mac) {
 		let rx7 = 0, tx7 = 0;
 		for (let pt in series) {

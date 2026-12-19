@@ -191,8 +191,8 @@ return view.extend({
 			nat: nat,
 			reboot: function() {
 				return new Promise(function(resolve, reject) {
-					ui.showModal('重启路由器', [
-						E('p', {}, '重启期间网络会暂时断开，确定继续吗？'),
+					ui.showModal(_('Reboot router'), [
+						E('p', {}, _('The network will be temporarily disconnected during reboot. Continue?')),
 						E('div', { 'class': 'right' }, [
 							E('button', {
 								'class': 'btn',
@@ -200,7 +200,7 @@ return view.extend({
 									ui.hideModal();
 									resolve(false);
 								}
-							}, '取消'),
+							}, _('Cancel')),
 							E('button', {
 								'class': 'btn cbi-button-negative',
 								'click': function() {
@@ -210,7 +210,7 @@ return view.extend({
 										resolve(true);
 									}, reject);
 								}
-							}, '确定重启')
+							}, _('Confirm reboot'))
 						])
 					]);
 				});

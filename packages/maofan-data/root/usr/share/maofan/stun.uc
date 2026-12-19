@@ -402,14 +402,14 @@ function request(s, dest, change, match_mode, expect_addr) {
 
 function create_bound_socket(wan_ip, wan_dev) {
 	let s = sock.create(sock.AF_INET, sock.SOCK_DGRAM, 0);
-	if (!s) die('无法创建 UDP 套接字');
+	if (!s) die('Unable to create a UDP socket');
 	if (!s.bind({ family: sock.AF_INET, address: wan_ip, port: 0 })) {
 		s.close();
-		die('无法绑定出口 IPv4');
+		die('Unable to bind the outbound IPv4 address');
 	}
 	if (wan_dev && !s.setopt(sock.SOL_SOCKET, sock.SO_BINDTODEVICE, wan_dev)) {
 		s.close();
-		die('无法绑定出口网卡');
+		die('Unable to bind the outbound network interface');
 	}
 	return s;
 }
@@ -418,7 +418,7 @@ function probe_via_ucode(target_host, target_port, wan_ip, wan_dev, wan_status) 
 	let out = { server: target_host, port: target_port, type: 'unknown', note: null, error: null };
 	let resolved_ip = resolve_stun_ip(target_host, target_port, wan_ip, wan_dev, wan_status);
 	if (!resolved_ip) {
-		out.error = 'STUN 服务器 ' + target_host + ' 无可用 IPv4 解析';
+		out.error = 'STUN server ' + target_host + ' has no usable IPv4 resolution';
 		return out;
 	}
 	out.resolved_ip = resolved_ip;
@@ -431,41 +431,41 @@ function probe_via_ucode(target_host, target_port, wan_ip, wan_dev, wan_status) 
 		let dest = { family: sock.AF_INET, address: resolved_ip, port: target_port };
 		let first = request(s_a, dest, 0, 0, dest);
 		if (!first)
-			die('STUN 服务器无响应或返回不兼容');
+			die('The STUN server did not respond or returned an incompatible response');
 
 		out.public_ip = first.mapped.address;
 		out.public_port = first.mapped.port;
 
 		if (first.mapped.address == wan_ip && first.mapped.port == s_a.sockname().port) {
 			out.type = 'open';
-			out.note = '本次 UDP 探测未观察到地址或端口转换';
+			out.note = 'No address or port translation was observed in this UDP probe';
 		} else if (first.other && first.other.address != dest.address && first.other.port != dest.port) {
 			let second = request(s_a, first.other, 0, 0, first.other);
 			s_a.close();
 			s_a = null;
 			if (!second) {
-				out.note = '已获取公网 IPv4；服务器备用地址无响应，无法完成 NAT 细分';
+				out.note = 'Public IPv4 obtained; the server alternate address did not respond, so the NAT subtype cannot be determined';
 			} else if (second.mapped.address != first.mapped.address || second.mapped.port != first.mapped.port) {
 				out.type = 'symmetric';
-				out.note = 'NAT4（对称形）：访问不同目标的 UDP 公网映射不同';
+				out.note = 'NAT4 (symmetric): UDP public mappings differ for different destinations';
 			} else {
 				// Socket B: Fresh UDP port for Filtering Test (never touched OTHER-ADDRESS)
 				s_b = create_bound_socket(wan_ip, wan_dev);
 				let b1 = request(s_b, dest, 0, 0, dest);
 				if (!b1)
-					die('过滤探测握手失败');
+					die('Filtering probe handshake failed');
 				let sb_port = s_b.sockname()?.port;
 				let ph_handle = add_stun_nft_pinhole(wan_dev, wan_ip, sb_port);
 				try {
 					if (request(s_b, dest, 6, 1, dest)) {
 						out.type = 'full-cone';
-						out.note = 'NAT1（全锥形）：映射一致，允许任意外部主机主动回连';
+						out.note = 'NAT1 (full cone): mappings are consistent and any external host can initiate a return connection';
 					} else if (request(s_b, dest, 2, 2, dest)) {
 						out.type = 'restricted';
-						out.note = 'NAT2（受限锥形）：映射一致，同 IP 换端口可回连';
+						out.note = 'NAT2 (restricted cone): mappings are consistent; the same IP can return traffic from another port';
 					} else {
 						out.type = 'port-restricted';
-						out.note = 'NAT3（端口受限锥形）：映射一致，仅原 IP 与原端口可回连';
+						out.note = 'NAT3 (port-restricted cone): mappings are consistent; only the original IP and port can return traffic';
 					}
 				} catch (e) {
 					del_stun_nft_pinhole(ph_handle);
@@ -474,7 +474,7 @@ function probe_via_ucode(target_host, target_port, wan_ip, wan_dev, wan_status) 
 				del_stun_nft_pinhole(ph_handle);
 			}
 		} else {
-			out.note = '已获取公网 IPv4；服务器未返回完整探测所需的替代地址';
+			out.note = 'Public IPv4 obtained; the server did not return the alternate address required for a complete probe';
 		}
 	} catch (e) {
 		out.error = '' + e;
@@ -493,16 +493,16 @@ function probe_single_wan(w, candidates, has_bin, prev_entry) {
 		wan_ip: w?.ip ?? null,
 		device: w?.device ?? null,
 		type: 'unknown',
-		note: '无法完整判定 NAT 类型'
+		note: 'Unable to fully determine the NAT type'
 	};
 	try {
 		if (!w?.up || !res.wan_ip)
-			die('上联接口没有可用 IPv4');
+			die('The uplink interface has no usable IPv4 address');
 
 		if (!has_bin && !sock) {
 			if (sock_err)
 				res.socket_error = sock_err;
-			die('缺少 maofan-stun 工具或 ucode-mod-socket，请运行一键安装脚本升级或点击「测 NAT ↗」');
+			die('The maofan-stun tool or ucode-mod-socket is missing; run the one-click installer to upgrade or click "Test NAT ↗"');
 		}
 
 		let partial = null;
@@ -520,7 +520,7 @@ function probe_single_wan(w, candidates, has_bin, prev_entry) {
 				used_method = 'ucode-stun';
 			}
 			if (!r) {
-				last_err = 'STUN 探测进程无输出';
+				last_err = 'The STUN probe process produced no output';
 				continue;
 			}
 			if (r.type && r.type != 'unknown') {
@@ -549,9 +549,9 @@ function probe_single_wan(w, candidates, has_bin, prev_entry) {
 				res.public_ip = partial.public_ip;
 				res.public_port = partial.public_port;
 				res.method = partial.method;
-				res.note = partial.note ?? '已获取公网 IPv4，但无法完成 NAT 类型细分';
+				res.note = partial.note ?? 'Public IPv4 obtained, but the NAT subtype could not be determined';
 			} else {
-				die(last_err ?? 'STUN 服务器无响应或返回不兼容');
+				die(last_err ?? 'The STUN server did not respond or returned an incompatible response');
 			}
 		}
 	} catch (e) {
