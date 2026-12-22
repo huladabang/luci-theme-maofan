@@ -2,7 +2,7 @@
 	'use strict';
 
 	// Clear stale LuCI sessionStorage menu cache when theme version changes
-	var THEME_VER = '1.3.2';
+	var THEME_VER = '1.3.5';
 	try {
 		if (localStorage.getItem('maofan-menu-ver') !== THEME_VER) {
 			sessionStorage.removeItem('luci-session-store');
@@ -17,6 +17,166 @@
 	var nav = document.getElementById('topmenu');
 	var mobile = document.getElementById('mf-menu-toggle');
 	var sysDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+	var hiddenMenuPaths = {};
+	var serverHiddenPaths = [];
+	var storedHiddenPaths = [];
+
+	function readJsonList(raw) {
+		var list = [];
+		try {
+			var parsed = JSON.parse(raw);
+			if (Array.isArray(parsed))
+				list = parsed;
+		} catch (e) {}
+		return list;
+	}
+
+	function readStoredHidden() {
+		try {
+			return readJsonList(localStorage.getItem('maofan-sidebar-hidden') || '[]');
+		} catch (e) {
+			return [];
+		}
+	}
+
+	function writeStoredHidden(list) {
+		try {
+			localStorage.setItem('maofan-sidebar-hidden', JSON.stringify(list || []));
+		} catch (e) {}
+	}
+
+	function collectHiddenPaths() {
+		var merged = {};
+		var out = [];
+		serverHiddenPaths.concat(storedHiddenPaths).forEach(function(path) {
+			path = normalizeMenuPath(path);
+			if (path && !merged[path]) {
+				merged[path] = true;
+				out.push(path);
+			}
+		});
+		return out;
+	}
+
+	function normalizeMenuPath(value) {
+		var path = String(value || '').trim().replace(/\\/g, '/');
+		if (!path)
+			return '';
+		path = path.replace(/^https?:\/\/[^/]+/i, '');
+		path = path.replace(/^\/+/, '');
+		path = path.replace(/^cgi-bin\/luci\//, '');
+		path = path.replace(/\/+$/, '');
+		return path;
+	}
+
+	function menuPathFromHref(href) {
+		try {
+			return normalizeMenuPath(new URL(href, location.href).pathname);
+		} catch (e) {
+			return '';
+		}
+	}
+
+	function pathIsHidden(path) {
+		if (!path)
+			return false;
+		return Object.keys(hiddenMenuPaths).some(function(hidden) {
+			return path === hidden || path.indexOf(hidden + '/') === 0 || hidden.indexOf(path + '/') === 0;
+		});
+	}
+
+	function applySidebarHidden() {
+		hiddenMenuPaths = {};
+		collectHiddenPaths().forEach(function(path) {
+			hiddenMenuPaths[path] = true;
+		});
+
+		var menu = document.getElementById('topmenu');
+		if (!menu)
+			return;
+		var items = Array.from(menu.querySelectorAll('li'));
+		if (!items.length) {
+			// Fallback for themes that render the menu without <li> wrappers.
+			items = Array.from(menu.querySelectorAll('a[href]')).map(function(a) {
+				return a.closest('li') || a;
+			});
+		}
+		items.forEach(function(li) {
+			var link = direct(li, 'A') || li.querySelector('a[href]');
+			var paths = [];
+			var dataPath = normalizeMenuPath(li.getAttribute('data-mf-menu-path'));
+			if (dataPath)
+				paths.push(dataPath);
+			var href = link ? link.getAttribute('href') : '';
+			if (href && href !== '#') {
+				var hrefPath = menuPathFromHref(href);
+				if (hrefPath && hrefPath !== dataPath)
+					paths.push(hrefPath);
+				// Fallback: raw href token match (handles rewritten / proxied URLs)
+				var raw = href.replace(/^https?:\/\/[^/]+/i, '').replace(/^\/+/, '');
+				if (raw)
+					paths.push(raw);
+			}
+			var hidden = paths.some(pathIsHidden);
+			if (hidden) {
+				li.classList.add('mf-menu-hidden');
+				li.setAttribute('data-mf-menu-hidden', '1');
+				var top = li;
+				while (top.parentElement && top.parentElement !== menu)
+					top = top.parentElement;
+				if (top !== li) {
+					top.classList.add('mf-menu-hidden');
+					top.setAttribute('data-mf-menu-hidden', 'branch');
+				}
+			} else {
+				li.classList.remove('mf-menu-hidden');
+				li.removeAttribute('data-mf-menu-hidden');
+			}
+		});
+	}
+
+	function setHiddenMenuPaths(list) {
+		list = Array.isArray(list) ? list : [];
+		storedHiddenPaths = [];
+		list.forEach(function(path) {
+			path = normalizeMenuPath(path);
+			if (path)
+				storedHiddenPaths.push(path);
+		});
+		writeStoredHidden(storedHiddenPaths);
+		hiddenMenuPaths = {};
+		collectHiddenPaths().forEach(function(path) {
+			hiddenMenuPaths[path] = true;
+		});
+		applySidebarHidden();
+	}
+
+	function loadHiddenMenuPaths() {
+		if (Array.isArray(window.MAOFAN_SIDEBAR_HIDDEN)) {
+			serverHiddenPaths = window.MAOFAN_SIDEBAR_HIDDEN.slice();
+		}
+		storedHiddenPaths = readStoredHidden();
+		applySidebarHidden();
+	}
+
+	loadHiddenMenuPaths();
+
+	window.addEventListener('maofan-sidebar-hidden-changed', function(ev) {
+		if (ev && Array.isArray(ev.detail))
+			setHiddenMenuPaths(ev.detail);
+	});
+
+	window.maofanApplySidebarHidden = function(list) {
+		setHiddenMenuPaths(list);
+	};
+
+	// Re-apply after late menu renders (iStoreOS can replace the menu node after login).
+	var hiddenRetry = setInterval(applySidebarHidden, 300);
+	setTimeout(function() {
+		clearInterval(hiddenRetry);
+	}, 15000);
+	window.addEventListener('pageshow', applySidebarHidden);
+	window.addEventListener('focus', applySidebarHidden);
 
 	function getSysDark() {
 		return !!(sysDarkQuery && sysDarkQuery.matches);
@@ -262,6 +422,7 @@
 				} catch (e) {}
 			}
 		});
+		applySidebarHidden();
 	}
 
 	nav.addEventListener('click', function(event) {

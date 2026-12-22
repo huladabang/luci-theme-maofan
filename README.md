@@ -52,7 +52,7 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/huladabang/luci-theme-maof
 curl -fsSL https://mao.fan/openwrt/theme/install.sh | sh -s -- --no-enable
 
 # 安装指定版本
-curl -fsSL https://mao.fan/openwrt/theme/install.sh | sh -s -- --version 1.3.1
+curl -fsSL https://mao.fan/openwrt/theme/install.sh | sh -s -- --version 1.3.5
 
 # 指定自定义 GitHub 镜像前缀（可选，默认优先走 mao.fan 官方 CDN，失败自动回退 GitHub 直连）
 MIRROR="https://your-mirror.example.com/" sh -c "$(curl -fsSL https://mao.fan/openwrt/theme/install.sh)"
@@ -80,6 +80,20 @@ curl -fsSL https://mao.fan/openwrt/theme/install.sh | sh -s -- --uninstall
 
 ## 手动安装与源码编译
 
+### iStoreOS 直装包
+
+iStoreOS 24.10 及更早版本使用 `opkg`，25.12 及更新版本使用 `apk`。本仓库提供两种直装方式：
+
+```sh
+# iStoreOS 24.10 / OpenWrt 24.10 及更早（opkg）
+opkg install maofan-istoreos_1.3.5-r1_all.ipk
+
+# iStoreOS 25.12+（apk）或不确定版本：自动检测包管理器
+sh maofan-istoreos-auto_1.3.5-r1.run
+```
+
+全合一包已包含主题、仪表盘、采集器、rpcd 接口，以及 `amd64 / 386 / arm64 / armv7 / mips / mipsel / riscv64` 七种架构的静态 `maofan-stun` 二进制。安装后会自动切换到 MaoFan 主题并启动采集器。
+
 ### 手动下载 `.ipk` 安装
 
 从 [Releases](https://github.com/huladabang/luci-theme-maofan/releases) 下载最新版本的三个架构无关安装包并上传至路由器 `/tmp/`：
@@ -99,6 +113,7 @@ uci commit luci
 ```text
 CONFIG_PACKAGE_maofan-data=y
 CONFIG_PACKAGE_maofan-stun=y
+CONFIG_PACKAGE_maofan-istoreos=y
 CONFIG_PACKAGE_luci-app-maofan=y
 CONFIG_PACKAGE_luci-theme-maofan=y
 CONFIG_PACKAGE_nlbwmon=y
@@ -118,7 +133,7 @@ python3 tests/check_packages.py
 ## 核心特性一览
 
 - **极简主题外壳（`luci-theme-maofan`）**
-  - **默认跟随系统深浅色** + 极简双按钮手动切换（切回与系统同侧自动恢复跟随系统）；支持**桌面 68px 极简图标栏折叠**，全面统一 LuCI 原生二级页面（胶囊标签页、圆角卡片、无竖线表格、iOS 风格滑动开关与移动端响应式堆叠）。
+  - **默认跟随系统深浅色** + 极简双按钮手动切换（切回与系统同侧自动恢复跟随系统）；支持**桌面 68px 极简图标栏折叠**与**侧边栏功能开关**（关闭首页 `/admin/quickstart`、关闭网络向导 `/admin/network_guide/pages/network`，设置弹窗内勾选，保存后立即生效），全面统一 LuCI 原生二级页面（胶囊标签页、 圆角卡片、无竖线表格、iOS 风格滑动开关与移动端响应式堆叠）。
   - 全屏随机壁纸 + 居中毛玻璃登录页：本地自定义目录 → 内存缓存官方必应每日 4K 超清风景池（1080P 自动回退）→ 4 套内置零体积流体渐变兜底，断网秒开不白屏。
   - 纯矢量字标与猫咪角标，自动读取系统发行版名称，也支持 UCI 自定义 `brand_title`。
 
@@ -141,6 +156,7 @@ python3 tests/check_packages.py
 config main 'main'
 	option brand_title ''                                       # 留空自动读取固件名，可自定义如 'MaoWrt'
 	option nav_layout 'side'                                    # 导航栏位置：side（左侧边栏） / top（顶部导航栏）
+	option sidebar_hidden ''                                    # 侧边栏隐藏路径，如 'admin/quickstart,admin/network_guide/pages/network'
 	option temp_layout 'grid'                                   # 温度显示方式：grid（双列并排） / stack（纵向对齐）
 	option stun_host 'stun6.gou.fan'                            # STUN 检测服务器
 	option stun_port '3478'

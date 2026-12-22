@@ -457,6 +457,12 @@ header #indicators [data-indicator][data-clickable]:hover {
 	display: none;
 }
 
+/* User-selected sidebar menu visibility (settings -> 侧边栏菜单) */
+header #topmenu li.mf-menu-hidden,
+header #topmenu li[data-mf-menu-hidden] {
+	display: none !important;
+}
+
 /* Main Content & Footer */
 #maincontent.container {
 	margin: 0 0 0 228px;

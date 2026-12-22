@@ -3,7 +3,7 @@
 'require maofan.core as core';
 'require maofan.overlays as overlays';
 
-var VERSION = '1.3.2';
+var VERSION = '1.3.5';
 var SVG_NS = 'http://www.w3.org/2000/svg';
 var DEFAULT_VISIBLE_DEVICES = 6;
 
@@ -1388,6 +1388,26 @@ function mount(root, api) {
 			wpSelect.appendChild(o);
 		});
 
+		var hideQuickstart = document.createElement('input');
+		hideQuickstart.type = 'checkbox';
+		hideQuickstart.className = 'mf-set-checkbox';
+		var hideNetworkGuide = document.createElement('input');
+		hideNetworkGuide.type = 'checkbox';
+		hideNetworkGuide.className = 'mf-set-checkbox';
+		var sidebarState = el('p', 'mf-set-hint', '');
+		var sidebarField = add(el('div', 'mf-set-field'), [
+			el('label', 'mf-set-label', '侧边栏功能'),
+			add(el('label', 'mf-set-check-row mf-set-sidebar-row'), [
+				hideQuickstart,
+				el('span', '', '关闭首页功能（/admin/quickstart）')
+			]),
+			add(el('label', 'mf-set-check-row mf-set-sidebar-row'), [
+				hideNetworkGuide,
+				el('span', '', '关闭网络向导（/admin/network_guide/pages/network）')
+			]),
+			sidebarState
+		]);
+
 		var updCheck = document.createElement('input');
 		updCheck.type = 'checkbox';
 		updCheck.className = 'mf-set-checkbox';
@@ -1561,6 +1581,7 @@ function mount(root, api) {
 		var body = add(el('div', 'mf-upd-body mf-set-body'), [
 			makeField('监控上联接口', [wanSelect, wanCustomInput, wanHint]),
 			makeField('导航栏位置', [navSelect]),
+			sidebarField,
 			makeField('温度显示方式', [tempSelect]),
 			makeField('自定义品牌标题', [brandInput]),
 			makeField('登录页壁纸模式', [wpSelect]),
@@ -1710,9 +1731,58 @@ function mount(root, api) {
 			msgEl.style.display = '';
 		}
 
+		function hiddenPathsFromSettings(st) {
+			var set = {};
+			var list = [];
+			if (st && Array.isArray(st.sidebar_hidden))
+				list = list.concat(st.sidebar_hidden);
+			// Merge the browser-local mirror so the checkboxes always reflect what
+			// the theme is actually hiding, even if the last snapshot was stale.
+			try {
+				var raw = localStorage.getItem('maofan-sidebar-hidden');
+				if (raw)
+					list = list.concat(JSON.parse(raw) || []);
+			} catch (e) {}
+			list.forEach(function(path) {
+				if (path)
+					set[String(path)] = true;
+			});
+			return set;
+		}
+
+		function pathMatchesBase(path, base) {
+			return path === base || path.indexOf(base + '/') === 0 || base.indexOf(path + '/') === 0;
+		}
+
+		function populateSidebarOptions(st) {
+			var hidden = hiddenPathsFromSettings(st);
+			var paths = Object.keys(hidden);
+			hideQuickstart.checked = paths.some(function(path) {
+				return pathMatchesBase(path, 'admin/quickstart');
+			});
+			hideNetworkGuide.checked = paths.some(function(path) {
+				return pathMatchesBase(path, 'admin/network_guide/pages/network');
+			});
+			if (sidebarState) {
+				sidebarState.textContent = paths.length
+					? '当前已隐藏：' + paths.join('、')
+					: '当前没有隐藏任何菜单';
+			}
+		}
+
+		function collectSidebarHidden() {
+			var hidden = [];
+			if (hideQuickstart.checked)
+				hidden.push('admin/quickstart');
+			if (hideNetworkGuide.checked)
+				hidden.push('admin/network_guide/pages/network');
+			return hidden;
+		}
+
 		function populateForm(st) {
 			populateWanOptions(st.wan || 'auto', st.interfaces || []);
 			navSelect.value = st.nav_layout === 'top' ? 'top' : 'side';
+			populateSidebarOptions(st);
 			tempSelect.value = st.temp_layout === 'stack' ? 'stack' : 'grid';
 			brandInput.value = st.brand_title || '';
 			var wm = st.wallpaper_mode || 'bing';
@@ -1723,6 +1793,16 @@ function mount(root, api) {
 		function applySettings(st) {
 			if (latest)
 				latest.settings = Object.assign({}, latest.settings || {}, st);
+			var hidden = Array.isArray(st.sidebar_hidden) ? st.sidebar_hidden : collectSidebarHidden();
+			try {
+				localStorage.setItem('maofan-sidebar-hidden', JSON.stringify(hidden));
+			} catch (e) {}
+			if (typeof window.maofanApplySidebarHidden === 'function')
+				window.maofanApplySidebarHidden(hidden);
+			try {
+				window.dispatchEvent(new CustomEvent('maofan-sidebar-hidden-changed', { detail: hidden }));
+			} catch (e) {}
+			populateSidebarOptions(latest ? latest.settings : st);
 			if (st.nav_layout === 'top') {
 				document.documentElement.setAttribute('data-nav', 'top');
 				document.querySelectorAll('#topmenu li.mf-branch.mf-open').forEach(function(b) {
@@ -1761,9 +1841,17 @@ function mount(root, api) {
 			setText(saveBtn, '保存中…');
 			setMsg('', false);
 			try {
+				// Apply immediately so the sidebar reacts even if the RPC is slow.
+				var pendingHidden = collectSidebarHidden();
+				try {
+					localStorage.setItem('maofan-sidebar-hidden', JSON.stringify(pendingHidden));
+				} catch (e) {}
+				if (typeof window.maofanApplySidebarHidden === 'function')
+					window.maofanApplySidebarHidden(pendingHidden);
 				var res = await api.settingsSave({
 					wan: wanVal,
 					nav_layout: navSelect.value === 'top' ? 'top' : 'side',
+					sidebar_hidden: pendingHidden,
 					temp_layout: tempSelect.value === 'stack' ? 'stack' : 'grid',
 					brand_title: String(brandInput.value || '').trim(),
 					wallpaper_mode: wpSelect.value || 'bing',
