@@ -9,7 +9,8 @@ import {
 	format_wan_label,
 	resolve_wans,
 	collect_router_ips,
-	sample_wan_counters
+	sample_wan_counters,
+	pick_wan_counter
 } from '../packages/maofan-data/root/usr/share/maofan/wan.uc';
 
 function assert(cond, msg) {
@@ -223,5 +224,30 @@ for (let cv in ['auto', 'wan']) {
 	assert_eq(r_mh.total_count, 1, 'modem helper excluded for ' + cv);
 	assert_eq(r_mh.signature, 'wan', 'only real pppoe wan selected for ' + cv);
 }
+
+// 17. pick_wan_counter: hardware flow offload can bypass either counter tree, and the
+// bypassed one only under-counts, so the larger accumulated total must win. Both real
+//-world polarities are pinned here so neither platform regresses.
+// Redmi AX6 (issue #59): physical WAN saw +25,958,642 B while pppoe-wan saw +3,694 B.
+let ax6 = pick_wan_counter(
+	{ dev: 'eth0', rx: 25958642, tx: 2842864 },
+	{ dev: 'pppoe-wan', rx: 3694, tx: 2694836 }
+);
+assert_eq(ax6.dev, 'eth0', '#59 Redmi AX6 keeps the physical WAN counter');
+
+// FiberHome HG5585F (Airoha AN7581, XG-PON): pon0 accumulated 702 MB while the
+// pppoe-wan netdev accumulated 126 GB for the same traffic.
+let an7581 = pick_wan_counter(
+	{ dev: 'pon0', rx: 702851198, tx: 251532848 },
+	{ dev: 'pppoe-wan', rx: 126802390396, tx: 1491829530 }
+);
+assert_eq(an7581.dev, 'pppoe-wan', 'AN7581 XG-PON switches to the pppoe-wan counter');
+
+// Unusable or missing alternatives must never change the current selection.
+assert_eq(pick_wan_counter({ dev: 'eth0', rx: 10, tx: 5 }, null).dev, 'eth0', 'null alt keeps selection');
+assert_eq(pick_wan_counter({ dev: 'eth0', rx: 10, tx: 5 }, { dev: 'pppoe-wan', rx: null, tx: 1 }).dev, 'eth0', 'unreadable alt keeps selection');
+assert_eq(pick_wan_counter(null, { dev: 'pppoe-wan', rx: 7, tx: 3 }).dev, 'pppoe-wan', 'selection falls back to alt');
+// Equal totals must keep the existing choice (no flip-flop).
+assert_eq(pick_wan_counter({ dev: 'eth0', rx: 100, tx: 100 }, { dev: 'pppoe-wan', rx: 100, tx: 100 }).dev, 'eth0', 'tie keeps selection');
 
 print('ALL_WAN_UC_TESTS_PASSED\n');

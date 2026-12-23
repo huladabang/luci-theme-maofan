@@ -706,6 +706,15 @@ function is_pon_dev(dev) {
 	return type(dev) == 'string' && !!match(lc(dev), /^pon[0-9]+$/);
 }
 
+// Shared predicate for the PPPoE counter reconciliation below. Mirrors the inline
+// `is_pppoe` used by the fallback branch so both stay in sync.
+function is_pppoe_candidate(w) {
+	if (type(w) != 'object')
+		return false;
+	return lc(w.proto ?? '') == 'pppoe' ||
+		(type(w.device) == 'string' && substr(w.device, 0, 6) == 'pppoe-');
+}
+
 // On shared EPON/GPON trees the OLT can continuously broadcast IPTV/multicast frames onto pon0
 // (e.g. ~850 pkt/s = ~9.6 Mbps idle RX noise). Detect sustained high multicast rate so we can
 // measure true downstream broadband throughput cleanly via physical LAN egress counters instead.
@@ -848,6 +857,19 @@ function is_phys_dev_exclusive_for_wan(pd, w, wan_info) {
 	return true;
 }
 
+// Pure helper: given the currently selected counter pair and the sibling candidate
+// for the SAME WAN, return whichever accumulated more traffic. A counter tree that is
+// bypassed by hardware flow offload only ever under-counts, so the larger total is the
+// trustworthy one. This is deliberately stateless and returns exactly one entry per WAN
+// so snapshot.uc's summation and multi-WAN aggregation keep their current semantics.
+function pick_wan_counter(sel, alt) {
+	if (alt == null || alt.rx == null || alt.tx == null)
+		return sel;
+	if (sel == null || sel.rx == null || sel.tx == null)
+		return alt;
+	return (alt.rx + alt.tx) > (sel.rx + sel.tx) ? alt : sel;
+}
+
 function read_wan_device_counters(wan_info) {
 	let wans = wan_info?.wans ?? [];
 	let phys_use_cnt = {};
@@ -891,6 +913,36 @@ function read_wan_device_counters(wan_info) {
 				tx = read_sys_num('/sys/class/net/' + cdev + '/statistics/tx_bytes');
 				if (rx != null && tx != null)
 					key = cdev;
+			}
+		}
+
+		// Hardware flow offload can bypass EITHER counter tree, and the bypassed one
+		// only ever under-counts. Observed on two opposite platforms:
+		//   * Redmi AX6 (issue #59): physical WAN +25,958,642 B vs pppoe-wan +3,694 B
+		//   * FiberHome HG5585F / Airoha AN7581 XG-PON: pon0 207 MB cumulative vs
+		//     pppoe-wan 124.6 GB cumulative (PON statistics miss the offloaded flow)
+		// So keep the existing preference as the default (preserves the #59 fix) and
+		// reconcile against the sibling candidate: whichever accumulated more bytes
+		// is the one that is not being bypassed. Stateless, one entry per WAN, so
+		// snapshot.uc's summation and the multi-WAN aggregation stay untouched.
+		if (is_pppoe_candidate(w) && key != null && rx != null && tx != null) {
+			let alt = (key == pd) ? w.device : pd;
+			if (type(alt) == 'string' && alt != key &&
+				match(alt, /^[A-Za-z0-9_.:-]{1,32}$/) &&
+				(alt == w.device || (phys_use_cnt[alt] ?? 0) <= 1)) {
+				let picked = pick_wan_counter(
+					{ dev: key, rx: rx, tx: tx },
+					{
+						dev: alt,
+						rx: read_sys_num('/sys/class/net/' + alt + '/statistics/rx_bytes'),
+						tx: read_sys_num('/sys/class/net/' + alt + '/statistics/tx_bytes')
+					}
+				);
+				if (picked != null) {
+					key = picked.dev;
+					rx = picked.rx;
+					tx = picked.tx;
+				}
 			}
 		}
 
@@ -944,5 +996,6 @@ export {
 	discover_wans,
 	collect_router_ips,
 	sample_wan_counters,
-	read_wan_device_counters
+	read_wan_device_counters,
+	pick_wan_counter
 };
