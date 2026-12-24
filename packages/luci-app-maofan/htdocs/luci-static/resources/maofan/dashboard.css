@@ -5014,3 +5014,203 @@ html[data-darkmode="true"] .mf-sort-menu {
 		justify-content: flex-end;
 	}
 }
+
+/* 4 equal top KPI cards: merge download/upload into one real-time rate card. */
+.mf-kpi-rates {
+	padding: 16px 18px;
+}
+.mf-kpi-pon .mf-kpi-val {
+	align-items: center;
+	justify-content: flex-start;
+	min-height: 30px;
+	margin-bottom: 2px;
+}
+.mf-kpi-pon .mf-pon-val {
+	justify-content: flex-start;
+	width: 100%;
+}
+.mf-rate-pair {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.mf-rate-item {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-width: 0;
+}
+.mf-rate-item + .mf-rate-item {
+	border-top: 1px solid var(--mf-border);
+	padding-top: 2px;
+}
+.mf-rate-item .mf-kpi-head {
+	margin-bottom: 0;
+	gap: 6px;
+	flex: none;
+}
+.mf-rate-item .mf-kpi-val {
+	min-height: 0;
+	margin: 0;
+	justify-content: flex-end;
+	flex: 1;
+}
+.mf-rate-item .mf-kpi-title {
+	font-size: 12.5px;
+}
+.mf-rate-item .mf-kpi-num {
+	font-size: 21px;
+	letter-spacing: -.3px;
+}
+.mf-rate-item .mf-kpi-unit {
+	font-size: 12px;
+}
+@media (max-width: 520px) {
+	.mf-kpi-rates {
+		padding: 13px 14px;
+	}
+}
+
+/* Rich PON status card: state tone plus visible DDM telemetry. */
+.mf-kpi-pon {
+	--mf-pon-tone: var(--mf-muted-fg);
+	--mf-pon-soft: var(--mf-muted-bg);
+	justify-content: flex-start;
+	gap: 4px;
+	background: linear-gradient(180deg, var(--mf-pon-soft) 0, var(--mf-card) 62%);
+	border-top-color: var(--mf-pon-tone);
+}
+.mf-kpi-pon.mf-pon-ok {
+	--mf-pon-tone: var(--mf-ok-fg);
+	--mf-pon-soft: var(--mf-ok-bg);
+}
+.mf-kpi-pon.mf-pon-warn {
+	--mf-pon-tone: var(--mf-warn-fg);
+	--mf-pon-soft: var(--mf-warn-bg);
+}
+.mf-kpi-pon.mf-pon-danger {
+	--mf-pon-tone: var(--mf-danger-fg);
+	--mf-pon-soft: var(--mf-danger-bg);
+}
+.mf-kpi-pon .mf-kpi-head {
+	margin-bottom: 2px;
+}
+.mf-kpi-pon .mf-kpi-val {
+	margin: 0;
+	min-height: 0;
+	justify-content: flex-start;
+	align-items: stretch;
+}
+.mf-kpi-pon .mf-pon-val {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 4px;
+}
+.mf-pon-summary {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	column-gap: 8px;
+	row-gap: 1px;
+}
+.mf-pon-state {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	color: var(--mf-pon-tone);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+.mf-pon-state::before {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.mf-pon-mode {
+	color: var(--mf-muted);
+	font-size: 11px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.mf-pon-code {
+	color: var(--mf-pon-tone);
+	font-size: 11px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+.mf-pon-hint {
+	color: var(--mf-muted);
+	font-size: 11.5px;
+	line-height: 1.4;
+}
+.mf-pon-powers {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 10px;
+	row-gap: 1px;
+}
+.mf-pon-measure {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 3px;
+	line-height: 1.35;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.mf-pon-measure-k {
+	color: var(--mf-muted);
+	font-size: 10.5px;
+}
+.mf-pon-measure-v {
+	color: var(--mf-ink);
+	font-size: 13px;
+	font-weight: 700;
+}
+.mf-pon-measure-u {
+	color: var(--mf-muted);
+	font-size: 10.5px;
+}
+.mf-pon-measure.is-warn .mf-pon-measure-v {
+	color: var(--mf-warn-fg);
+}
+.mf-pon-measure.is-danger .mf-pon-measure-v {
+	color: var(--mf-danger-fg);
+}
+.mf-pon-tech {
+	color: var(--mf-muted);
+	font-size: 11px;
+	line-height: 1.4;
+}
+.mf-pon-tech-item {
+	white-space: nowrap;
+}
+@media (max-width: 520px) {
+	.mf-kpi-pon {
+		gap: 2px;
+	}
+	.mf-kpi-pon .mf-kpi-head {
+		margin-bottom: 0;
+	}
+	.mf-pon-state {
+		font-size: 18px;
+		gap: 6px;
+	}
+	.mf-pon-mode {
+		font-size: 10px;
+	}
+	.mf-pon-hint {
+		font-size: 10.5px;
+	}
+	.mf-pon-tech {
+		font-size: 10.5px;
+	}
+}

@@ -10,6 +10,7 @@ var DEFAULT_VISIBLE_DEVICES = 6;
 var ICONS = {
 	down: 'M12 5v14M6 13l6 6 6-6',
 	up: 'M12 19V5M6 11l6-6 6 6',
+	gauge: 'M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0',
 	link: 'M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.7 5.2M14 11a5 5 0 0 0-7.07 0L4.8 13.12a5 5 0 0 0 7.07 7.07l1.4-1.4',
 	nat: 'M12 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM5 16a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM19 16a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM10.5 7.5L6.5 16M13.5 7.5l4 8.5',
 	refresh: 'M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5',
@@ -1953,9 +1954,9 @@ function mount(root, api) {
 		var errorEl = el('div', 'mf-notice warn', '');
 		errorEl.style.display = 'none';
 
-		// 4 KPI metric cards
+		// 4 KPI cards: download/upload share one card (merged below)
 		function makeRateCard(title, iconName, colorCls, noteText) {
-			var c = el('section', 'mf-card mf-kpi');
+			var c = el('section', 'mf-rate-item');
 			var head = add(el('div', 'mf-kpi-head'), [
 				icon(iconName, 'mf-kpi-ico ' + colorCls),
 				el('span', 'mf-kpi-title', title)
@@ -1964,12 +1965,20 @@ function mount(root, api) {
 			var unitEl = el('span', 'mf-kpi-unit', '');
 			var valWrap = add(el('div', 'mf-kpi-val'), [numEl, unitEl]);
 			var noteEl = el('div', 'mf-note', noteText);
-			add(c, [head, valWrap, noteEl]);
+			add(c, [head, valWrap]);
 			return { card: c, numEl: numEl, unitEl: unitEl, noteEl: noteEl };
 		}
 
 		var downCard = makeRateCard('下载速率', 'down', 'mf-down', 'WAN 实际接收速率');
 		var upCard = makeRateCard('上传速率', 'up', 'mf-up', 'WAN 实际发送速率');
+		var ratesCard = el('section', 'mf-card mf-kpi mf-kpi-rates');
+		add(ratesCard, [
+			add(el('div', 'mf-kpi-head'), [
+				icon('gauge', 'mf-kpi-ico'),
+				el('span', 'mf-kpi-title', '实时速率')
+			]),
+			add(el('div', 'mf-rate-pair'), [downCard.card, upCard.card])
+		]);
 
 		// Connections KPI card (clickable to open live connections monitor)
 		var connCard = el('section', 'mf-card mf-kpi mf-kpi-clickable');
@@ -2024,9 +2033,20 @@ function mount(root, api) {
 		var natFoot = add(el('div', 'mf-nat-foot'), [natNote, natExtLink]);
 		add(natCard, [natHead, natValWrap, natFoot]);
 
+		// 光路状态: top KPI small card (first in the top row).
+		var ponValEl = el('div', 'mf-pon-val');
+		var ponCard = add(el('section', 'mf-card mf-kpi mf-kpi-pon'), [
+			add(el('div', 'mf-kpi-head'), [
+				icon('globe', 'mf-kpi-ico'),
+				el('span', 'mf-kpi-title', '光路状态')
+			]),
+			add(el('div', 'mf-kpi-val'), [ponValEl])
+		]);
+		ponCard.style.display = 'none';
+
 		var metrics = add(el('div', 'mf-metrics'), [
-			downCard.card,
-			upCard.card,
+			ponCard,
+			ratesCard,
 			connCard,
 			natCard
 		]);
@@ -2118,17 +2138,13 @@ function mount(root, api) {
 			row: add(el('div', 'mf-row mf-row-ipv6'), [el('span', 'mf-row-label', 'IPv6'), ipv6ValEl]),
 			valEl: ipv6ValEl
 		};
-		var ponValEl = el('div', 'mf-pon-val');
-		var ponRowEl = add(el('div', 'mf-row mf-row-pon'), [el('span', 'mf-row-label', '光路状态'), ponValEl]);
-		ponRowEl.style.display = 'none';
 		var internetRows = add(el('div', 'mf-internet-rows'), [
 			wanIpRow.row,
 			pubIpRow.row,
 			gwRow.row,
 			gwLatRow,
 			dnsRow.row,
-			ipv6Row.row,
-			ponRowEl
+			ipv6Row.row
 		]);
 
 		add(internetCard, [
@@ -2446,7 +2462,7 @@ function mount(root, api) {
 			gwLatPill: gwLatPill,
 			dnsEl: dnsRow.valEl,
 			ipv6El: ipv6Row.valEl,
-			ponRowEl: ponRowEl,
+			ponRowEl: ponCard,
 			ponValEl: ponValEl,
 			devicesCard: devicesCard,
 			tabOnlineBtn: tabOnlineBtn,
@@ -3121,18 +3137,108 @@ function mount(root, api) {
 
 		if (s.pon && s.pon.device) {
 			var pon = s.pon;
-			var ponStateCls = pon.registered ? 'ok' : (pon.optical_signal ? 'warn' : 'danger');
-			var ponNodes = [el('span', 'mf-badge-sm ' + ponStateCls, pon.state_label || (pon.registered ? '已注册' : '未注册'))];
+			var ponAuth = pon.auth_status == null ? -1 : Number(pon.auth_status);
+			var ponStateNum = pon.onu_state_num == null ? -1 : Number(pon.onu_state_num);
+			var ponTone = 'danger';
+			var ponHeading = '无光信号';
+			var ponHint = '未接光纤或光路中断，请检查入户光纤';
+
+			if (!pon.optical_signal) {
+				ponTone = 'danger';
+				ponHeading = '无光信号';
+				ponHint = '未接光纤或光路中断，请检查入户光纤';
+			} else if (pon.registered) {
+				ponTone = 'ok';
+				ponHeading = '已注册';
+				ponHint = (pon.service_ready === false || pon.service_ready === 0 || pon.service_ready === '0')
+					? '等待业务下发' : '业务已就绪';
+			} else if ((ponAuth >= 2 && ponAuth <= 4) || ponStateNum === 7) {
+				ponTone = 'danger';
+				ponHeading = '注册失败';
+				if (ponAuth === 2)
+					ponHint = 'LOID 不存在，请核对 LOID 配置';
+				else if (ponAuth === 3)
+					ponHint = 'LOID 密码错误，请核对认证密码';
+				else if (ponAuth === 4)
+					ponHint = 'LOID 冲突，请检查是否有同号设备';
+				else
+					ponHint = 'ONU 紧急停止 (O7)，请检查注册配置';
+			} else if (pon.tx_enabled === false) {
+				ponTone = 'warn';
+				ponHeading = '未启用发射';
+				ponHint = '光口已停用，请检查 PON 配置';
+			} else {
+				ponTone = 'warn';
+				ponHeading = '注册中';
+				if (ponStateNum === 4)
+					ponHint = '正在与局端握手 · O4 测距';
+				else if (ponStateNum === 3)
+					ponHint = '正在与局端握手 · O3 序列号';
+				else if (ponStateNum === 2)
+					ponHint = '正在与局端握手 · O2 待机';
+				else if (ponStateNum === 1)
+					ponHint = '正在与局端握手 · O1 初始';
+				else
+					ponHint = '正在与局端握手';
+			}
+
+			var ponSummary = add(el('div', 'mf-pon-summary'), [
+				el('span', 'mf-pon-state', ponHeading)
+			]);
+			var ponModeBits = [];
+			if (pon.mode_label) ponModeBits.push(pon.mode_label);
+			if (pon.speed_label) ponModeBits.push(pon.speed_label);
+			if (ponModeBits.length)
+				ponSummary.appendChild(el('span', 'mf-pon-mode', ponModeBits.join(' · ')));
+			if (pon.onu_state) {
+				var ponCode = String(pon.onu_state).match(/^O[0-9]+/i);
+				if (ponCode) ponSummary.appendChild(el('span', 'mf-pon-code', ponCode[0]));
+			}
+
+			var ponNodes = [
+				ponSummary,
+				el('div', 'mf-pon-hint', ponHint)
+			];
 			var rxOk = typeof pon.rx_power === 'number';
 			var txOk = typeof pon.tx_power === 'number';
 			if (rxOk || txOk) {
-				var pParts = [];
-				if (rxOk) pParts.push('收 ' + (pon.rx_power > 0 ? '+' : '') + pon.rx_power.toFixed(1));
-				if (txOk) pParts.push('发 ' + (pon.tx_power > 0 ? '+' : '') + pon.tx_power.toFixed(1));
-				var pCls = 'mf-pon-power';
-				if (rxOk && (pon.rx_power < -27 || pon.rx_power > -6)) pCls += ' is-danger';
-				else if (rxOk && (pon.rx_power < -24 || pon.rx_power > -8)) pCls += ' is-warn';
-				ponNodes.push(el('span', pCls, pParts.join(' / ') + ' dBm'));
+				var ponPowerRow = el('div', 'mf-pon-powers');
+				if (rxOk) {
+					var rxCls = 'mf-pon-measure';
+					if (pon.rx_power < -27 || pon.rx_power > -6) rxCls += ' is-danger';
+					else if (pon.rx_power < -24 || pon.rx_power > -8) rxCls += ' is-warn';
+					add(ponPowerRow, [
+						add(el('span', rxCls), [
+							el('span', 'mf-pon-measure-k', '收光'),
+							el('span', 'mf-pon-measure-v', (pon.rx_power > 0 ? '+' : '') + pon.rx_power.toFixed(2)),
+							el('span', 'mf-pon-measure-u', 'dBm')
+						])
+					]);
+				}
+				if (txOk) {
+					add(ponPowerRow, [
+						add(el('span', 'mf-pon-measure'), [
+							el('span', 'mf-pon-measure-k', '发光'),
+							el('span', 'mf-pon-measure-v', (pon.tx_power > 0 ? '+' : '') + pon.tx_power.toFixed(2)),
+							el('span', 'mf-pon-measure-u', 'dBm')
+						])
+					]);
+				}
+				ponNodes.push(ponPowerRow);
+			}
+			var ponTechBits = [];
+			if (typeof pon.temperature === 'number') ponTechBits.push('温度 ' + pon.temperature.toFixed(1) + '℃');
+			if (typeof pon.voltage === 'number') ponTechBits.push('电压 ' + pon.voltage.toFixed(2) + ' V');
+			if (typeof pon.tx_bias === 'number') ponTechBits.push('偏置 ' + pon.tx_bias.toFixed(1) + ' mA');
+			if (pon.llid != null) ponTechBits.push('LLID ' + pon.llid);
+			if (pon.bridge) ponTechBits.push('桥接 ' + pon.bridge);
+			if (ponTechBits.length) {
+				var ponTechEl = el('div', 'mf-pon-tech');
+				ponTechBits.forEach(function(bit, i) {
+					if (i) ponTechEl.appendChild(document.createTextNode(' · '));
+					ponTechEl.appendChild(el('span', 'mf-pon-tech-item', bit));
+				});
+				ponNodes.push(ponTechEl);
 			}
 			ui.ponValEl.replaceChildren.apply(ui.ponValEl, ponNodes);
 			var ponTips = [];
@@ -3145,6 +3251,7 @@ function mount(root, api) {
 			if (pon.llid != null) ponTips.push('LLID: ' + pon.llid);
 			if (pon.bridge) ponTips.push('桥接: ' + pon.bridge);
 			ui.ponRowEl.title = ponTips.join(' · ');
+			ui.ponRowEl.className = 'mf-card mf-kpi mf-kpi-pon mf-pon-' + ponTone;
 			ui.ponRowEl.style.display = '';
 		} else {
 			ui.ponRowEl.style.display = 'none';
