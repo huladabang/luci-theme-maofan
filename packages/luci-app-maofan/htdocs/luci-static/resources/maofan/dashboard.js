@@ -836,7 +836,6 @@ function mount(root, api) {
 	var deviceBase = null;
 	var fallbackDeviceRates = {};
 	var last = null;
-	var lastWanDevice = null;
 	var selectedWanName = null;
 	var samples = [];
 	var trafficView = '15m'; // '15m' | 'today' | '7d'
@@ -2800,20 +2799,18 @@ function mount(root, api) {
 	}
 
 	function ingestSamples(s) {
-		var wanKey = (Array.isArray(s.wans) && s.wans.length > 1)
-			? s.wans.map(function(w) { return w.name; }).join(',')
-			: (s.wan && s.wan.device);
-		if (lastWanDevice != null && wanKey != null && wanKey !== lastWanDevice)
+		var prev = s._previous || null;
+		if (prev && core.wanRateKey(s) !== core.wanRateKey(prev)) {
 			samples = [];
-		if (wanKey != null)
-			lastWanDevice = wanKey;
+			needHistory = true;
+			prev = null;
+		}
 
 		if (s.history && Array.isArray(s.history.wan)) {
 			samples = core.mergeHistory(samples, s.history.wan, s.time, 900);
 			needHistory = false;
 		}
 
-		var prev = s._previous || null;
 		var dt = prev ? s.uptime - prev.uptime : 0;
 		var rx = core.delta(s.counters && s.counters.rx, prev && prev.counters && prev.counters.rx, dt);
 		var tx = core.delta(s.counters && s.counters.tx, prev && prev.counters && prev.counters.tx, dt);
@@ -2879,7 +2876,8 @@ function mount(root, api) {
 		var activeNat = isMultiWan
 			? (activeWan && activeWan.nat)
 			: ((activeWan && activeWan.nat !== undefined) ? activeWan.nat : s.nat);
-		var uplink = core.uplink(activeWan || s.wan);
+		var rateDevice = s.wan.rate_device;
+		var uplink = core.uplink(activeWan || s.wan, rateDevice);
 
 		ui.statusEl.classList.toggle('is-down', wanSummary.state === 'down');
 		ui.statusEl.classList.toggle('is-warn', wanSummary.state === 'partial');
@@ -2944,10 +2942,10 @@ function mount(root, api) {
 			ui.upNote.className = 'mf-note mf-kpi-note-multi';
 			var downNoteText = hasPerWanRate ? downParts.join(' · ') : '多 WAN 聚合接收速率';
 			var upNoteText = hasPerWanRate ? upParts.join(' · ') : '多 WAN 聚合发送速率';
-			setText(ui.downNote, downNoteText);
-			setText(ui.upNote, upNoteText);
-			ui.downNote.title = downNoteText;
-			ui.upNote.title = upNoteText;
+			setText(ui.downNote, rateDevice ? uplink.rxNote : downNoteText);
+			setText(ui.upNote, rateDevice ? uplink.txNote : upNoteText);
+			ui.downNote.title = hasPerWanRate ? downNoteText : '';
+			ui.upNote.title = hasPerWanRate ? upNoteText : '';
 		}
 
 		// KPI: Connections with progress bar

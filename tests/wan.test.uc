@@ -1,4 +1,5 @@
 'use strict';
+import * as fs from 'fs';
 import {
 	parse_wan_config,
 	strip_vlan,
@@ -9,6 +10,7 @@ import {
 	format_wan_label,
 	resolve_wans,
 	collect_router_ips,
+	read_wan_device_counters,
 	sample_wan_counters
 } from '../packages/maofan-data/root/usr/share/maofan/wan.uc';
 
@@ -156,6 +158,60 @@ assert_eq(s2.total_drx, 3000, 'only wan2 delta counted');
 assert_eq(s2.total_rx_rate, 1000, 'only wan2 rate counted');
 assert_eq(s2.per_dev['pppoe-wan1'], null, 'reset dev has no bogus spike');
 assert_eq(s2.next_prev['pppoe-wan1'].rx, 100, 'reset dev baseline updated');
+
+// Shared physical port: keep both per-link rates, count only the parent in totals.
+let links = [
+	{ dev: 'pppoe-wan1', rx: 4000, tx: 2000, per_wan_only: true },
+	{ dev: 'pppoe-wan2', rx: 5000, tx: 1400, per_wan_only: true },
+	{ dev: 'eth1', rx: 40000, tx: 8000 }
+];
+let warmup = sample_wan_counters(prev, links, 103, 3);
+assert_eq(warmup.has_sample, false, 'no aggregate until parent has a baseline');
+assert_eq(warmup.per_dev['pppoe-wan2'].rx, 1000, 'wan2 still sampled during warmup');
+links[0].rx += 900;
+links[1].tx += 1200;
+links[2].rx += 30000;
+links[2].tx += 6000;
+let shared = sample_wan_counters(warmup.next_prev, links, 106, 3);
+assert_eq(shared.total_rx_rate, 10000, 'only shared device contributes to rx rate');
+assert_eq(shared.total_tx_rate, 2000, 'only shared device contributes to tx rate');
+assert_eq(shared.total_drx, 30000, 'daily rx counted once');
+assert_eq(shared.total_dtx, 6000, 'daily tx counted once');
+assert_eq(shared.per_dev['pppoe-wan1'].rx, 300, 'wan1 remains independent');
+assert_eq(shared.per_dev['pppoe-wan2'].tx, 400, 'wan2 remains independent');
+links[2].rx = 10;
+assert_eq(sample_wan_counters(shared.next_prev, links, 109, 3).has_sample, false, 'no link substitution on parent reset');
+
+// Exercise the sysfs selector on Linux without assuming a particular WAN name.
+if (fs.access('/sys/class/net/lo/statistics/rx_bytes')) {
+	let info = { role: 'wan', wans: [{ name: 'wan', device: 'lo', up: true }] };
+	for (let invalid in [null, '', '../lo', 'missing-device-00']) {
+		let auto = read_wan_device_counters(info, invalid);
+		assert_eq(auto.rate_device, null, 'invalid or absent override uses auto mode');
+		assert_eq(auto.list[0].dev, 'lo', 'auto counter retained');
+		assert(!auto.list[0].per_wan_only, 'auto counter contributes to totals');
+	}
+	let manual = read_wan_device_counters(info, 'lo');
+	assert_eq(manual.rate_device, 'lo', 'valid override selected');
+	assert_eq(length(manual.list), 1, 'existing counter not added again');
+	for (let path in (fs.glob('/sys/class/net/*/statistics/rx_bytes') ?? [])) {
+		let dev = split(path, '/')[4];
+		if (dev == 'lo')
+			continue;
+		let separate = read_wan_device_counters(info, dev);
+		assert_eq(length(separate.list), 2, 'retain both link and aggregate counters');
+		assert_eq(separate.by_wan.wan.dev, 'lo', 'WAN still references its own counter');
+		assert(separate.list[0].per_wan_only && !separate.list[1].per_wan_only, 'only override included in totals');
+		break;
+	}
+	info.wans[0].device = 'missing-device-00';
+	assert_eq(read_wan_device_counters(info, 'lo').list[0].dev, 'lo', 'parent available without link counters');
+	info.role = 'lan';
+	assert_eq(read_wan_device_counters(info, 'lo').rate_device, null, 'bypass unaffected');
+	info.role = 'wan';
+	info.wans[0].up = false;
+	assert_eq(read_wan_device_counters(info, 'lo').rate_device, null, 'all WANs down');
+}
 
 // 11. Empty default wan6 must NOT shadow active PPPoE dynamic wan_6
 let pppoe_v6_dump = [

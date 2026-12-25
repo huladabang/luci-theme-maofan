@@ -47,11 +47,12 @@ function ipStatus(wan, nat, now) {
 // A bypass router (旁路由) has no WAN link; the LAN interface carries the
 // uplink instead. Keep every WAN-labelled string in one place so the
 // dashboard can follow the effective uplink role.
-function uplink(wan) {
+function uplink(wan, rateDevice) {
 	var w = wan || {};
 	var role = w.role === 'lan' ? 'lan' : 'wan';
 	var bypass = role === 'lan' && !!w.bypass;
 	var name = role === 'lan' ? 'LAN' : 'WAN';
+	var rateLabel = rateDevice ? '网口 ' + rateDevice + ' ' : name + ' 实际';
 	var up = !!w.up;
 	return {
 		role: role,
@@ -61,13 +62,21 @@ function uplink(wan) {
 		status: up
 			? (bypass ? '旁路由 · 已联网' : (role === 'lan' ? 'LAN 已连接' : '网络正常'))
 			: (role === 'lan' ? 'LAN 未连接' : 'WAN 未连接'),
-		rxNote: name + ' 实际接收速率',
-		txNote: name + ' 实际发送速率',
+		rxNote: rateLabel + '接收速率',
+		txNote: rateLabel + '发送速率',
 		ipLabel: name + ' IPv4',
 		proto: bypass ? '旁路由' : (role === 'lan' ? 'LAN 接入' : null),
 		natTitle: bypass ? '上游 NAT' : 'NAT 类型',
 		natNote: bypass ? '上游' : 'WAN 口'
 	};
+}
+
+function wanRateKey(s) {
+	if (s.wan.rate_device)
+		return 'device:' + s.wan.rate_device;
+	if (Array.isArray(s.wans) && s.wans.length > 1)
+		return 'wans:' + s.wans.map(function(w) { return w.name + ':' + (w.up ? w.device : ''); }).join(',');
+	return 'wan:' + s.wan.device;
 }
 
 function delta(now, before, seconds, maxWindow) {
@@ -244,6 +253,7 @@ return baseclass.extend({
 	public4: public4,
 	ipStatus: ipStatus,
 	uplink: uplink,
+	wanRateKey: wanRateKey,
 	delta: delta,
 	cpu: cpu,
 	mergeHistory: mergeHistory,
