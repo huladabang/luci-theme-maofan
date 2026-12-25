@@ -43,6 +43,21 @@ assert.equal(bypass.natNote, '上游');
 assert.equal(core.uplink({ role: 'lan', up: true }).status, 'LAN 已连接');
 assert.equal(core.uplink({ role: 'lan', up: false }).status, 'LAN 未连接');
 
+// The aggregate source is independent of the selected WAN and per-link rates.
+const shared = { wan: { ...wan, rate_device: 'eth1' }, wans: [
+	{ name: 'wan', up: true, device: 'pppoe-wan' },
+	{ name: 'wan2', up: true, device: 'pppoe-wan2' }
+] };
+const notes = core.uplink(shared.wans[1], shared.wan.rate_device);
+assert.equal(notes.rxNote, '网口 eth1 接收速率');
+assert.equal(notes.txNote, '网口 eth1 发送速率');
+const auto = { ...shared, wan };
+const partial = [shared.wans[0], { ...shared.wans[1], up: false }];
+assert.notEqual(core.wanRateKey(shared), core.wanRateKey(auto));
+assert.notEqual(core.wanRateKey(shared), core.wanRateKey({ wan: { rate_device: 'eth2' } }));
+assert.equal(core.wanRateKey(shared), core.wanRateKey({ ...shared, wans: partial }));
+assert.notEqual(core.wanRateKey(auto), core.wanRateKey({ ...auto, wans: partial }));
+
 assert.equal(core.delta(10, 20, 3), null);
 assert.equal(core.delta(20, 10, 0), null);
 assert.equal(core.delta(40, 10, 3), 10);

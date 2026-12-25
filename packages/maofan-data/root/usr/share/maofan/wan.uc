@@ -663,6 +663,8 @@ function sample_wan_counters(prev_map, cur_devs, mono, interval) {
 			let rx_rate = int(drx / dt + 0.5);
 			let tx_rate = int(dtx / dt + 0.5);
 			per_dev[dev] = { rx: rx_rate, tx: tx_rate, drx: drx, dtx: dtx };
+			if (item.per_wan_only)
+				continue;
 			total_rx_rate += rx_rate;
 			total_tx_rate += tx_rate;
 			total_drx += drx;
@@ -848,7 +850,16 @@ function is_phys_dev_exclusive_for_wan(pd, w, wan_info) {
 	return true;
 }
 
-function read_wan_device_counters(wan_info) {
+function read_device_counter(dev) {
+	if (type(dev) != 'string' || !match(dev, /^[A-Za-z0-9_.:-]{1,32}$/) || dev == '.' || dev == '..')
+		return null;
+	let base = '/sys/class/net/' + dev + '/statistics/';
+	let rx = read_sys_num(base + 'rx_bytes');
+	let tx = read_sys_num(base + 'tx_bytes');
+	return rx != null && tx != null ? { dev: dev, rx: rx, tx: tx } : null;
+}
+
+function read_wan_device_counters(wan_info, rate_device) {
 	let wans = wan_info?.wans ?? [];
 	let phys_use_cnt = {};
 	for (let w in wans) {
@@ -867,38 +878,29 @@ function read_wan_device_counters(wan_info) {
 			continue;
 		has_up_wan = true;
 		let pd = w.phys_device;
-		let rx = null, tx = null, key = null;
+		let counter = null;
 
 		if (is_pon_dev(pd) && (phys_use_cnt[pd] ?? 0) <= 1 && fs.access('/sys/class/net/' + pd + '/statistics/tx_bytes')) {
 			let br_info = find_pon_bridge_members(pd);
 			let pair = read_pon_counter_pair(pd, br_info);
-			if (pair) {
-				rx = pair.rx;
-				tx = pair.tx;
-				key = pd;
-			}
+			if (pair)
+				counter = { dev: pd, rx: pair.rx, tx: pair.tx };
 		}
 
-		if (key == null) {
+		if (!counter) {
 			let is_pppoe = (lc(w.proto ?? '') == 'pppoe') ||
 				(type(w.device) == 'string' && substr(w.device, 0, 6) == 'pppoe-');
 			let use_phys = is_pppoe && pd != w.device &&
 				(phys_use_cnt[pd] ?? 0) <= 1 &&
 				is_phys_dev_exclusive_for_wan(pd, w, wan_info);
-			let cdev = use_phys ? pd : w.device;
-			if (type(cdev) == 'string' && match(cdev, /^[A-Za-z0-9_.:-]{1,32}$/)) {
-				rx = read_sys_num('/sys/class/net/' + cdev + '/statistics/rx_bytes');
-				tx = read_sys_num('/sys/class/net/' + cdev + '/statistics/tx_bytes');
-				if (rx != null && tx != null)
-					key = cdev;
-			}
+			counter = read_device_counter(use_phys ? pd : w.device);
 		}
 
-		if (key != null && rx != null && tx != null) {
-			by_wan[w.name] = { dev: key, rx: rx, tx: tx };
-			if (!seen_key[key]) {
-				seen_key[key] = true;
-				push(list, { dev: key, rx: rx, tx: tx });
+		if (counter) {
+			by_wan[w.name] = counter;
+			if (!seen_key[counter.dev]) {
+				seen_key[counter.dev] = counter;
+				push(list, counter);
 			}
 		}
 	}
@@ -927,7 +929,21 @@ function read_wan_device_counters(wan_info) {
 		}
 	}
 
-	return { list: list, by_wan: by_wan, bridge_pon: bridge_pon };
+	// A shared uplink can include unrelated traffic. Only count the whole
+	// device on explicit opt-in, keeping per-WAN counters for link details.
+	let selected = null;
+	if (has_up_wan && wan_info.role != 'lan' && type(rate_device) == 'string' && length(rate_device)) {
+		let counter = seen_key[rate_device] ?? read_device_counter(rate_device);
+		if (counter) {
+			if (!seen_key[rate_device])
+				push(list, counter);
+			selected = rate_device;
+			for (let item in list)
+				item.per_wan_only = item.dev != selected;
+		}
+	}
+
+	return { list: list, by_wan: by_wan, bridge_pon: bridge_pon, rate_device: selected };
 }
 
 export {

@@ -77,9 +77,11 @@ let lan = wan_info.by_name['lan'] ?? call('network.interface.lan', 'status');
 
 let counters = null;
 let wan_counters = {};
-let ctr_res = read_wan_device_counters(wan_info);
+let ctr_res = read_wan_device_counters(wan_info, cfg.get('maofan', 'main', 'rate_device'));
 let sum_rx = 0, sum_tx = 0, have_counters = false;
 for (let item in ctr_res.list) {
+	if (item.per_wan_only)
+		continue;
 	sum_rx += item.rx;
 	sum_tx += item.tx;
 	have_counters = true;
@@ -1547,6 +1549,7 @@ if (cache && type(cache) == 'object') {
 		cache_valid = true;
 }
 
+let rate_cache_valid = cache_valid && (cache.rate_device ?? null) == ctr_res.rate_device;
 let cached_rates = null;
 if (cache_valid && type(cache.devices) == 'object') {
 	cached_rates = {};
@@ -1709,6 +1712,7 @@ let response = {
 		bypass: wan_info.bypass,
 		up: wan_info.total_count > 0 ? wan_info.any_up : null,
 		device: primary_out?.device ?? null,
+		rate_device: ctr_res.rate_device,
 		proto: primary_out?.proto ?? null,
 		ip: primary_out?.ip ?? null,
 		gateway: primary_out?.gateway ?? null,
@@ -1724,7 +1728,7 @@ let response = {
 	},
 	wans: wans_out,
 	counters,
-	latest_rate: cache_valid ? cache.wan_latest : null,
+	latest_rate: rate_cache_valid ? cache.wan_latest : null,
 	cpu: ticks,
 	cpu_cores: cpu_cores > 0 ? cpu_cores : null,
 	cpu_freq_mhz: cpu_freq_mhz,
@@ -1771,7 +1775,7 @@ let response = {
 		running: cache_valid,
 		interval: cache_valid ? cache.interval : null,
 		updated: cache_valid ? cache.updated : null,
-		samples: cache_valid ? length(cache.wan_samples ?? []) : 0
+		samples: rate_cache_valid ? length(cache.wan_samples ?? []) : 0
 	},
 	ports,
 	usb_ports,
@@ -1803,7 +1807,7 @@ let response = {
 if (include_history && cache_valid) {
 	response.history = {
 		interval: cache.interval,
-		wan: cache.wan_samples ?? [],
+		wan: rate_cache_valid ? (cache.wan_samples ?? []) : [],
 		devices: cache.devices ?? {}
 	};
 }

@@ -36,6 +36,7 @@ signal('SIGTERM', () => { running = false; });
 signal('SIGINT', () => { running = false; });
 
 const cfg = cursor();
+let configured_rate_device = cfg.get('maofan', 'main', 'rate_device');
 let stun_host = cfg.get('maofan', 'main', 'stun_host') ?? 'stun6.gou.fan';
 let auto_nat = (cfg.get('maofan', 'main', 'auto_nat') ?? '1') != '0';
 let wallpaper_mode = lc(trim(cfg.get('maofan', 'main', 'wallpaper_mode') ?? 'bing'));
@@ -1208,6 +1209,7 @@ wan_names = map(init_wan_info.wans, w => w.name);
 wan_sig = init_wan_info.signature;
 wan_up_devices = init_wan_info.up_devices;
 let existing = load_existing(time(), init_wan_info);
+let rate_device = existing?.rate_device ?? null;
 if (existing) {
 	wan_device = existing.device;
 	if (type(existing.wan_samples) == 'array') {
@@ -1254,6 +1256,7 @@ function write_history(now, mono, primary_name) {
 		interval: interval,
 		wan: primary_name ?? 'wan',
 		wan_sig: wan_sig,
+		rate_device: rate_device,
 		wans: wan_names,
 		device: wan_device,
 		up_devices: wan_up_devices,
@@ -1289,17 +1292,18 @@ while (running) {
 	// 1. Aggregated multi-WAN / bypass LAN counters & rate history
 	let wan_info = discover_wans(cfg, ubus_call);
 	let primary = wan_info.primary;
-	if (wan_sig != null && wan_info.signature != wan_sig) {
+	let ctr = read_wan_device_counters(wan_info, configured_rate_device);
+	if ((wan_sig != null && wan_info.signature != wan_sig) || rate_device != ctr.rate_device) {
 		wan_samples = [];
 		wan_latest = null;
 		prev_wan_counters = {};
 	}
+	rate_device = ctr.rate_device;
 	wan_names = map(wan_info.wans, w => w.name);
 	wan_sig = wan_info.signature;
 	wan_up_devices = wan_info.up_devices;
 	wan_device = primary?.device ?? null;
 
-	let ctr = read_wan_device_counters(wan_info);
 	let cur_devs = ctr.list;
 
 	if (length(cur_devs) && mono != null) {
@@ -1315,7 +1319,9 @@ while (running) {
 		}
 		wan_rates = next_rates;
 
-		if (res.has_sample) {
+		if (!res.has_sample) {
+			wan_latest = null;
+		} else {
 			wan_latest = { time: now, rx: res.total_rx_rate, tx: res.total_tx_rate };
 			push(wan_samples, [now, res.total_rx_rate, res.total_tx_rate]);
 
