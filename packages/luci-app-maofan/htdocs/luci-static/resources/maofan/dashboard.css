@@ -5014,3 +5014,33 @@ html[data-darkmode="true"] .mf-sort-menu {
 		justify-content: flex-end;
 	}
 }
+
+/* Keep the clients table inside its card when the bottom row is two columns */
+@media (min-width: 521px) and (max-width: 1480px) {
+	.mf-table th,
+	.mf-table td {
+		padding-left: 8px;
+		padding-right: 8px;
+	}
+	.mf-dev-cell {
+		gap: 8px;
+	}
+	.mf-dev-name {
+		max-width: 145px;
+	}
+	.mf-spark {
+		width: 48px;
+	}
+	.mf-rate-cell {
+		gap: 5px;
+	}
+	.mf-rate-num {
+		min-width: 48px;
+	}
+}
+
+@media (min-width: 1181px) and (max-width: 1360px) {
+	.mf-row-bottom {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
