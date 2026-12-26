@@ -1,7 +1,7 @@
 #!/bin/sh
-# MaoFan（猫点饭）OpenWrt / ImmortalWrt 一键安装、升级与卸载脚本
-# 兼容 OpenWrt / ImmortalWrt / iStoreOS 23.05 / 24.10 (opkg) 及 25.12+ (apk)
-# 项目主页：https://github.com/huladabang/luci-theme-maofan
+# MaoFan one-click install, upgrade, and uninstall script for OpenWrt / ImmortalWrt
+# Compatible with OpenWrt / ImmortalWrt / iStoreOS 23.05 / 24.10 (opkg) and 25.12+ (apk)
+# Project homepage: https://github.com/huladabang/luci-theme-maofan
 
 set -eu
 
@@ -19,8 +19,8 @@ AUTO_ENABLE=1
 TMP_DIR=""
 
 log()  { printf '[MaoFan] %s\n' "$*"; }
-warn() { printf '[MaoFan] 注意：%s\n' "$*" >&2; }
-die()  { printf '[MaoFan] 错误：%s\n' "$*" >&2; exit 1; }
+warn() { printf '[MaoFan] warning: %s\n' "$*" >&2; }
+die()  { printf '[MaoFan] error: %s\n' "$*" >&2; exit 1; }
 
 cleanup() {
 	[ -n "${TMP_DIR:-}" ] && [ -d "$TMP_DIR" ] && rm -rf "$TMP_DIR"
@@ -29,29 +29,30 @@ trap cleanup EXIT INT TERM
 
 usage() {
 	cat <<'EOF'
-MaoFan（猫点饭）OpenWrt 主题与仪表盘一键安装脚本
+MaoFan OpenWrt theme and dashboard one-click installer
 
-用法:
-  sh install.sh [选项]
+Usage:
+  sh install.sh [options]
 
-选项:
-  --version <版本>   安装指定版本（例如 1.1.0，默认自动检测最新版）
-  --mirror <前缀>    指定自定义 GitHub 下载镜像前缀（默认优先走 mao.fan 官方 CDN）
-  --no-enable        仅安装/升级，不自动切换当前 LuCI 主题
-  --uninstall        卸载 MaoFan 三件套并恢复默认主题（不改动网络配置）
-  -h, --help         显示帮助信息
+Options:
+  --version <version>  Install a specific version (for example 1.1.0; latest is detected by default)
+  --mirror <prefix>    Use a custom GitHub download mirror prefix (the official mao.fan CDN is preferred by default)
+  --no-enable          Install/upgrade only; do not switch the active LuCI theme
+  --uninstall          Uninstall the three MaoFan packages and restore the default theme (network configuration is not changed)
+  -h, --help           Show this help text
+
 EOF
 }
 
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--version)
-			[ "$#" -ge 2 ] || die "--version 缺少参数"
+			[ "$#" -ge 2 ] || die "--version requires an argument"
 			REQ_VER="$2"
 			shift 2
 			;;
 		--mirror)
-			[ "$#" -ge 2 ] || die "--mirror 缺少参数"
+			[ "$#" -ge 2 ] || die "--mirror requires an argument"
 			CUSTOM_MIRROR="$2"
 			shift 2
 			;;
@@ -68,17 +69,17 @@ while [ "$#" -gt 0 ]; do
 			exit 0
 			;;
 		*)
-			die "未知参数：$1（使用 --help 查看用法）"
+			die "unknown argument: $1 (use --help for usage)"
 			;;
 	esac
 done
 
-# 基础环境校验
-[ "$(id -u)" -eq 0 ] || die "请使用 root 权限在 OpenWrt 路由器上运行此脚本"
+# Basic environment checks
+[ "$(id -u)" -eq 0 ] || die "Run this script as root on an OpenWrt router"
 [ -f /etc/openwrt_release ] || [ -d /usr/lib/lua/luci ] || [ -d /usr/share/ucode/luci ] || \
-	die "未检测到 OpenWrt / ImmortalWrt 环境，请在路由器 SSH 中运行"
+	die "OpenWrt / ImmortalWrt was not detected; run this script in the router SSH shell"
 
-# 选择下载工具
+# Select a download tool
 FETCH_TOOL=""
 if command -v curl >/dev/null 2>&1; then
 	FETCH_TOOL="curl"
@@ -127,7 +128,7 @@ fetch_text() {
 	esac
 }
 
-# 检测包管理器：优先识别真实包库（兼容 OpenWrt 23.05/24.10 opkg、25.12+/SNAPSHOT apk 以及双包管理器共存固件）
+# Detect the package manager by inspecting real package databases (supports opkg on 23.05/24.10, apk on 25.12+/SNAPSHOT, and mixed firmware)
 PKG_MGR=""
 if command -v apk >/dev/null 2>&1 && [ -s /lib/apk/db/installed ]; then
 	PKG_MGR="apk"
@@ -141,18 +142,18 @@ else
 	PKG_MGR="unpack"
 fi
 
-# 一键卸载
+# One-click uninstall
 do_uninstall() {
-	log "开始卸载 MaoFan 主题与仪表盘..."
+	log "Uninstalling the MaoFan theme and dashboard..."
 	if command -v uci >/dev/null 2>&1; then
 		cur_theme="$(uci -q get luci.main.mediaurlbase || true)"
 		if [ "$cur_theme" = "/luci-static/maofan" ]; then
 			if [ -d /www/luci-static/argon ]; then
 				uci set luci.main.mediaurlbase='/luci-static/argon'
-				log "已将主题切回 Argon"
+				log "Theme switched back to Argon"
 			else
 				uci set luci.main.mediaurlbase='/luci-static/bootstrap'
-				log "已将主题切回 Bootstrap"
+				log "Theme switched back to Bootstrap"
 			fi
 		fi
 		uci -q delete luci.themes.Maofan || true
@@ -179,29 +180,29 @@ do_uninstall() {
 
 	rm -rf /usr/libexec/maofan-stun /tmp/maofan-history.json /tmp/maofan-history.json.new /tmp/maofan-nat.json /tmp/maofan-wallpapers.json /tmp/luci-indexcache* /tmp/luci-modulecache
 	[ -x /etc/init.d/rpcd ] && /etc/init.d/rpcd reload >/dev/null 2>&1 || true
-	log "卸载完成（已保留 /etc/config/maofan 及全部网络配置）。"
+	log "Uninstall complete (/etc/config/maofan and all network configuration were preserved)."
 	exit 0
 }
 
 [ "$ACTION" = "uninstall" ] && do_uninstall
 
-[ -n "$FETCH_TOOL" ] || die "未找到 curl / uclient-fetch / wget，无法下载安装包"
+[ -n "$FETCH_TOOL" ] || die "curl, uclient-fetch, and wget are unavailable; cannot download the packages"
 
-# 严格检查 ucode LuCI 模板引擎（区分 OpenWrt 23.05+ 与旧版 21.02 / 22.03 Lua LuCI）
+# Strictly check for the ucode LuCI template engine (distinguish OpenWrt 23.05+ from legacy 21.02 / 22.03 Lua LuCI)
 if [ ! -d /usr/share/ucode/luci/template ]; then
-	die "当前固件使用的是旧版 Lua LuCI（未找到 /usr/share/ucode/luci/template），例如 OpenWrt 21.02 / 22.03 或部分原厂旧底座固件。MaoFan 仅支持基于 ucode LuCI 的 OpenWrt / ImmortalWrt 23.05 / 24.10 / 25.12+。"
+	die "This firmware uses the legacy Lua LuCI (/usr/share/ucode/luci/template was not found), such as OpenWrt 21.02 / 22.03 or some vendor firmware. MaoFan only supports ucode-based LuCI on OpenWrt / ImmortalWrt 23.05 / 24.10 / 25.12+."
 fi
 
-# 检查可用磁盘空间（至少保留 300 KB）
+# Check available disk space (keep at least 300 KB)
 avail_kb="$(df -k /overlay 2>/dev/null | awk 'NR==2 {print $4}')"
 if [ -z "$avail_kb" ]; then
 	avail_kb="$(df -k / 2>/dev/null | awk 'NR==2 {print $4}')"
 fi
 if [ -n "$avail_kb" ] && [ "$avail_kb" -lt 300 ] 2>/dev/null; then
-	die "路由器剩余存储空间不足（当前约 ${avail_kb} KB，至少需要 300 KB）"
+	die "Insufficient free router storage (about ${avail_kb} KB available; at least 300 KB required)"
 fi
 
-# 解析版本号
+# Parse the version number
 detect_latest_version() {
 	raw="$(fetch_text "$META_URL" 5 || true)"
 	ver="$(printf '%s' "$raw" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -n 1)"
@@ -221,7 +222,7 @@ detect_latest_version() {
 if [ -n "$REQ_VER" ]; then
 	VERSION="$(printf '%s' "$REQ_VER" | sed 's/^[vV]//')"
 else
-	log "正在检测最新版本..."
+	log "Checking for the latest version..."
 	VERSION="$(detect_latest_version)"
 fi
 
@@ -236,7 +237,7 @@ case "$VERSION" in
 		;;
 esac
 
-log "准备安装 MaoFan ${PKG_VER}（包管理器：${PKG_MGR}，下载工具：${FETCH_TOOL}）"
+log "Preparing to install MaoFan ${PKG_VER} (package manager: ${PKG_MGR}, download tool: ${FETCH_TOOL})"
 
 TMP_DIR="$(mktemp -d /tmp/maofan-install.XXXXXX)"
 BASE_URL="https://github.com/${REPO}/releases/download/${TAG_VER}"
@@ -262,8 +263,8 @@ channel_label() {
 	case "$1" in
 		custom)  printf '%s' "$CUSTOM_MIRROR" ;;
 		maofan)  printf 'mao.fan CDN' ;;
-		ghproxy) printf 'gh-proxy.com 镜像' ;;
-		direct)  printf 'GitHub 官方直连' ;;
+		ghproxy) printf 'gh-proxy.com mirror' ;;
+		direct)  printf 'GitHub direct' ;;
 		*)       printf '%s' "$1" ;;
 	esac
 }
@@ -291,7 +292,7 @@ download_asset() {
 		if fetch_to_file "$try_url" "$dest" 15 && [ -s "$dest" ]; then
 			if [ "$PREFERRED_CHANNEL" != "$ch" ]; then
 				PREFERRED_CHANNEL="$ch"
-				log "已连通下载源：$(channel_label "$ch")"
+				log "Download source connected: $(channel_label "$ch")"
 			fi
 			return 0
 		fi
@@ -333,23 +334,23 @@ if [ -n "$STUN_ARCH" ]; then
 fi
 
 for f in "$PKG1" "$PKG2" "$PKG3"; do
-	log "正在下载 ${f}..."
-	download_asset "$f" || die "下载 ${f} 失败，请检查网络或尝试设置自定义 MIRROR 前缀"
+	log "Downloading ${f}..."
+	download_asset "$f" || die "Failed to download ${f}; check the network or try setting a custom MIRROR prefix"
 done
 
 STUN_DOWNLOADED=0
 if [ -n "$STUN_ASSET" ]; then
-	log "正在下载内置 STUN 探测工具 ${STUN_ASSET}（约 60 KB，零依赖）..."
+	log "Downloading the bundled zero-dependency STUN probe tool ${STUN_ASSET} (about 60 KB)..."
 	if download_asset "$STUN_ASSET"; then
 		STUN_DOWNLOADED=1
 	else
-		warn "下载 ${STUN_ASSET} 失败，将回退使用系统 ucode-mod-socket（如有）"
+		warn "Failed to download ${STUN_ASSET}; falling back to system ucode-mod-socket when available"
 	fi
 fi
 
-# 可选 SHA256 完整性校验（仅校验当前已下载的文件）
+# Optional SHA256 integrity verification (only verifies files downloaded in this run)
 if command -v sha256sum >/dev/null 2>&1 && download_asset "SHA256SUMS.txt"; then
-	log "正在校验安装包 SHA256..."
+	log "Verifying package SHA256 checksums..."
 	: > "$TMP_DIR/verify.sums"
 	for f in "$PKG1" "$PKG2" "$PKG3"; do
 		grep "  ${f}\$" "$TMP_DIR/SHA256SUMS.txt" >> "$TMP_DIR/verify.sums" || true
@@ -359,11 +360,11 @@ if command -v sha256sum >/dev/null 2>&1 && download_asset "SHA256SUMS.txt"; then
 	fi
 	if [ -s "$TMP_DIR/verify.sums" ]; then
 		(cd "$TMP_DIR" && sha256sum -c verify.sums >/dev/null 2>&1) || \
-			die "安装包 SHA256 校验失败，已中止安装"
+			die "Package SHA256 verification failed; installation aborted"
 	fi
 fi
 
-# 通过真实运行能力检测核心依赖（仅需 LuCI 自带的 ucode + fs/ubus/uci + rpcd，零额外依赖）
+# Check core dependencies through real execution (only LuCI built-in ucode + fs/ubus/uci + rpcd are required; no extra dependencies)
 MISSING_DEPS=""
 check_runtime_deps() {
 	MISSING_DEPS=""
@@ -383,9 +384,9 @@ check_runtime_deps() {
 ensure_deps() {
 	check_runtime_deps
 
-	# 如果系统残留了版本/符号不兼容的 ucode-mod-socket（常见于 SNAPSHOT 跨日期安装），自动清理
+	# Automatically remove any version/symbol-incompatible ucode-mod-socket left behind (common after cross-date SNAPSHOT installs)
 	if [ -f /usr/lib/ucode/socket.so ] && ! ucode -e "require('socket')" >/dev/null 2>&1; then
-		warn "检测到不兼容的旧版 ucode-mod-socket 残包，正在自动清理..."
+		warn "Detected an incompatible leftover ucode-mod-socket package; removing it automatically..."
 		if [ "$PKG_MGR" = "apk" ]; then
 			apk del ucode-mod-socket >/dev/null 2>&1 || true
 		elif [ "$PKG_MGR" = "opkg" ]; then
@@ -397,19 +398,19 @@ ensure_deps() {
 
 	case "$PKG_MGR" in
 		opkg)
-			opkg update >/dev/null 2>&1 || warn "opkg update 失败，尝试直接安装依赖"
-			log "正在通过 opkg 安装缺失核心依赖：${MISSING_DEPS}..."
+			opkg update >/dev/null 2>&1 || warn "opkg update failed; trying to install dependencies directly"
+			log "Installing missing core dependencies with opkg: ${MISSING_DEPS}..."
 			# shellcheck disable=SC2086
-			opkg install $MISSING_DEPS || die "必要依赖安装失败：${MISSING_DEPS}（请先检查软件源网络或手动安装）"
+			opkg install $MISSING_DEPS || die "Failed to install required dependencies: ${MISSING_DEPS} (check repository connectivity or install them manually)"
 			;;
 		apk)
-			apk update >/dev/null 2>&1 || warn "apk update 失败，尝试直接安装依赖"
-			log "正在通过 apk 安装缺失核心依赖：${MISSING_DEPS}..."
+			apk update >/dev/null 2>&1 || warn "apk update failed; trying to install dependencies directly"
+			log "Installing missing core dependencies with apk: ${MISSING_DEPS}..."
 			# shellcheck disable=SC2086
-			apk add $MISSING_DEPS || die "必要依赖安装失败：${MISSING_DEPS}（请先检查软件源网络或手动安装）"
+			apk add $MISSING_DEPS || die "Failed to install required dependencies: ${MISSING_DEPS} (check repository connectivity or install them manually)"
 			;;
 		*)
-			die "当前系统缺少必要运行组件：${MISSING_DEPS}，且未检测到可用包管理器"
+			die "Required runtime components are missing: ${MISSING_DEPS}, and no supported package manager was detected"
 			;;
 	esac
 }
@@ -422,14 +423,14 @@ install_stun_bin() {
 		cp -f "$TMP_DIR/$STUN_ASSET" /usr/libexec/maofan-stun.new
 		chmod 0755 /usr/libexec/maofan-stun.new
 		mv -f /usr/libexec/maofan-stun.new /usr/libexec/maofan-stun
-		log "已安装内置零依赖 STUN 工具（/usr/libexec/maofan-stun，${STUN_ARCH}）"
+		log "Installed the bundled zero-dependency STUN tool (/usr/libexec/maofan-stun, ${STUN_ARCH})"
 	else
-		warn "${STUN_ASSET} 与当前 CPU 架构不兼容，已跳过"
+		warn "${STUN_ASSET} is incompatible with this CPU architecture; skipped"
 	fi
 }
 
 install_via_unpack() {
-	log "正在以通用兼容模式解包安装三件套（${PKG_MGR}）..."
+	log "Installing the three packages in generic unpack compatibility mode (${PKG_MGR})..."
 	mkdir -p /etc/maofan "$TMP_DIR/unpack"
 	had_cfg=0
 	[ -f /etc/config/maofan ] && had_cfg=1
@@ -439,10 +440,10 @@ install_via_unpack() {
 	for pkgfile in "$PKG1" "$PKG2" "$PKG3"; do
 		pdir="$TMP_DIR/unpack/${pkgfile%.ipk}"
 		mkdir -p "$pdir"
-		tar -xzf "$TMP_DIR/$pkgfile" -C "$pdir" || die "解包 ${pkgfile} 失败"
-		[ -f "$pdir/data.tar.gz" ] || die "${pkgfile} 格式异常（缺少 data.tar.gz）"
+		tar -xzf "$TMP_DIR/$pkgfile" -C "$pdir" || die "Failed to unpack ${pkgfile}"
+		[ -f "$pdir/data.tar.gz" ] || die "${pkgfile} is malformed (missing data.tar.gz)"
 		tar -tzf "$pdir/data.tar.gz" | sed -n 's:^\./:/:p' >> "$TMP_DIR/manifest.raw" || true
-		tar -xzf "$pdir/data.tar.gz" -C / || die "释放 ${pkgfile} 文件失败"
+		tar -xzf "$pdir/data.tar.gz" -C / || die "Failed to extract files from ${pkgfile}"
 	done
 
 	if [ "$had_cfg" -eq 1 ]; then
@@ -461,22 +462,22 @@ install_via_unpack() {
 	[ -x /etc/uci-defaults/30-luci-theme-maofan ] && /etc/uci-defaults/30-luci-theme-maofan || true
 	[ -x /etc/init.d/maofan-collector ] && /etc/init.d/maofan-collector enable >/dev/null 2>&1 || true
 	[ -x /etc/init.d/maofan-collector ] && /etc/init.d/maofan-collector restart >/dev/null 2>&1 || true
-	# 刷新包数据库时间戳以触发 LuCI 自动更新前端静态资源 ?v= 缓存后缀
+	# Refresh package database timestamps so LuCI updates the ?v= cache-busting suffix for frontend static assets
 	[ -f /lib/apk/db/installed ] && touch /lib/apk/db/installed 2>/dev/null || true
 	[ -f /usr/lib/opkg/status ] && touch /usr/lib/opkg/status 2>/dev/null || true
 }
 
 install_via_opkg() {
-	log "正在通过 opkg 安装三件套..."
-	# 注意：禁止使用 --force-reinstall，避免触发旧主题 postrm 重置主题配置
+	log "Installing the three packages with opkg..."
+	# Note: do not use --force-reinstall; it would trigger the old theme postrm and reset theme configuration
 	if opkg install "$TMP_DIR/$PKG1" "$TMP_DIR/$PKG2" "$TMP_DIR/$PKG3"; then
 		return 0
 	fi
-	warn "opkg 标准安装失败（可能是 SNAPSHOT/定制固件包数据库与系统内置组件不一致），由于已验证运行环境完整，尝试 --nodeps 安装..."
+	warn "Standard opkg installation failed (possibly because the SNAPSHOT/custom firmware package database differs from built-in components). The runtime environment is complete, so trying --nodeps..."
 	if opkg install --nodeps "$TMP_DIR/$PKG1" "$TMP_DIR/$PKG2" "$TMP_DIR/$PKG3"; then
 		return 0
 	fi
-	warn "opkg --nodeps 仍失败，自动回退为通用兼容解包模式..."
+	warn "opkg --nodeps also failed; falling back to generic unpack compatibility mode..."
 	install_via_unpack
 }
 
@@ -488,7 +489,7 @@ else
 fi
 install_stun_bin
 
-# 清理 LuCI 缓存并重载 rpcd（若新注册的 ubus 接口未生效则自动 restart）
+# Clear LuCI caches and reload rpcd (restart automatically if newly registered ubus objects do not appear)
 rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache
 if [ -x /etc/init.d/rpcd ]; then
 	/etc/init.d/rpcd reload >/dev/null 2>&1 || true
@@ -497,35 +498,35 @@ if [ -x /etc/init.d/rpcd ]; then
 	fi
 fi
 
-# 默认启用 MaoFan 主题（保留老用户已有配置）
+# Enable the MaoFan theme by default (preserve existing user configuration)
 if [ "$AUTO_ENABLE" -eq 1 ] && command -v uci >/dev/null 2>&1; then
 	uci set luci.themes.Maofan='/luci-static/maofan'
 	uci set luci.main.mediaurlbase='/luci-static/maofan'
 	uci commit luci
-	log "已自动启用 MaoFan 主题"
+	log "MaoFan theme enabled automatically"
 fi
 
-# 清理旧的 NAT 缓存，使升级后立即按最新逻辑重新探测
+# Remove stale NAT cache so the upgraded logic probes again immediately
 rm -f /tmp/maofan-nat.json
 
-# 提示单设备流量统计引擎
+# Detect the per-device traffic accounting engine
 if ! command -v nlbw >/dev/null 2>&1; then
 	if [ -r /proc/net/nf_conntrack ]; then
-		log "未检测到 nlbwmon，已自动启用内置 conntrack 轻量单设备流量统计（开箱即用，零额外依赖）"
+		log "nlbwmon was not detected; the built-in lightweight conntrack per-device traffic accounting was enabled automatically (works out of the box with no extra dependencies)"
 	elif [ "$PKG_MGR" = "apk" ]; then
-		warn "未检测到 nlbwmon 或 conntrack，单设备流量统计将不可用（可选执行：apk add nlbwmon luci-app-nlbwmon）"
+		warn "Neither nlbwmon nor conntrack was detected; per-device traffic statistics will be unavailable (optional: apk add nlbwmon luci-app-nlbwmon)"
 	else
-		warn "未检测到 nlbwmon 或 conntrack，单设备流量统计将不可用（可选执行：opkg install nlbwmon luci-app-nlbwmon）"
+		warn "Neither nlbwmon nor conntrack was detected; per-device traffic statistics will be unavailable (optional: opkg install nlbwmon luci-app-nlbwmon)"
 	fi
 fi
 
 lan_ip="$(uci -q get network.lan.ipaddr 2>/dev/null | awk '{print $1}' | cut -d/ -f1 || true)"
 log "=============================================="
-log "MaoFan ${PKG_VER} 安装完成！"
+log "MaoFan ${PKG_VER} installation complete!"
 if [ -n "$lan_ip" ]; then
-	log "请刷新或重新登录 LuCI：http://${lan_ip}/"
+	log "Refresh or log in to LuCI again: http://${lan_ip}/"
 else
-	log "请刷新或重新登录您的路由器 LuCI 管理后台"
+	log "Refresh or log in to your router LuCI interface again"
 fi
-log "提示：首次升级若页面提示权限不足，退出重新登录即可生效。"
+log "Tip: if the page reports insufficient permissions after the first upgrade, log out and log in again."
 log "=============================================="

@@ -167,7 +167,7 @@ function collect_pon_status(now, self_pid) {
 	let lifecycle_ok = lc(trim('' + (line.lifecycle ?? ''))) == 'operational';
 	let registered = mpcp_ok || onu_ok || (lifecycle_ok && optical_signal);
 
-	let state_label = !optical_signal ? '无光信号' : (registered ? '已注册' : '注册中');
+	let state_label = !optical_signal ? 'No optical signal' : (registered ? 'Registered' : 'Registering');
 	let br_info = detect_pon_bridge(pon_dev);
 
 	let res = {
