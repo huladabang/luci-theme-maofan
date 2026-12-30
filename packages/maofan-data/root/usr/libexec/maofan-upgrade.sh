@@ -335,6 +335,10 @@ check_owner() {
 	if [ "$PKG_MGR" = apk ] && apk info -W "$1" >/dev/null 2>&1; then
 		fail "$1 已由 apk 管理，请使用 apk 更新或卸载对应的软件包"
 	fi
+	if [ "$PKG_MGR" = opkg ]; then
+		owner="$(opkg search "$1" 2>/dev/null)" || fail "无法查询 $1 的 opkg 归属"
+		[ -z "$owner" ] || fail "$1 已由 opkg 管理（$owner），不能手动覆盖或删除"
+	fi
 }
 
 replace_file() {

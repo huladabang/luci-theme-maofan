@@ -18,12 +18,30 @@ CUSTOM_MIRROR="${MIRROR:-}"
 AUTO_ENABLE=1
 TMP_DIR=""
 PENDING=""
+CONFIG_LINKS=""
 
 log()  { printf '[MaoFan] %s\n' "$*"; }
 warn() { printf '[MaoFan] 注意：%s\n' "$*" >&2; }
 die()  { printf '[MaoFan] 错误：%s\n' "$*" >&2; exit 1; }
 
+# opkg removes unchanged conffiles. Keep their inodes linked in the same
+# directory during removal, without copying or changing the active files.
+restore_configs() {
+	[ -n "$CONFIG_LINKS" ] || return 0
+	for name in maofan maofan_screen; do
+		[ -e "$CONFIG_LINKS/$name" ] || continue
+		if [ -e "/etc/config/$name" ]; then
+			rm -f "$CONFIG_LINKS/$name"
+		else
+			mv "$CONFIG_LINKS/$name" "/etc/config/$name"
+		fi
+	done
+	rmdir "$CONFIG_LINKS"
+	CONFIG_LINKS=""
+}
+
 cleanup() {
+	restore_configs
 	[ -z "${PENDING:-}" ] || rm -f "$PENDING"
 	[ -n "${TMP_DIR:-}" ] && [ -d "$TMP_DIR" ] && rm -rf "$TMP_DIR"
 	return 0
@@ -179,6 +197,15 @@ check_owner() {
 	if [ "$PKG_MGR" = apk ] && apk info -W "$1" >/dev/null 2>&1; then
 		die "$1 已由 apk 管理，请使用 apk 更新或卸载对应的软件包"
 	fi
+	if [ "$PKG_MGR" = opkg ]; then
+		owner="$(opkg search "$1" 2>/dev/null)" || die "无法查询 $1 的 opkg 归属"
+		if [ "$ACTION" = uninstall ]; then
+			case "${owner%% *}" in
+				maofan-data|luci-theme-maofan|luci-app-maofan|maofan-screen) return 0 ;;
+			esac
+		fi
+		[ -z "$owner" ] || die "$1 已由 opkg 管理（$owner），不能手动覆盖或删除"
+	fi
 }
 
 replace_file() {
@@ -262,7 +289,14 @@ do_uninstall() {
 	fi
 
 	if [ "$PKG_MGR" = opkg ]; then
-		opkg remove maofan-screen luci-theme-maofan luci-app-maofan maofan-data >/dev/null 2>&1 || true
+		CONFIG_LINKS="$(mktemp -d /etc/config/.maofan.XXXXXX)"
+		for name in maofan maofan_screen; do
+			if [ -f "/etc/config/$name" ]; then
+				ln "/etc/config/$name" "$CONFIG_LINKS/$name" || die "无法保留 /etc/config/$name"
+			fi
+		done
+		opkg remove maofan-screen luci-theme-maofan luci-app-maofan maofan-data || die "opkg 卸载失败"
+		restore_configs
 	fi
 
 	if [ -f "$MANIFEST_FILE" ]; then
