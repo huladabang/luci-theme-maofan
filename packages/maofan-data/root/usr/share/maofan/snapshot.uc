@@ -802,9 +802,10 @@ for (let mac, client in online_map) {
 const ACCT_CACHE = '/tmp/maofan-acct-cache.json';
 let usage = null;
 let acct_stat = fs.stat(ACCT_CACHE);
-if (acct_stat && (now - (acct_stat.mtime ?? 0)) <= 15)
+if (acct_stat && acct_stat.mtime <= now && now - acct_stat.mtime <= 15)
 	usage = parse(fs.readfile(ACCT_CACHE) ?? '');
-if (usage == null) {
+// maofan-run uses this exact binary. Skip spawning a shell on systems without it.
+if (usage == null && fs.access('/usr/sbin/nlbw', 'x')) {
 	usage = parse(command('/usr/libexec/maofan-run accounting 2>/dev/null'));
 	if (usage != null) {
 		let acct_tmp = ACCT_CACHE + '.' + self_pid;
