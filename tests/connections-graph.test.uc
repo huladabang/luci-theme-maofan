@@ -138,6 +138,18 @@ let d_stale = compute_flow_deltas(cur1, { mono: 100.0, truncated: false, flows: 
 assert_eq(d_stale.rate_ready, false, 'stale >15s not ready');
 assert_eq(d_stale.save_state, true, 'stale saves fresh baseline');
 
+let incomplete = parse_rate_state_tsv('100.000\t0\na\t1000\t40\nb\tbad\t50\nc\t\t80\nd\t99\t1');
+assert_true(incomplete.truncated, 'damaged snapshot cannot identify genuinely new flows');
+assert_eq(length(keys(incomplete.flows)), 1, 'ignore bad, missing and torn counters');
+let partial = compute_flow_deltas({ a: [1100, 60], b: [10000, 500] }, incomplete, 102.0);
+assert_num(partial.rates.a[0], 50, 'valid part of a damaged snapshot remains useful');
+assert_num(partial.rates.b[0], 0, 'bad baseline does not count a lifetime total as a two-second delta');
+assert_eq(parse_rate_state_tsv('100.000\tx\n'), null, 'reject an unrecognizable completeness flag');
+assert_eq(compute_flow_deltas(cur1, { mono: 100.0 }, 102.0).rate_ready, false, 'missing flow table is not a complete empty table');
+let backwards = compute_flow_deltas(cur1, { mono: 100.0, flows: cur1 }, 1.0);
+assert_eq(backwards.rate_ready, false, 'monotonic clock moved backwards');
+assert_eq(backwards.save_state, true, 'discard future timestamp instead of waiting for the old uptime');
+
 // 5. Graph builder & accumulator
 function mk_flow(over) {
 	return {

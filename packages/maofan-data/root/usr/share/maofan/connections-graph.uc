@@ -226,21 +226,24 @@ function parse_rate_state_tsv(raw) {
 	if (!length(lines))
 		return null;
 	let hdr = split(trim(lines[0]), '\t');
-	if (length(hdr) < 2)
+	if (length(hdr) != 2 || (hdr[1] != '0' && hdr[1] != '1'))
 		return null;
 	let mono = +hdr[0];
 	if (mono != mono || mono <= 0)
 		return null;
-	let truncated = (hdr[1] == '1');
+	// A torn write can end on a syntactically valid but incomplete number.
+	let truncated = (hdr[1] == '1' || substr(raw, -1) != '\n');
 	let flows = {};
-	for (let i = 1; i < length(lines); i++) {
+	for (let i = 1; i < length(lines) - 1; i++) {
 		let line = lines[i];
-		if (!length(line))
-			continue;
 		let cols = split(line, '\t');
-		if (length(cols) < 3)
+		let rx = +cols[1], tx = +cols[2];
+		if (length(cols) != 3 || !length(cols[0]) || !length(cols[1]) || !length(cols[2]) ||
+		    type(rx) != 'int' || type(tx) != 'int' || rx < 0 || tx < 0) {
+			truncated = true;
 			continue;
-		flows[cols[0]] = [+cols[1] || 0, +cols[2] || 0];
+		}
+		flows[cols[0]] = [rx, tx];
 	}
 	return { mono, truncated, flows };
 }
@@ -265,7 +268,9 @@ function compute_single_flow_rate(fkey, rx, tx, prev_flows, prev_truncated, dt) 
 	if (pf) {
 		drx = r >= pf[0] ? (r - pf[0]) : r;
 		dtx = t >= pf[1] ? (t - pf[1]) : t;
-	} else if (!prev_truncated) {
+	} else if (prev_flows && !prev_truncated) {
+		// Only a complete previous dump distinguishes a new flow from
+		// an existing flow that was omitted because the cache was full.
 		drx = r;
 		dtx = t;
 	}
@@ -273,33 +278,24 @@ function compute_single_flow_rate(fkey, rx, tx, prev_flows, prev_truncated, dt) 
 	return [drx / dt, dtx / dt];
 }
 
-function compute_flow_deltas(current_flows, prev_state, mono) {
-	let dt = (prev_state && type(prev_state.mono) != 'null' && mono != null)
-		? (mono - prev_state.mono)
-		: null;
-
-	if (dt == null || dt < 0.4 || dt > 15.0) {
-		return {
-			rate_ready: false,
-			dt,
-			rates: {},
-			save_state: (dt == null || dt >= 0.4)
-		};
-	}
-
-	let rates = {};
-	let prev_flows = (prev_state && type(prev_state.flows) == 'object') ? prev_state.flows : {};
-	let prev_truncated = !!(prev_state && prev_state.truncated);
-
-	for (let fkey, pair in current_flows)
-		rates[fkey] = compute_single_flow_rate(fkey, pair[0], pair[1], prev_flows, prev_truncated, dt);
-
+function rate_window(prev_state, mono) {
+	let dt = (prev_state?.mono != null && type(prev_state.flows) == 'object' && mono != null)
+		? (mono - prev_state.mono) : null;
 	return {
-		rate_ready: true,
 		dt,
-		rates,
-		save_state: true
+		rate_ready: dt != null && dt >= 0.4 && dt <= 15.0,
+		save_state: dt == null || dt < 0 || dt >= 0.4
 	};
+}
+
+function compute_flow_deltas(current_flows, prev_state, mono) {
+	let window = rate_window(prev_state, mono);
+	window.rates = {};
+	if (window.rate_ready) {
+		for (let fkey, pair in current_flows)
+			window.rates[fkey] = compute_single_flow_rate(fkey, pair[0], pair[1], prev_state.flows, prev_state.truncated, window.dt);
+	}
+	return window;
 }
 
 function record_service(svc_map, proto, port, label) {
@@ -747,6 +743,7 @@ export {
 	resolve_target_label,
 	parse_rate_state_tsv,
 	serialize_rate_state_tsv,
+	rate_window,
 	compute_single_flow_rate,
 	compute_flow_deltas,
 	create_graph_accumulator,

@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import { connect } from 'ubus';
 import { cursor } from 'uci';
-import { sample_conntrack_flow, prune_conntrack_flows } from './conntrack-accounting.uc';
+import { parse_conntrack_line, conntrack_key, sample_conntrack_flow, prune_conntrack_flows, nlbw_totals } from './conntrack-accounting.uc';
 import { discover_wans, sample_wan_counters, read_wan_device_counters } from './wan.uc';
 import { query_wireless } from './wifi.uc';
 import { canon_ip } from './iputil.uc';
@@ -152,20 +152,6 @@ function run_command(cmd) {
 	return out;
 }
 
-// Guard against nlbwmon 32-bit counter wraparound on PPE/NSS hardware offload (#52)
-const U32_WRAP = 4294967296;
-function clean_u32(bytes, pkts) {
-	let b = +bytes || 0;
-	let p = +pkts || 0;
-	if (p >= U32_WRAP && b >= U32_WRAP && b < p * 40) {
-		let w = int(p / U32_WRAP);
-		b -= w * U32_WRAP;
-		if (b < 0)
-			b = b % U32_WRAP;
-	}
-	return b > 0 ? b : 0;
-}
-
 function read_nlbw_totals() {
 	let raw = run_command('/usr/libexec/maofan-run accounting 2>/dev/null');
 	if (!raw || !length(raw))
@@ -176,22 +162,7 @@ function read_nlbw_totals() {
 	} catch (e) {
 		return null;
 	}
-	if (type(usage?.columns) != 'array')
-		return null;
-	let cols = {};
-	for (let i, k in usage.columns)
-		cols[k] = +i;
-	let totals = {};
-	for (let row in usage.data ?? []) {
-		let mac = lc(row[cols.mac] ?? '');
-		if (!mac || mac == '00:00:00:00:00:00')
-			continue;
-		if (!totals[mac])
-			totals[mac] = { rx: 0, tx: 0 };
-		totals[mac].rx += clean_u32(+row[cols.rx_bytes] || 0, +row[cols.rx_pkts] || 0);
-		totals[mac].tx += clean_u32(+row[cols.tx_bytes] || 0, +row[cols.tx_pkts] || 0);
-	}
-	return totals;
+	return nlbw_totals(usage);
 }
 
 function load_existing(now, wan_info) {
@@ -944,46 +915,17 @@ function poll_conntrack_accounting(mono, now) {
 	};
 	let line;
 	while ((line = ct_file.read('line')) != null && length(line)) {
-		let tline = trim(line);
-		if (!length(tline))
-			continue;
-		if (!saw_hw_offload && index(tline, '[HW_OFFLOAD]') >= 0)
+		if (!saw_hw_offload && index(line, '[HW_OFFLOAD]') >= 0)
 			saw_hw_offload = true;
-		let parts = split(tline, /\s+/);
-		let plen = length(parts);
-		if (plen < 12)
-			continue;
-		let proto = parts[2];
-		let s1 = null, d1 = null, sp1 = '', dp1 = '', b1 = null;
-		let s2 = null, d2 = null, b2 = null;
-		for (let i = 4; i < plen; i++) {
-			let tok = parts[i];
-			let p4 = substr(tok, 0, 4);
-			if (p4 == 'src=') {
-				if (s1 == null) s1 = substr(tok, 4);
-				else if (s2 == null) s2 = substr(tok, 4);
-			} else if (p4 == 'dst=') {
-				if (d1 == null) d1 = substr(tok, 4);
-				else if (d2 == null) d2 = substr(tok, 4);
-			} else {
-				let p6 = substr(tok, 0, 6);
-				if (p6 == 'sport=') {
-					if (!length(sp1)) sp1 = substr(tok, 6);
-				} else if (p6 == 'dport=') {
-					if (!length(dp1)) dp1 = substr(tok, 6);
-				} else if (p6 == 'bytes=') {
-					if (b1 == null) b1 = +substr(tok, 6);
-					else if (b2 == null) { b2 = +substr(tok, 6); break; }
-				}
-			}
-		}
-		if (b1 == null || b2 == null || !s1 || !d1)
+		let flow = parse_conntrack_line(line, false);
+		if (!flow || flow.b1 == null || flow.b2 == null)
 			continue;
 		has_any_bytes = true;
 
-		let s1k = ct_canon(s1);
-		let d1k = ct_canon(d1);
-		let s2k = s2 ? ct_canon(s2) : null;
+		let s1k = ct_canon(flow.src_ip);
+		let d1k = ct_canon(flow.dst_ip);
+		let s2k = flow.reply_src ? ct_canon(flow.reply_src) : null;
+		let b1 = flow.b1, b2 = flow.b2;
 		let m1 = lan_ip_to_mac[s1k];
 		let m2 = lan_ip_to_mac[d1k];
 		let m2r = s2k ? lan_ip_to_mac[s2k] : null;
@@ -1001,26 +943,11 @@ function poll_conntrack_accounting(mono, now) {
 			continue;
 		}
 
-		let fkey = proto + '|' + s1k + '|' + sp1 + '|' + d1k + '|' + dp1;
-		let prior = ct_flow_baselines[fkey];
-		let drx = 0, dtx = 0;
-		if (is_warmup) {
-			sample_conntrack_flow(ct_flow_baselines, fkey, rx, tx, mono);
-		} else if (!prior) {
-			// New flow started after warmup: count its bytes unless implausibly huge (>2GB in one tick)
-			ct_flow_baselines[fkey] = [rx, tx, mono];
-			drx = (rx > 0 && rx <= 2147483648) ? rx : 0;
-			dtx = (tx > 0 && tx <= 2147483648) ? tx : 0;
-		} else if (rx < prior[0] || tx < prior[1]) {
-			// Counter reset (e.g. nlbwmon periodic reset-on-read): use post-reset bytes as delta
-			ct_flow_baselines[fkey] = [rx, tx, mono];
-			drx = (rx >= prior[0]) ? (rx - prior[0]) : ((rx > 0 && rx <= 2147483648) ? rx : 0);
-			dtx = (tx >= prior[1]) ? (tx - prior[1]) : ((tx > 0 && tx <= 2147483648) ? tx : 0);
-		} else {
-			let delta = sample_conntrack_flow(ct_flow_baselines, fkey, rx, tx, mono);
-			drx = delta[0];
-			dtx = delta[1];
-		}
+		// A newly resolved client can own an old flow. Only compare counters
+		// observed for the same device, even if a lease or DNAT rule changed.
+		let fkey = mac + '|' + conntrack_key(flow, s1k, d1k);
+		let delta = sample_conntrack_flow(ct_flow_baselines, fkey, rx, tx, mono);
+		let drx = delta[0], dtx = delta[1];
 
 		if (!ct_totals[mac])
 			ct_totals[mac] = { rx: 0, tx: 0 };
@@ -1543,10 +1470,8 @@ while (running) {
 							}
 							continue;
 						}
-						let drx = cur.rx - before.rx;
-						let dtx = cur.tx - before.tx;
-						if (drx < 0 || dtx < 0)
-							continue;
+						let drx = cur.rx >= before.rx ? cur.rx - before.rx : 0;
+						let dtx = cur.tx >= before.tx ? cur.tx - before.tx : 0;
 						if (!ct_live_ready) {
 							let rx_rate = int(drx / dt_dev + 0.5);
 							let tx_rate = int(dtx / dt_dev + 0.5);

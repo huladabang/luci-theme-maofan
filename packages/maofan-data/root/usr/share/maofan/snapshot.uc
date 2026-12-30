@@ -5,6 +5,7 @@ import { cursor } from 'uci';
 import { discover_wans, strip_vlan, read_wan_device_counters } from './wan.uc';
 import { collect_pon_status } from './pon.uc';
 import { query_wireless } from './wifi.uc';
+import { count_conntrack_ips, nlbw_totals } from './conntrack-accounting.uc';
 import { canon_ip } from './iputil.uc';
 
 const HISTORY_PATH = '/tmp/maofan-history.json';
@@ -691,24 +692,7 @@ if (type(ct_cache?.conn_by_ip) == 'object') {
 		while ((line = ct_file.read('line')) != null && length(line)) {
 			if (!has_hw_offload_flows && index(line, '[HW_OFFLOAD]') >= 0)
 				has_hw_offload_flows = true;
-			let si = index(line, 'src=');
-			if (si < 0)
-				continue;
-			let tail = substr(line, si + 4);
-			let sp1 = index(tail, ' ');
-			if (sp1 <= 0)
-				continue;
-			let k1 = substr(tail, 0, sp1);
-			let di = index(tail, 'dst=');
-			if (di > sp1) {
-				let dtail = substr(tail, di + 4);
-				let sp2 = index(dtail, ' ');
-				let k2 = sp2 > 0 ? substr(dtail, 0, sp2) : trim(dtail);
-				if (length(k1))
-					conn_by_ip[k1] = (conn_by_ip[k1] ?? 0) + 1;
-				if (length(k2) && k2 != k1)
-					conn_by_ip[k2] = (conn_by_ip[k2] ?? 0) + 1;
-			}
+			count_conntrack_ips(conn_by_ip, line);
 		}
 		ct_file.close();
 	}
@@ -815,20 +799,6 @@ for (let mac, client in online_map) {
 	});
 }
 
-// Guard against nlbwmon 32-bit counter wraparound on PPE/NSS hardware offload (#52)
-const U32_WRAP = 4294967296;
-function clean_u32(bytes, pkts) {
-	let b = +bytes || 0;
-	let p = +pkts || 0;
-	if (p >= U32_WRAP && b >= U32_WRAP && b < p * 40) {
-		let w = int(p / U32_WRAP);
-		b -= w * U32_WRAP;
-		if (b < 0)
-			b = b % U32_WRAP;
-	}
-	return b > 0 ? b : 0;
-}
-
 const ACCT_CACHE = '/tmp/maofan-acct-cache.json';
 let usage = null;
 let acct_stat = fs.stat(ACCT_CACHE);
@@ -844,21 +814,7 @@ if (usage == null) {
 			try { fs.unlink(acct_tmp); } catch (e) {}
 	}
 }
-let totals = {};
-if (type(usage?.columns) == 'array') {
-	let cols = {};
-	for (let i, k in usage.columns)
-		cols[k] = +i;
-	for (let row in usage.data ?? []) {
-		let mac = lc(row[cols.mac] ?? '');
-		if (!mac || mac == '00:00:00:00:00:00')
-			continue;
-		if (!totals[mac])
-			totals[mac] = { rx: 0, tx: 0 };
-		totals[mac].rx += clean_u32(+row[cols.rx_bytes] || 0, +row[cols.rx_pkts] || 0);
-		totals[mac].tx += clean_u32(+row[cols.tx_bytes] || 0, +row[cols.tx_pkts] || 0);
-	}
-}
+let totals = nlbw_totals(usage) ?? {};
 
 function read_str(path) {
 	let v = fs.readfile(path);

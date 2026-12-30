@@ -3,11 +3,13 @@ import * as fs from 'fs';
 import { connect } from 'ubus';
 import { cursor } from 'uci';
 import { collect_router_ips } from './wan.uc';
+import { parse_conntrack_line, conntrack_key } from './conntrack-accounting.uc';
 import { canon_ip, format_display_ip } from './iputil.uc';
 import {
 	WELL_KNOWN_IPS,
 	parse_rate_state_tsv,
 	serialize_rate_state_tsv,
+	rate_window,
 	compute_single_flow_rate,
 	create_graph_accumulator
 } from './connections-graph.uc';
@@ -344,9 +346,10 @@ if (want_graph) {
 			prev_state = parse_rate_state_tsv(raw_state);
 	} catch (e) {}
 
-	dt = (prev_state && mono != null) ? (mono - prev_state.mono) : null;
-	rate_ready = (dt != null && dt >= 0.4 && dt <= 15.0);
-	save_rate_state = (dt == null || dt >= 0.4);
+	let window = rate_window(prev_state, mono);
+	dt = window.dt;
+	rate_ready = window.rate_ready;
+	save_rate_state = window.save_state;
 	if (rate_ready) {
 		prev_flows = prev_state.flows;
 		prev_truncated = !!prev_state.truncated;
@@ -418,78 +421,20 @@ let ct_file = fs.open('/proc/net/nf_conntrack', 'r');
 if (ct_file != null) {
 	let line;
 	while ((line = ct_file.read('line')) != null && length(line)) {
-		let tline = trim(line);
-		if (!length(tline))
+		let flow = parse_conntrack_line(line, true);
+		if (!flow)
 			continue;
-		let tokens = [];
-		for (let p in split(tline, ' '))
-			if (length(p)) push(tokens, p);
-		if (length(tokens) < 6)
-			continue;
-
-		let proto = lc(tokens[2]);
-		let timeout = +tokens[4] || 0;
-		let raw_state = '';
-		let idx = 5;
-		if (proto == 'tcp' && idx < length(tokens) && index(tokens[idx], '=') < 0) {
-			raw_state = tokens[idx];
-			idx++;
-		}
-
-		let src_ip = null, dst_ip = null, src_port = null, dst_port = null;
-		let s2 = null, icmp_id = null;
-		let b1 = null, b2 = null, p1 = null, p2 = null;
-		let assured = false, unreplied = false, offload = false;
-
-		for (let i = idx; i < length(tokens); i++) {
-			let tok = tokens[i];
-			let c0 = substr(tok, 0, 1);
-			if (c0 != 's' && c0 != 'd' && c0 != 'b' && c0 != 'p' && c0 != 'i' && c0 != '[')
-				continue;
-			if (tok == '[ASSURED]') {
-				assured = true;
-				continue;
-			}
-			if (tok == '[UNREPLIED]') {
-				unreplied = true;
-				continue;
-			}
-			if (tok == '[OFFLOAD]' || tok == '[HW_OFFLOAD]') {
-				offload = true;
-				continue;
-			}
-			let eq = index(tok, '=');
-			if (eq <= 0)
-				continue;
-			let k = substr(tok, 0, eq);
-			let v = substr(tok, eq + 1);
-			if (k == 'src') {
-				if (src_ip == null) src_ip = v;
-				else if (s2 == null) s2 = v;
-			} else if (k == 'dst' && dst_ip == null) {
-				dst_ip = v;
-			} else if (k == 'sport' && src_port == null) {
-				src_port = +v;
-			} else if (k == 'dport' && dst_port == null) {
-				dst_port = +v;
-			} else if (k == 'id' && icmp_id == null) {
-				icmp_id = v;
-			} else if (k == 'bytes') {
-				if (b1 == null) b1 = (+v || 0);
-				else if (b2 == null) b2 = (+v || 0);
-			} else if (k == 'packets') {
-				if (p1 == null) p1 = (+v || 0);
-				else if (p2 == null) p2 = (+v || 0);
-			}
-		}
-
-		if (!src_ip || !dst_ip)
-			continue;
-
+		let proto = flow.proto, timeout = flow.timeout, raw_state = flow.state;
+		let src_ip = flow.src_ip, dst_ip = flow.dst_ip, s2 = flow.reply_src;
+		let src_port = flow.src_port, dst_port = flow.dst_port;
+		let b1 = flow.b1, b2 = flow.b2;
+		let assured = flow.assured, unreplied = flow.unreplied, offload = flow.offload;
 		let total_bytes = (b1 ?? 0) + (b2 ?? 0);
-		let total_pkts = (p1 ?? 0) + (p2 ?? 0);
+		let total_pkts = flow.packets;
 		if (b1 != null && b2 != null)
 			has_any_bytes = true;
+		else if (b1 != null || b2 != null)
+			cur_truncated = true;
 
 		summary.total++;
 		let grp = state_group(proto, raw_state, assured);
@@ -508,46 +453,22 @@ if (ct_file != null) {
 		let src_canon = fast_canon(src_ip);
 		let dst_canon = fast_canon(dst_ip);
 
-		let owner_raw = src_ip;
-		let dev = ip_map[src_canon];
-		let remote_canon = dst_canon;
-		let remote_raw = dst_ip;
-		let remote_port = dst_port;
-		let direction = 'out';
-		let tx_bytes = b1 ?? 0;
-		let rx_bytes = b2 ?? 0;
-
-		if (!dev && ip_map[dst_canon]) {
-			owner_raw = dst_ip;
-			dev = ip_map[dst_canon];
-			remote_canon = src_canon;
-			remote_raw = src_ip;
-			direction = 'in';
-			rx_bytes = b1 ?? 0;
-			tx_bytes = b2 ?? 0;
-		} else if (!dev && s2) {
-			let s2_canon = fast_canon(s2);
-			if (ip_map[s2_canon]) {
-				owner_raw = s2;
-				dev = ip_map[s2_canon];
-				remote_canon = src_canon;
-				remote_raw = src_ip;
-				direction = 'in';
-				rx_bytes = b1 ?? 0;
-				tx_bytes = b2 ?? 0;
-			}
-		}
-
+		// A DNAT reply starts at the actual LAN server. Keep the original
+		// public destination port for service labels and the wire addresses
+		// for list rows, but also match the server when filtering.
+		let translated = s2 && s2 != dst_ip ? fast_canon(s2) : null;
+		let sender = ip_map[src_canon];
+		let dev = sender ?? ip_map[dst_canon] ?? (translated ? ip_map[translated] : null);
 		let is_router = !dev && (router_ips[src_canon] || router_ips[dst_canon]);
-		if (is_router && !router_ips[src_canon] && router_ips[dst_canon]) {
-			remote_canon = src_canon;
-			remote_raw = src_ip;
-			direction = 'in';
-			rx_bytes = b1 ?? 0;
-			tx_bytes = b2 ?? 0;
-		}
+		let incoming = !sender && (dev || (is_router && !router_ips[src_canon] && router_ips[dst_canon]));
+		let direction = incoming ? 'in' : 'out';
+		let remote_canon = incoming ? src_canon : dst_canon;
+		let remote_raw = incoming ? src_ip : dst_ip;
+		let remote_port = dst_port;
+		let tx_bytes = (incoming ? b2 : b1) ?? 0;
+		let rx_bytes = (incoming ? b1 : b2) ?? 0;
 
-		let dev_ip = is_router ? (lan?.['ipv4-address']?.[0]?.address ?? fast_disp(owner_raw)) : (dev?.ip ?? fast_disp(owner_raw));
+		let dev_ip = is_router ? (lan?.['ipv4-address']?.[0]?.address ?? fast_disp(src_ip)) : (dev?.ip ?? fast_disp(src_ip));
 		let dev_key = is_router ? '__router__' : (dev ? dev.mac : dev_ip);
 		let dev_name = is_router ? '路由器自身' : (dev ? dev.name : dev_ip);
 		let dev_icon = is_router ? 'router' : (dev ? dev.icon : null);
@@ -557,7 +478,7 @@ if (ct_file != null) {
 
 		let fkey = null;
 		if (want_graph && b1 != null && b2 != null && (rx_bytes > 0 || tx_bytes > 0)) {
-			fkey = proto + '|' + src_canon + '|' + (src_port ?? icmp_id ?? '') + '|' + dst_canon + '|' + (dst_port ?? '');
+			fkey = conntrack_key(flow, src_canon, dst_canon);
 			if (save_rate_state) {
 				if (flow_count < 4096) {
 					current_flows[fkey] = [rx_bytes, tx_bytes];
@@ -595,7 +516,7 @@ if (ct_file != null) {
 				if (!is_router) continue;
 			} else if (
 				src_canon != filter_ip_canon &&
-				dst_canon != filter_ip_canon &&
+				dst_canon != filter_ip_canon && translated != filter_ip_canon &&
 				(!filter_mac || dev_mac != filter_mac)
 			) {
 				continue;
@@ -616,7 +537,7 @@ if (ct_file != null) {
 		let svc = remote_port != null ? guess_service(proto, remote_port) : null;
 		if (need_disp_now) {
 			let hay = lc(
-				dev_name + ' ' + src_disp + ':' + (src_port ?? '') + ' ' +
+				dev_name + ' ' + (translated ? fast_disp(s2) : '') + ' ' + src_disp + ':' + (src_port ?? '') + ' ' +
 				dst_disp + ':' + (dst_port ?? '') + ' ' + remote_disp + ':' + (remote_port ?? '') + ' ' +
 				proto + ' ' + (svc ?? '') + ' ' + (dev_mac ?? '') + ' ' + (hosts_map[remote_canon] ?? '') + ' ' + (WELL_KNOWN_IPS[remote_canon] ?? '')
 			);
