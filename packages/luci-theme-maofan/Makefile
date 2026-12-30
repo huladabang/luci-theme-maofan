@@ -3,10 +3,10 @@ PKG_NAME:=luci-theme-maofan
 PKG_VERSION:=1.3.6
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
-PKGARCH:=all
 include $(INCLUDE_DIR)/package.mk
 
 define Package/luci-theme-maofan
+  PKGARCH:=all
   SECTION:=luci
   CATEGORY:=LuCI
   TITLE:=Maofan theme
@@ -27,7 +27,7 @@ endef
 define Package/luci-theme-maofan/postinst
 #!/bin/sh
 [ -n "$$IPKG_INSTROOT" ] && exit 0
-/etc/uci-defaults/30-luci-theme-maofan
+[ ! -x /etc/uci-defaults/30-luci-theme-maofan ] || /etc/uci-defaults/30-luci-theme-maofan
 rm -f /tmp/luci-indexcache.*
 /etc/init.d/rpcd reload >/dev/null 2>&1 || true
 exit 0

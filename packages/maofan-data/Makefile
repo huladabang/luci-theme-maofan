@@ -3,10 +3,10 @@ PKG_NAME:=maofan-data
 PKG_VERSION:=1.3.6
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
-PKGARCH:=all
 include $(INCLUDE_DIR)/package.mk
 
 define Package/maofan-data
+  PKGARCH:=all
   SECTION:=luci
   CATEGORY:=LuCI
   TITLE:=MaoFan OpenWrt telemetry collector & backend
@@ -43,8 +43,10 @@ define Package/maofan-data/prerm
 #!/bin/sh
 [ -n "$$IPKG_INSTROOT" ] && exit 0
 /etc/init.d/maofan-collector stop >/dev/null 2>&1 || true
-/etc/init.d/maofan-collector disable >/dev/null 2>&1 || true
-rm -f /tmp/maofan-history.json /tmp/maofan-history.json.new
+if [ "$$1" != upgrade ] && [ "$$PKG_UPGRADE" != 1 ]; then
+  /etc/init.d/maofan-collector disable >/dev/null 2>&1 || true
+  rm -f /tmp/maofan-history.json /tmp/maofan-history.json.new
+fi
 exit 0
 endef
 
