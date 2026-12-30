@@ -230,6 +230,7 @@ let ct_live_interval = CT_LIVE_INTERVAL;
 let ct_last_poll_mono = -CT_LIVE_INTERVAL;
 let ct_live_prev_mono = null;
 let lan_ip_to_mac = {};
+let ct_complete_owners = null;
 let lan_self_ip = null;
 let lan_self_ips = {};
 let hw_port_offload_on = false;
@@ -884,6 +885,10 @@ function poll_conntrack_accounting(mono, now) {
 		return book_ledger_delta(mac, 'hw', hrx, htx, mono, tk);
 	};
 
+	// A previous complete dump can prove a flow is new only for an IP
+	// already assigned to the same client. A failed scan breaks that proof.
+	let previous_owners = ct_complete_owners;
+	ct_complete_owners = null;
 	if (!fs.access('/proc/net/nf_conntrack'))
 		return false;
 	if (!ct_enabled_tried) {
@@ -897,6 +902,9 @@ function poll_conntrack_accounting(mono, now) {
 		return false;
 
 	let is_warmup = !ct_live_initialized;
+	let complete = true;
+	if (ct_live_prev_mono == null || mono < ct_live_prev_mono || mono - ct_live_prev_mono > 60)
+		previous_owners = null;
 	let has_any_bytes = false;
 	let saw_hw_offload = false;
 	let step_deltas = {};
@@ -918,8 +926,10 @@ function poll_conntrack_accounting(mono, now) {
 		if (!saw_hw_offload && index(line, '[HW_OFFLOAD]') >= 0)
 			saw_hw_offload = true;
 		let flow = parse_conntrack_line(line, false);
-		if (!flow || flow.b1 == null || flow.b2 == null)
+		if (!flow || flow.b1 == null || flow.b2 == null) {
+			complete = false;
 			continue;
+		}
 		has_any_bytes = true;
 
 		let s1k = ct_canon(flow.src_ip);
@@ -943,10 +953,10 @@ function poll_conntrack_accounting(mono, now) {
 			continue;
 		}
 
-		// A newly resolved client can own an old flow. Only compare counters
-		// observed for the same device, even if a lease or DNAT rule changed.
+		let client_ip = m1 ? s1k : (m2 ? d1k : s2k);
 		let fkey = mac + '|' + conntrack_key(flow, s1k, d1k);
-		let delta = sample_conntrack_flow(ct_flow_baselines, fkey, rx, tx, mono);
+		let delta = sample_conntrack_flow(ct_flow_baselines, fkey, rx, tx, mono,
+			previous_owners, client_ip, mac);
 		let drx = delta[0], dtx = delta[1];
 
 		if (!ct_totals[mac])
@@ -958,11 +968,15 @@ function poll_conntrack_accounting(mono, now) {
 		step_deltas[mac][0] += drx;
 		step_deltas[mac][1] += dtx;
 	}
+	complete = complete && !ct_file.error();
 	ct_file.close();
 	prune_conntrack_flows(ct_flow_baselines, mono);
 	let acct_now = trim(fs.readfile('/proc/sys/net/netfilter/nf_conntrack_acct') ?? '');
 	let ok = has_any_bytes || acct_now == '1';
 	if (ok) {
+		// The roster refresh replaces this map rather than mutating it.
+		if (complete)
+			ct_complete_owners = lan_ip_to_mac;
 		if (mono != null && (mono - hw_port_last_scan_mono) >= 15) {
 			hw_port_last_scan_mono = mono;
 			hw_port_offload_on = saw_hw_offload || is_hw_offload_configured();

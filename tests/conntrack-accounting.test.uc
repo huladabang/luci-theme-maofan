@@ -43,6 +43,22 @@ assert(length(keys(baselines)) == 4097 && baselines.active != null,
 expect_delta(sample_conntrack_flow(baselines, 'missing-4099', prior_rx, prior_tx, 212),
 	0, 0, 'a reappearance after cache eviction establishes a new baseline');
 
+let client_ip = '10.0.0.2', owners = { '10.0.0.2': 'a' };
+expect_delta(sample_conntrack_flow(baselines, 'udp-once', 504, 79, 214, owners, client_ip, 'a'),
+	504, 79, 'a one-sample flow on a stable client includes the first bytes');
+expect_delta(sample_conntrack_flow(baselines, 'udp-once', 504, 79, 217, owners, client_ip, 'a'),
+	0, 0, 'a repeated sample cannot book the same datagram twice');
+expect_delta(sample_conntrack_flow(baselines, 'udp-once', 12, 110, 220, owners, client_ip, 'a'),
+	0, 31, 'a reset is not a new flow and leaves the other direction intact');
+expect_delta(sample_conntrack_flow(baselines, 'udp-once', 1300, 1100, 223, owners, client_ip, 'b'),
+	0, 0, 'a lease change starts a fresh baseline even with a cached tuple');
+expect_delta(sample_conntrack_flow(baselines, 'late-hint', 1800000000, 700, 224, {}, client_ip, 'a'),
+	0, 0, 'a complete dump before address discovery does not establish ownership');
+expect_delta(sample_conntrack_flow(baselines, 'incomplete', 604, 25, 225, null, client_ip, 'a'),
+	0, 0, 'after an incomplete dump an unseen flow might have been missed');
+expect_delta(sample_conntrack_flow(baselines, 'incomplete', 654, 58, 228, owners, client_ip, 'a'),
+	50, 33, 'normal deltas resume on the next complete sample');
+
 // A late DHCP hint does not prove the connection just started.
 expect_delta(sample_conntrack_flow(baselines, 'late', 1800000000, 700, 214),
 	0, 0, 'even a counter below 2 GiB may be old');

@@ -3,11 +3,17 @@
 const MISSING_FLOW_TTL = 120;
 const MAX_MISSING_FLOWS = 4096;
 
-export function sample_conntrack_flow(baselines, key, rx, tx, mono) {
+export function sample_conntrack_flow(baselines, key, rx, tx, mono, previous_owners, ip, mac) {
 	let prior = baselines[key];
 	baselines[key] = [rx, tx, mono];
 
-	if (!prior || mono < prior[2] || mono - prior[2] >= MISSING_FLOW_TTL)
+	// Late address discovery and a lease changing hands can reveal old
+	// counters. A genuinely new flow may only appear in this one sample.
+	if (previous_owners && previous_owners[ip] != mac)
+		return [0, 0];
+	if (!prior)
+		return previous_owners ? [rx, tx] : [0, 0];
+	if (mono < prior[2] || mono - prior[2] >= MISSING_FLOW_TTL)
 		return [0, 0];
 
 	return [
