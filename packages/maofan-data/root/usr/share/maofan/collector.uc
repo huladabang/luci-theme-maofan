@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import { connect } from 'ubus';
 import { cursor } from 'uci';
-import { parse_conntrack_line, conntrack_key, sample_conntrack_flow, prune_conntrack_flows, nlbw_totals } from './conntrack-accounting.uc';
+import { parse_conntrack_line, conntrack_key, sample_conntrack_flow, prune_conntrack_flows, conntrack_poll_gap, nlbw_totals } from './conntrack-accounting.uc';
 import { discover_wans, sample_wan_counters, read_wan_device_counters } from './wan.uc';
 import { query_wireless } from './wifi.uc';
 import { canon_ip } from './iputil.uc';
@@ -1432,8 +1432,8 @@ while (running) {
 	// to keep idle CPU low on routers with thousands of flows (#51), while WAN rates stay 3s.
 	if (mono != null) {
 		let ct_cnt = read_num('/proc/sys/net/netfilter/nf_conntrack_count') ?? 0;
-		let ct_gap = ct_cnt > 3000 ? 15 : (ct_cnt > 800 ? 12 : (ct_cnt > 300 ? 9 : CT_LIVE_INTERVAL));
-		ct_live_interval = ct_gap;
+		let ct_gap = conntrack_poll_gap(ct_cnt, interval, !nlbw_available);
+		ct_live_interval = max(ct_gap, interval);
 		if ((mono - ct_last_poll_mono) >= ct_gap) {
 			if (!length(keys(lan_ip_to_mac)))
 				poll_known_clients(now);

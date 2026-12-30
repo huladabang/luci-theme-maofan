@@ -22,6 +22,13 @@ export function sample_conntrack_flow(baselines, key, rx, tx, mono, previous_own
 	];
 };
 
+// Large tables are sampled less often to keep CPU low. A TCP entry closed by
+// RST lives only 10 s, so stay below that when no nlbwmon ledger covers it.
+export function conntrack_poll_gap(count, tick, sole_source) {
+	let gap = count > 3000 ? 15 : (count > 800 ? 12 : (count > 300 ? 9 : 3));
+	return sole_source ? min(gap, int(9 / tick) * tick) : gap;
+};
+
 export function prune_conntrack_flows(baselines, mono) {
 	let missing_count = 0;
 	for (let key, baseline in baselines) {

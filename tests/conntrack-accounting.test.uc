@@ -1,7 +1,7 @@
 'use strict';
 
 import {
-	sample_conntrack_flow, prune_conntrack_flows,
+	sample_conntrack_flow, prune_conntrack_flows, conntrack_poll_gap,
 	parse_conntrack_line, conntrack_key, count_conntrack_ips, nlbw_totals
 } from '../packages/maofan-data/root/usr/share/maofan/conntrack-accounting.uc';
 
@@ -110,5 +110,12 @@ let totals = nlbw_totals({
 assert(length(keys(totals)) == 1 && totals['aa:00:00:00:00:01'].rx == 27 &&
 	totals['aa:00:00:00:00:01'].tx == 300, 'nlbwmon MAC aggregation and 32-bit wrap correction');
 assert(nlbw_totals(null) == null, 'unavailable nlbwmon is distinct from an empty traffic table');
+
+assert(conntrack_poll_gap(100, 3, true) == 3 && conntrack_poll_gap(1000, 3, true) == 9 &&
+	conntrack_poll_gap(5000, 3, true) == 9, 'conntrack-only sampling stays below the 10 s RST lifetime');
+assert(conntrack_poll_gap(1000, 5, true) == 5 && conntrack_poll_gap(1000, 4, true) == 8,
+	'the gap is a multiple of the collector tick');
+assert(conntrack_poll_gap(1000, 3, false) == 12 && conntrack_poll_gap(5000, 3, false) == 15,
+	'nlbwmon systems keep the CPU-saving throttle');
 
 print('conntrack accounting tests passed\n');
