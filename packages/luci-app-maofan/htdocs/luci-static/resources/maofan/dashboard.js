@@ -1620,6 +1620,21 @@ function mount(root, api) {
 		msgEl.style.display = 'none';
 		msgEl.setAttribute('role', 'status');
 
+		var backupLimit = 256 * 1024;
+
+		function backupJSON(data) {
+			if (!data || data.schema !== 'maofan-backup-v1')
+				throw Error('缺少备份版本或版本不受支持（需要 maofan-backup-v1）');
+			if (!Array.isArray(data.devices) &&
+				(!data.settings || typeof data.settings !== 'object' || Array.isArray(data.settings)))
+				throw Error('JSON 缺少 devices 或 settings 字段');
+			var json = JSON.stringify(data);
+			// config_import carries JSON as a string, so count its escaped UTF-8 bytes.
+			if (new Blob([JSON.stringify({ payload: json })]).size > backupLimit)
+				throw Error('备份数据超出导入请求上限（256 KiB）');
+			return json;
+		}
+
 		exportBtn.onclick = async function() {
 			if (!api.configExport) {
 				setMsg('当前后端暂不支持导出', true);
@@ -1631,12 +1646,12 @@ function mount(root, api) {
 				if (!res || !res.ok)
 					throw Error((res && res.error) || '导出失败');
 				var payload = {
-					schema: res.schema || 'maofan-backup-v1',
+					schema: res.schema,
 					exported_at: res.exported_at || Math.floor(Date.now() / 1000),
 					settings: res.settings || {},
 					devices: res.devices || []
 				};
-				var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+				var blob = new Blob([backupJSON(payload)], { type: 'application/json' });
 				var url = URL.createObjectURL(blob);
 				var a = document.createElement('a');
 				var dt = new Date();
@@ -1665,8 +1680,8 @@ function mount(root, api) {
 			var file = importInput.files && importInput.files[0];
 			if (!file || saving || importing)
 				return;
-			if (file.size > 65536) {
-				setMsg('备份文件过大（上限 64 KB）', true);
+			if (file.size > backupLimit) {
+				setMsg('备份文件过大（上限 256 KiB）', true);
 				return;
 			}
 			if (!api.configImport) {
@@ -1680,12 +1695,11 @@ function mount(root, api) {
 			setMsg('', false);
 			try {
 				var parsed = JSON.parse(await file.text());
-				if (!parsed || (!Array.isArray(parsed.devices) &&
-					(!parsed.settings || typeof parsed.settings !== 'object' || Array.isArray(parsed.settings))))
-					throw Error('JSON 缺少 devices 或 settings 字段');
-				var res = await api.configImport(JSON.stringify(parsed));
+				var res = await api.configImport(backupJSON(parsed));
 				if (!res || !res.ok)
 					throw Error((res && res.error) || '导入失败');
+				if (Array.isArray(parsed.devices) && res.imported_devices !== parsed.devices.length)
+					throw Error('只恢复了 ' + (res.imported_devices || 0) + ' / ' + parsed.devices.length + ' 条设备记录，请检查后端版本');
 				settingsEpoch++;
 				needHistory = true;
 				schedule(120);
