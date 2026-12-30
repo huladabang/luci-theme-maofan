@@ -94,11 +94,23 @@ function run_cmd(cmd) {
 		return { rc: -1, out: '无法启动系统命令' };
 	let out = p.read('all') ?? '';
 	let rc = p.close();
-	return { rc: rc ?? 0, out: trim(out) };
+	return { rc: rc ?? -1, out: trim(out) };
 }
 
 function has_device_gateway() {
 	return !!(fs.access(DG_CONFIG_PATH) && fs.access(DG_SYNC_PATH, 'x'));
+}
+
+// A secondary router can run dnsmasq for DNS alone. Keep static-only
+// pools (dynamicdhcp=0) and non-default network names working.
+function has_local_dhcp(cfg) {
+	let enabled = false;
+	cfg.foreach('dhcp', 'dhcp', (s) => {
+		if (s.interface && !match(lc(s.ignore || '0'), /^(1|on|true|yes)$/) &&
+		    s.dhcpv4 != 'disabled')
+			enabled = true;
+	});
+	return enabled && run_cmd('/etc/init.d/dnsmasq running').rc == 0;
 }
 
 function get_lan_ip(cfg) {
@@ -205,8 +217,25 @@ function restore_file(path, content) {
 	if (type(content) == 'string') {
 		try {
 			fs.writefile(path, content);
+			return fs.readfile(path) == content;
 		} catch (e) {}
 	}
+	return false;
+}
+
+function reload_dhcp(backup_dhcp, backup_dg) {
+	let res = run_cmd('/etc/init.d/dnsmasq reload');
+	if (res.rc == 0)
+		return;
+
+	let restored = restore_file(DHCP_CONFIG_PATH, backup_dhcp);
+	if (backup_dg != null) {
+		let synced = restore_file(DG_CONFIG_PATH, backup_dg) && run_cmd(DG_SYNC_PATH).rc == 0;
+		restored = restored && synced;
+	}
+	restored = restored && run_cmd('/etc/init.d/dnsmasq reload').rc == 0;
+	respond({ ok: false, error: (res.out || '重载 dnsmasq 失败') +
+		(restored ? '，已恢复原配置' : '，未能确认原配置恢复，请检查 DHCP 服务') });
 }
 
 let req = null;
@@ -224,6 +253,7 @@ if (type(req) != 'object' || !valid_mac(req.mac))
 const mac = lc(trim(req.mac));
 const dg_avail = has_device_gateway();
 let cfg = cursor();
+const dhcp_enabled = has_local_dhcp(cfg);
 
 if (MODE_ARG == 'get') {
 	let lan_ip = get_lan_ip(cfg);
@@ -300,6 +330,7 @@ if (MODE_ARG == 'get') {
 		ok: true,
 		mode: dg_avail ? 'device-gateway' : 'dhcp',
 		dg_enabled,
+		dhcp_enabled,
 		lan_ip,
 		presets,
 		binding
@@ -307,6 +338,9 @@ if (MODE_ARG == 'get') {
 }
 
 // MODE_ARG == 'save'
+if (!dhcp_enabled)
+	respond({ ok: false, error: '本机未启用 DHCPv4 或 dnsmasq 未运行，请在负责分配地址的路由器上设置静态 IP' });
+
 const action = (req.action == 'delete') ? 'delete' : 'save';
 
 if (action == 'delete') {
@@ -363,9 +397,8 @@ if (action == 'delete') {
 			respond({ ok: false, error: res.out || '同步指定网关规则失败，已恢复原配置' });
 		}
 	}
-	if (removed_native_dhcp) {
-		run_cmd('/etc/init.d/dnsmasq reload');
-	}
+	if (removed_native_dhcp)
+		reload_dhcp(backup_dhcp, removed_dg ? backup_dg : null);
 
 	respond({
 		ok: true,
@@ -494,16 +527,8 @@ if (dg_avail) {
 			restore_file(DHCP_CONFIG_PATH, backup_dhcp);
 		respond({ ok: false, error: res.out || '同步规则失败，已保留原配置' });
 	}
-	if (touched_dhcp) {
-		let reload_res = run_cmd('/etc/init.d/dnsmasq reload');
-		if (reload_res.rc != 0) {
-			restore_file(DG_CONFIG_PATH, backup_dg);
-			restore_file(DHCP_CONFIG_PATH, backup_dhcp);
-			run_cmd(DG_SYNC_PATH);
-			run_cmd('/etc/init.d/dnsmasq reload');
-			respond({ ok: false, error: reload_res.out || '重载 dnsmasq 失败，已恢复原配置' });
-		}
-	}
+	if (touched_dhcp)
+		reload_dhcp(backup_dhcp, backup_dg);
 
 	respond({
 		ok: true,
@@ -541,12 +566,7 @@ if (!cfg.commit('dhcp')) {
 	respond({ ok: false, error: '写入 DHCP 配置失败' });
 }
 
-let reload_res = run_cmd('/etc/init.d/dnsmasq reload');
-if (reload_res.rc != 0) {
-	restore_file(DHCP_CONFIG_PATH, backup_dhcp);
-	run_cmd('/etc/init.d/dnsmasq reload');
-	respond({ ok: false, error: reload_res.out || '重载 dnsmasq 失败，已恢复原配置' });
-}
+reload_dhcp(backup_dhcp, null);
 
 respond({
 	ok: true,
