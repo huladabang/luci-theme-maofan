@@ -113,6 +113,9 @@ function validate_settings(st) {
 	if ('brand_title' in st && (type(st.brand_title) != 'string' ||
 	    match(st.brand_title, /[[:cntrl:]<>]/) || st.brand_title != utf8_truncate(st.brand_title, 48)))
 		reject('备份中的品牌标题无效或超过 48 个字符');
+	if ('rate_device' in st && (type(st.rate_device) != 'string' ||
+	    !match(st.rate_device, /^[A-Za-z0-9_.:-]{0,32}$/) || st.rate_device in ['.', '..']))
+		reject('备份中的共享速率接口无效');
 	if ('wan' in st) {
 		if (type(st.wan) != 'string')
 			reject('备份中的监控接口无效');
@@ -139,6 +142,7 @@ function read_settings() {
 	let update_check = (cfg.get('maofan', 'main', 'update_check') ?? '1') != '0';
 	return {
 		wan: length(wan) ? wan : 'auto',
+		rate_device: cfg.get('maofan', 'main', 'rate_device') ?? '',
 		nav_layout: nav_layout == 'top' ? 'top' : 'side',
 		temp_layout: temp_layout == 'stack' ? 'stack' : 'grid',
 		brand_title,
@@ -214,14 +218,15 @@ if (action == 'import') {
 		let prev = read_settings();
 		wan_changed = ('wan' in st && st.wan != prev.wan);
 		need_collector_restart = wan_changed ||
+			('rate_device' in st && st.rate_device != prev.rate_device) ||
 			('wallpaper_mode' in st && st.wallpaper_mode != prev.wallpaper_mode);
 		if (!cfg.get('maofan', 'main') && !cfg.set('maofan', 'main', 'main'))
 			reject('无法创建主题设置');
-		for (let field in ['wan', 'nav_layout', 'temp_layout', 'brand_title', 'wallpaper_mode', 'update_check']) {
+		for (let field in ['wan', 'rate_device', 'nav_layout', 'temp_layout', 'brand_title', 'wallpaper_mode', 'update_check']) {
 			if (!(field in st))
 				continue;
 			let value = field == 'update_check' ? (st[field] ? '1' : '0') : st[field];
-			if (field == 'brand_title' && !length(value))
+			if (field in ['brand_title', 'rate_device'] && !length(value))
 				cfg.delete('maofan', 'main', field);
 			else if (!cfg.set('maofan', 'main', field, value))
 				reject('无法写入主题设置 ' + field);
