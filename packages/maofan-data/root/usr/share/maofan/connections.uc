@@ -548,8 +548,11 @@ if (ct_file != null) {
 		matched++;
 
 		if (want_graph) {
-			let rx_bps = 0, tx_bps = 0;
-			if (rate_ready && fkey) {
+			let rx_bps = null, tx_bps = null;
+			// Missing counters or an omitted baseline do not mean idle traffic.
+			if (rate_ready && b1 != null && b2 != null && !fkey) {
+				rx_bps = tx_bps = 0;
+			} else if (rate_ready && fkey && (!prev_truncated || prev_flows[fkey])) {
 				let r = compute_single_flow_rate(fkey, rx_bytes, tx_bytes, prev_flows, prev_truncated, dt);
 				rx_bps = r[0];
 				tx_bps = r[1];

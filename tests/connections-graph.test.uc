@@ -191,6 +191,26 @@ assert_eq(merged_g.edges[0].status, 'downloading', 'active rx edge status');
 assert_eq(merged_g.edges[0].offload, 1, 'offload count preserved');
 assert_eq(merged_g.meta.hidden_noise, 1, 'multicast noise excluded');
 
+// Incomplete samples must not look like a measured zero. Count only
+// flows in the graph's effective scope, not filtered multicast noise.
+let unknown = mk_flow({});
+unknown.rx_bps = unknown.tx_bps = null;
+let unknown_g = build_connections_graph([unknown], { has_bytes: true, rate_ready: true });
+assert_eq(unknown_g.meta.rate_missing, 1, 'missing baseline reported');
+assert_eq(unknown_g.meta.rate_samples, 0, 'no valid rate samples');
+assert_eq(unknown_g.edges[0].bps, null, 'unknown edge rate is not zero');
+assert_eq(unknown_g.nodes.left[0].rx_bps, null, 'unknown client rate');
+assert_eq(unknown_g.nodes.right[0].tx_bps, null, 'unknown target rate');
+let partly_known = build_connections_graph([
+	unknown, mk_flow({rx_bps: 1234}), mk_flow({remote_canon: '224.0.0.251'})
+], { has_bytes: true, rate_ready: true });
+assert_eq(partly_known.meta.rate_missing, 1, 'partial rates reported');
+assert_eq(partly_known.meta.rate_samples, 1, 'excluded traffic does not enter coverage counts');
+assert_eq(partly_known.edges[0].bps, 1234, 'retain the known part of a mixed edge');
+let idle_g = build_connections_graph([mk_flow({})], { has_bytes: true, rate_ready: true });
+assert_eq(idle_g.edges[0].bps, 0, 'observed idle is still zero');
+assert_eq(idle_g.meta.rate_missing, 0, 'observed idle is a valid sample');
+
 let split_g = build_connections_graph([
 	mk_flow({ remote_canon: '1.1.1.1', remote_disp: '1.1.1.1', remote_port: 443, proto: 'tcp', svc: 'HTTPS' }),
 	mk_flow({ remote_canon: '1.1.1.1', remote_disp: '1.1.1.1', remote_port: 80, proto: 'tcp', svc: 'HTTP' })

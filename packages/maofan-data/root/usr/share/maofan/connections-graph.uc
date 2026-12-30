@@ -355,6 +355,7 @@ function create_graph_accumulator(opts) {
 	let max_targets = +(opts.max_targets ?? (single_device ? 22 : 18));
 
 	let hidden_noise = 0;
+	let rate_samples = 0, rate_missing = 0;
 	let has_external = false;
 	let has_offload = false;
 	let left_map = {};
@@ -413,9 +414,6 @@ function create_graph_accumulator(opts) {
 		else if (f.proto == 'udp') ln.udp++;
 		if (f.state_group == 'established') ln.established++;
 		ln.bytes += (f.bytes ?? 0);
-		ln.rx_bps += (f.rx_bps ?? 0);
-		ln.tx_bps += (f.tx_bps ?? 0);
-		ln.bps = ln.rx_bps + ln.tx_bps;
 		ln.targets_set[tkey] = true;
 
 		let rn = right_map[tkey];
@@ -462,9 +460,6 @@ function create_graph_accumulator(opts) {
 		}
 		if (f.direction == 'in') rn.inbound++;
 		rn.bytes += (f.bytes ?? 0);
-		rn.rx_bps += (f.rx_bps ?? 0);
-		rn.tx_bps += (f.tx_bps ?? 0);
-		rn.bps = rn.rx_bps + rn.tx_bps;
 		rn.devices_set[f.dev_key] = true;
 		record_service(rn.services_map, f.proto, f.remote_port, f.svc);
 
@@ -512,10 +507,21 @@ function create_graph_accumulator(opts) {
 		ed.bytes += (f.bytes ?? 0);
 		ed.rx_bytes += (f.rx_bytes ?? 0);
 		ed.tx_bytes += (f.tx_bytes ?? 0);
-		ed.rx_bps += (f.rx_bps ?? 0);
-		ed.tx_bps += (f.tx_bps ?? 0);
-		ed.bps = ed.rx_bps + ed.tx_bps;
 		record_service(ed.services_map, f.proto, f.remote_port, f.svc);
+
+		// Count coverage after scope filtering. Keep measured zeroes, and
+		// only emit a numeric rate for aggregates with at least one sample.
+		if (f.rx_bps == null || f.tx_bps == null) {
+			rate_missing++;
+			return;
+		}
+		rate_samples++;
+		for (let item in [ln, rn, ed]) {
+			item.sampled = true;
+			item.rx_bps += f.rx_bps;
+			item.tx_bps += f.tx_bps;
+			item.bps = item.rx_bps + item.tx_bps;
+		}
 	}
 
 	function add(f) {
@@ -625,9 +631,9 @@ function create_graph_accumulator(opts) {
 				tcp: ln.tcp,
 				udp: ln.udp,
 				bytes: ln.bytes,
-				rx_bps: round_num(ln.rx_bps),
-				tx_bps: round_num(ln.tx_bps),
-				bps: round_num(ln.bps),
+				rx_bps: ln.sampled ? round_num(ln.rx_bps) : null,
+				tx_bps: ln.sampled ? round_num(ln.tx_bps) : null,
+				bps: ln.sampled ? round_num(ln.bps) : null,
 				targets: length(keys(ln.targets_set))
 			});
 		}
@@ -645,9 +651,9 @@ function create_graph_accumulator(opts) {
 				tcp: rn.tcp,
 				udp: rn.udp,
 				bytes: rn.bytes,
-				rx_bps: round_num(rn.rx_bps),
-				tx_bps: round_num(rn.tx_bps),
-				bps: round_num(rn.bps),
+				rx_bps: rn.sampled ? round_num(rn.rx_bps) : null,
+				tx_bps: rn.sampled ? round_num(rn.tx_bps) : null,
+				bps: rn.sampled ? round_num(rn.bps) : null,
 				devices: length(keys(rn.devices_set)),
 				services: top_services(rn.services_map, 3),
 				offload: rn.offload,
@@ -687,9 +693,9 @@ function create_graph_accumulator(opts) {
 				bytes: ed.bytes,
 				rx_bytes: ed.rx_bytes,
 				tx_bytes: ed.tx_bytes,
-				rx_bps: round_num(ed.rx_bps),
-				tx_bps: round_num(ed.tx_bps),
-				bps: round_num(ed.bps),
+				rx_bps: ed.sampled ? round_num(ed.rx_bps) : null,
+				tx_bps: ed.sampled ? round_num(ed.tx_bps) : null,
+				bps: ed.sampled ? round_num(ed.bps) : null,
 				services: top_services(ed.services_map, 3)
 			});
 		}
@@ -707,6 +713,8 @@ function create_graph_accumulator(opts) {
 				weight,
 				has_bytes,
 				rate_ready,
+				rate_samples,
+				rate_missing,
 				has_rate,
 				has_offload,
 				total_devices: length(all_left),
