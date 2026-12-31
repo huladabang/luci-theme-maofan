@@ -138,6 +138,18 @@ let d_stale = compute_flow_deltas(cur1, { mono: 100.0, truncated: false, flows: 
 assert_eq(d_stale.rate_ready, false, 'stale >15s not ready');
 assert_eq(d_stale.save_state, true, 'stale saves fresh baseline');
 
+let incomplete = parse_rate_state_tsv('100.000\t0\na\t1000\t40\nb\tbad\t50\nc\t\t80\nd\t99\t1');
+assert_true(incomplete.truncated, 'damaged snapshot cannot identify genuinely new flows');
+assert_eq(length(keys(incomplete.flows)), 1, 'ignore bad, missing and torn counters');
+let partial = compute_flow_deltas({ a: [1100, 60], b: [10000, 500] }, incomplete, 102.0);
+assert_num(partial.rates.a[0], 50, 'valid part of a damaged snapshot remains useful');
+assert_num(partial.rates.b[0], 0, 'bad baseline does not count a lifetime total as a two-second delta');
+assert_eq(parse_rate_state_tsv('100.000\tx\n'), null, 'reject an unrecognizable completeness flag');
+assert_eq(compute_flow_deltas(cur1, { mono: 100.0 }, 102.0).rate_ready, false, 'missing flow table is not a complete empty table');
+let backwards = compute_flow_deltas(cur1, { mono: 100.0, flows: cur1 }, 1.0);
+assert_eq(backwards.rate_ready, false, 'monotonic clock moved backwards');
+assert_eq(backwards.save_state, true, 'discard future timestamp instead of waiting for the old uptime');
+
 // 5. Graph builder & accumulator
 function mk_flow(over) {
 	return {
@@ -178,6 +190,26 @@ assert_eq(merged_g.edges[0].count, 3, 'merged edge count');
 assert_eq(merged_g.edges[0].status, 'downloading', 'active rx edge status');
 assert_eq(merged_g.edges[0].offload, 1, 'offload count preserved');
 assert_eq(merged_g.meta.hidden_noise, 1, 'multicast noise excluded');
+
+// Incomplete samples must not look like a measured zero. Count only
+// flows in the graph's effective scope, not filtered multicast noise.
+let unknown = mk_flow({});
+unknown.rx_bps = unknown.tx_bps = null;
+let unknown_g = build_connections_graph([unknown], { has_bytes: true, rate_ready: true });
+assert_eq(unknown_g.meta.rate_missing, 1, 'missing baseline reported');
+assert_eq(unknown_g.meta.rate_samples, 0, 'no valid rate samples');
+assert_eq(unknown_g.edges[0].bps, null, 'unknown edge rate is not zero');
+assert_eq(unknown_g.nodes.left[0].rx_bps, null, 'unknown client rate');
+assert_eq(unknown_g.nodes.right[0].tx_bps, null, 'unknown target rate');
+let partly_known = build_connections_graph([
+	unknown, mk_flow({rx_bps: 1234}), mk_flow({remote_canon: '224.0.0.251'})
+], { has_bytes: true, rate_ready: true });
+assert_eq(partly_known.meta.rate_missing, 1, 'partial rates reported');
+assert_eq(partly_known.meta.rate_samples, 1, 'excluded traffic does not enter coverage counts');
+assert_eq(partly_known.edges[0].bps, 1234, 'retain the known part of a mixed edge');
+let idle_g = build_connections_graph([mk_flow({})], { has_bytes: true, rate_ready: true });
+assert_eq(idle_g.edges[0].bps, 0, 'observed idle is still zero');
+assert_eq(idle_g.meta.rate_missing, 0, 'observed idle is a valid sample');
 
 let split_g = build_connections_graph([
 	mk_flow({ remote_canon: '1.1.1.1', remote_disp: '1.1.1.1', remote_port: 443, proto: 'tcp', svc: 'HTTPS' }),

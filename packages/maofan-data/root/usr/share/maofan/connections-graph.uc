@@ -226,21 +226,24 @@ function parse_rate_state_tsv(raw) {
 	if (!length(lines))
 		return null;
 	let hdr = split(trim(lines[0]), '\t');
-	if (length(hdr) < 2)
+	if (length(hdr) != 2 || (hdr[1] != '0' && hdr[1] != '1'))
 		return null;
 	let mono = +hdr[0];
 	if (mono != mono || mono <= 0)
 		return null;
-	let truncated = (hdr[1] == '1');
+	// A torn write can end on a syntactically valid but incomplete number.
+	let truncated = (hdr[1] == '1' || substr(raw, -1) != '\n');
 	let flows = {};
-	for (let i = 1; i < length(lines); i++) {
+	for (let i = 1; i < length(lines) - 1; i++) {
 		let line = lines[i];
-		if (!length(line))
-			continue;
 		let cols = split(line, '\t');
-		if (length(cols) < 3)
+		let rx = +cols[1], tx = +cols[2];
+		if (length(cols) != 3 || !length(cols[0]) || !length(cols[1]) || !length(cols[2]) ||
+		    type(rx) != 'int' || type(tx) != 'int' || rx < 0 || tx < 0) {
+			truncated = true;
 			continue;
-		flows[cols[0]] = [+cols[1] || 0, +cols[2] || 0];
+		}
+		flows[cols[0]] = [rx, tx];
 	}
 	return { mono, truncated, flows };
 }
@@ -265,7 +268,9 @@ function compute_single_flow_rate(fkey, rx, tx, prev_flows, prev_truncated, dt) 
 	if (pf) {
 		drx = r >= pf[0] ? (r - pf[0]) : r;
 		dtx = t >= pf[1] ? (t - pf[1]) : t;
-	} else if (!prev_truncated) {
+	} else if (prev_flows && !prev_truncated) {
+		// Only a complete previous dump distinguishes a new flow from
+		// an existing flow that was omitted because the cache was full.
 		drx = r;
 		dtx = t;
 	}
@@ -273,33 +278,24 @@ function compute_single_flow_rate(fkey, rx, tx, prev_flows, prev_truncated, dt) 
 	return [drx / dt, dtx / dt];
 }
 
-function compute_flow_deltas(current_flows, prev_state, mono) {
-	let dt = (prev_state && type(prev_state.mono) != 'null' && mono != null)
-		? (mono - prev_state.mono)
-		: null;
-
-	if (dt == null || dt < 0.4 || dt > 15.0) {
-		return {
-			rate_ready: false,
-			dt,
-			rates: {},
-			save_state: (dt == null || dt >= 0.4)
-		};
-	}
-
-	let rates = {};
-	let prev_flows = (prev_state && type(prev_state.flows) == 'object') ? prev_state.flows : {};
-	let prev_truncated = !!(prev_state && prev_state.truncated);
-
-	for (let fkey, pair in current_flows)
-		rates[fkey] = compute_single_flow_rate(fkey, pair[0], pair[1], prev_flows, prev_truncated, dt);
-
+function rate_window(prev_state, mono) {
+	let dt = (prev_state?.mono != null && type(prev_state.flows) == 'object' && mono != null)
+		? (mono - prev_state.mono) : null;
 	return {
-		rate_ready: true,
 		dt,
-		rates,
-		save_state: true
+		rate_ready: dt != null && dt >= 0.4 && dt <= 15.0,
+		save_state: dt == null || dt < 0 || dt >= 0.4
 	};
+}
+
+function compute_flow_deltas(current_flows, prev_state, mono) {
+	let window = rate_window(prev_state, mono);
+	window.rates = {};
+	if (window.rate_ready) {
+		for (let fkey, pair in current_flows)
+			window.rates[fkey] = compute_single_flow_rate(fkey, pair[0], pair[1], prev_state.flows, prev_state.truncated, window.dt);
+	}
+	return window;
 }
 
 function record_service(svc_map, proto, port, label) {
@@ -359,6 +355,7 @@ function create_graph_accumulator(opts) {
 	let max_targets = +(opts.max_targets ?? (single_device ? 22 : 18));
 
 	let hidden_noise = 0;
+	let rate_samples = 0, rate_missing = 0;
 	let has_external = false;
 	let has_offload = false;
 	let left_map = {};
@@ -417,9 +414,6 @@ function create_graph_accumulator(opts) {
 		else if (f.proto == 'udp') ln.udp++;
 		if (f.state_group == 'established') ln.established++;
 		ln.bytes += (f.bytes ?? 0);
-		ln.rx_bps += (f.rx_bps ?? 0);
-		ln.tx_bps += (f.tx_bps ?? 0);
-		ln.bps = ln.rx_bps + ln.tx_bps;
 		ln.targets_set[tkey] = true;
 
 		let rn = right_map[tkey];
@@ -466,9 +460,6 @@ function create_graph_accumulator(opts) {
 		}
 		if (f.direction == 'in') rn.inbound++;
 		rn.bytes += (f.bytes ?? 0);
-		rn.rx_bps += (f.rx_bps ?? 0);
-		rn.tx_bps += (f.tx_bps ?? 0);
-		rn.bps = rn.rx_bps + rn.tx_bps;
 		rn.devices_set[f.dev_key] = true;
 		record_service(rn.services_map, f.proto, f.remote_port, f.svc);
 
@@ -516,10 +507,21 @@ function create_graph_accumulator(opts) {
 		ed.bytes += (f.bytes ?? 0);
 		ed.rx_bytes += (f.rx_bytes ?? 0);
 		ed.tx_bytes += (f.tx_bytes ?? 0);
-		ed.rx_bps += (f.rx_bps ?? 0);
-		ed.tx_bps += (f.tx_bps ?? 0);
-		ed.bps = ed.rx_bps + ed.tx_bps;
 		record_service(ed.services_map, f.proto, f.remote_port, f.svc);
+
+		// Count coverage after scope filtering. Keep measured zeroes, and
+		// only emit a numeric rate for aggregates with at least one sample.
+		if (f.rx_bps == null || f.tx_bps == null) {
+			rate_missing++;
+			return;
+		}
+		rate_samples++;
+		for (let item in [ln, rn, ed]) {
+			item.sampled = true;
+			item.rx_bps += f.rx_bps;
+			item.tx_bps += f.tx_bps;
+			item.bps = item.rx_bps + item.tx_bps;
+		}
 	}
 
 	function add(f) {
@@ -629,9 +631,9 @@ function create_graph_accumulator(opts) {
 				tcp: ln.tcp,
 				udp: ln.udp,
 				bytes: ln.bytes,
-				rx_bps: round_num(ln.rx_bps),
-				tx_bps: round_num(ln.tx_bps),
-				bps: round_num(ln.bps),
+				rx_bps: ln.sampled ? round_num(ln.rx_bps) : null,
+				tx_bps: ln.sampled ? round_num(ln.tx_bps) : null,
+				bps: ln.sampled ? round_num(ln.bps) : null,
 				targets: length(keys(ln.targets_set))
 			});
 		}
@@ -649,9 +651,9 @@ function create_graph_accumulator(opts) {
 				tcp: rn.tcp,
 				udp: rn.udp,
 				bytes: rn.bytes,
-				rx_bps: round_num(rn.rx_bps),
-				tx_bps: round_num(rn.tx_bps),
-				bps: round_num(rn.bps),
+				rx_bps: rn.sampled ? round_num(rn.rx_bps) : null,
+				tx_bps: rn.sampled ? round_num(rn.tx_bps) : null,
+				bps: rn.sampled ? round_num(rn.bps) : null,
 				devices: length(keys(rn.devices_set)),
 				services: top_services(rn.services_map, 3),
 				offload: rn.offload,
@@ -691,9 +693,9 @@ function create_graph_accumulator(opts) {
 				bytes: ed.bytes,
 				rx_bytes: ed.rx_bytes,
 				tx_bytes: ed.tx_bytes,
-				rx_bps: round_num(ed.rx_bps),
-				tx_bps: round_num(ed.tx_bps),
-				bps: round_num(ed.bps),
+				rx_bps: ed.sampled ? round_num(ed.rx_bps) : null,
+				tx_bps: ed.sampled ? round_num(ed.tx_bps) : null,
+				bps: ed.sampled ? round_num(ed.bps) : null,
 				services: top_services(ed.services_map, 3)
 			});
 		}
@@ -711,6 +713,8 @@ function create_graph_accumulator(opts) {
 				weight,
 				has_bytes,
 				rate_ready,
+				rate_samples,
+				rate_missing,
 				has_rate,
 				has_offload,
 				total_devices: length(all_left),
@@ -747,6 +751,7 @@ export {
 	resolve_target_label,
 	parse_rate_state_tsv,
 	serialize_rate_state_tsv,
+	rate_window,
 	compute_single_flow_rate,
 	compute_flow_deltas,
 	create_graph_accumulator,

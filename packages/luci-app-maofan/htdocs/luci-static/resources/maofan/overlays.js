@@ -1668,7 +1668,11 @@ function createConnectionsModal(hostRoot, api, helpers) {
 			if (m.has_bytes && !m.rate_ready)
 				gNote += ' · 正在采集首轮速率…';
 			else if (!m.has_bytes)
-				gNote += ' · 内核未开启字节统计，按连接数展示';
+				gNote += ' · 无流量样本，按连接数显示';
+			else if (m.rate_missing > 0)
+				gNote += m.rate_samples > 0
+					? ' · ' + m.rate_missing + ' 条连接速率未知'
+					: ' · 本轮速率样本不足';
 			setText(footerNote, statusNote + ' · ' + gNote);
 			return;
 		}
