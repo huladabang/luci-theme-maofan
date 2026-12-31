@@ -5,6 +5,14 @@
 /* Self-contained LuCI menu renderer for MaoFan theme (no dependency on luci-theme-bootstrap) */
 return baseclass.extend({
 	__init__: function() {
+		// Invalidate only LuCI's menu entry. Table and plugin preferences share this store.
+		try {
+			var version = '1.3.6';
+			if (sessionStorage.getItem('maofan-menu-ver') !== version && ui.menu.flushCache) {
+				ui.menu.flushCache();
+				sessionStorage.setItem('maofan-menu-ver', version);
+			}
+		} catch (e) {}
 		ui.menu.load().then(L.bind(this.render, this));
 	},
 

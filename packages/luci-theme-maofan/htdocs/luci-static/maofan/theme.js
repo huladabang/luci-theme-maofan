@@ -1,15 +1,6 @@
 (function() {
 	'use strict';
 
-	// Clear stale LuCI sessionStorage menu cache when theme version changes
-	var THEME_VER = '1.3.6';
-	try {
-		if (localStorage.getItem('maofan-menu-ver') !== THEME_VER) {
-			sessionStorage.removeItem('luci-session-store');
-			localStorage.setItem('maofan-menu-ver', THEME_VER);
-		}
-	} catch (e) {}
-
 	var root = document.documentElement;
 	var modeWrap = document.getElementById('mf-theme-toggle');
 	var collapseBtn = document.getElementById('mf-sidebar-toggle');
@@ -126,8 +117,9 @@
 			}
 			var handled = !window.dispatchEvent(ev);
 			if (!handled) {
-				var homeUrl = settingsTrigger.getAttribute('data-home-url') || '/cgi-bin/luci/admin/dashboard';
-				window.location.href = homeUrl + '#settings';
+				var homeUrl = settingsTrigger.getAttribute('data-home-url');
+				if (homeUrl)
+					window.location.href = homeUrl + '#settings';
 			}
 		});
 	}
