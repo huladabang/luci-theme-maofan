@@ -29,6 +29,19 @@
 
 ---
 
+## OpenWrt 25.12 的原生 APK
+
+在带有 APK 的 Release 里，主题、数据服务和仪表盘分别打包为三个通用包。只换外观可以单独安装 `luci-theme-maofan`。需要首页统计时再装 `maofan-data` 和 `luci-app-maofan`。安装前在只含本次下载文件的目录中，用同一 Release 的 `SHA256SUMS.txt` 核对文件。第三方包没有 OpenWrt 官方签名，以下命令使用本地包。
+
+```sh
+# 仅主题
+apk add --allow-untrusted ./luci-theme-maofan-*.apk
+# 选装仪表盘与数据服务
+apk add --allow-untrusted ./maofan-data-*.apk ./luci-app-maofan-*.apk
+```
+
+在 LuCI 的系统设置中选择 MaoFan 即可。更新用相同的命令安装新版，卸载用 `apk del luci-app-maofan maofan-data luci-theme-maofan`，仅装主题时只需指定主题包。原生包通过 apk 管理，和下方旧版脚本安装方式分开使用。STUN 探测与专用副屏有独立的架构要求，未打进这三个通用包。
+
 ## 一键安装 / 升级（推荐）
 
 在路由器 SSH 中直接执行**一行命令**即可自动检测最新版、校验 SHA256、补齐缺失依赖、安装三件套并启用 MaoFan 主题（已安装旧版时自动无痛升级，**保留原有配置**）：

@@ -3,10 +3,10 @@ PKG_NAME:=luci-app-maofan
 PKG_VERSION:=1.3.6
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
-PKGARCH:=all
 include $(INCLUDE_DIR)/package.mk
 
 define Package/luci-app-maofan
+  PKGARCH:=all
   SECTION:=luci
   CATEGORY:=LuCI
   TITLE:=Maofan app
