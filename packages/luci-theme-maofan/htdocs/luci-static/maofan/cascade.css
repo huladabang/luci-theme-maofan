@@ -544,9 +544,22 @@ body > footer .mf-footer-theme {
 	}
 	html[data-sidebar="collapsed"]:not([data-nav="top"]) .mf-nav-label,
 	html[data-sidebar="collapsed"]:not([data-nav="top"]) .mf-nav-chevron,
-	html[data-sidebar="collapsed"]:not([data-nav="top"]) header #topmenu .dropdown-menu,
-	html[data-sidebar="collapsed"]:not([data-nav="top"]) header #indicators {
+	html[data-sidebar="collapsed"]:not([data-nav="top"]) header #topmenu .dropdown-menu {
 		display: none !important;
+	}
+	/* Keep LuCI's clickable pending changes label usable in the 68px rail. */
+	html[data-sidebar="collapsed"]:not([data-nav="top"]) header #indicators {
+		margin-inline: -6px;
+		overflow-y: auto;
+	}
+	html[data-sidebar="collapsed"]:not([data-nav="top"]) header #indicators [data-indicator] {
+		box-sizing: border-box;
+		max-width: 100%;
+		padding: 4px 2px;
+		border-radius: 8px;
+		text-align: center;
+		white-space: normal;
+		overflow-wrap: anywhere;
 	}
 	html[data-sidebar="collapsed"]:not([data-nav="top"]) .mf-sidebar-foot {
 		flex-direction: column;
@@ -1000,12 +1013,10 @@ ul.cbi-tabmenu > li.cbi-tab > a {
 	border-bottom: 0;
 }
 
-/* #128: OpenWrt 24.10+/25.12 LuCI tables render a real Name column while still placing
- * .named on headers and data-title on rows. Hide legacy bootstrap.css ::before cells
- * so desktop headers stay column-aligned with data cells. */
-.cbi-section-table-titles.named::before,
-.cbi-section-table-descr.named::before,
-.cbi-section-table-row[data-title]::before {
+/* #128: LuCI 25.12 supplies a real Name cell. Older forms still need
+ * bootstrap.css to render the name from data-title. */
+.cbi-section-table-titles.named:not([data-title])::before,
+.cbi-section-table-row[data-title]:has(> .td.cbi-section-table-titles)::before {
 	content: none;
 	display: none;
 }
@@ -1917,12 +1928,14 @@ html[data-darkmode="true"] .ifacebox .ifacebox-head[style] {
 	#maincontent .table .tr:not(.table-titles):not(.cbi-section-table-titles):not(.cbi-section-table-descr):last-child {
 		border-bottom: 0;
 	}
-	#maincontent .table .tr.cbi-section-table-row[data-title]:not(:has(> .td[data-title]))::before {
-		content: attr(data-title);
+	#maincontent .table .tr.cbi-section-table-row[data-title]:not(:has(> .td.cbi-section-table-titles))::before,
+	#maincontent .table .tr.cbi-section-table-row[data-title] > td.td.cbi-section-table-titles {
 		display: block;
 		flex: 1 1 100%;
 		width: 100%;
 		padding: 0 4px 6px;
+		box-sizing: border-box;
+		overflow-wrap: anywhere;
 		font-size: 14px;
 		font-weight: 700;
 		color: var(--mf-ink);
