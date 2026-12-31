@@ -2068,7 +2068,7 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 		add(el('div', 'mf-dr-id-row'), [
 			bigIconBox,
 			add(el('div', 'mf-dr-id-main'), [
-				add(el('div', 'mf-dr-name-row'), [nameEl, editBtn, statusBadge]),
+				add(el('div', 'mf-dr-name-row'), [nameEl, api.writable && editBtn, statusBadge]),
 				add(el('div', 'mf-dr-sub-row'), [accessBadge, durationBadge])
 			])
 		]),
@@ -2213,7 +2213,7 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 	// Inline Static IP (& optional device-gateway) Assignment Panel
 	var staticStatusBadge = el('span', 'mf-badge-sm muted', '动态分配');
 	var staticExtLink = el('a', 'mf-dr-static-link', 'DHCP 设置 ›');
-	staticExtLink.href = api.dhcpUrl || '/cgi-bin/luci/admin/network/dhcp';
+	staticExtLink.style.display = 'none';
 
 	var staticHead = add(el('div', 'mf-dr-static-head'), [
 		add(el('div', 'mf-dr-static-title'), [
@@ -2348,11 +2348,7 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 	]);
 	staticIpBtn.type = 'button';
 	staticIpBtn.onclick = function() {
-		if (api.staticIpGet && api.staticIpSave) {
-			toggleStaticPanel(!staticOpen);
-		} else {
-			location.href = api.dhcpUrl || '/cgi-bin/luci/admin/network/dhcp';
-		}
+		toggleStaticPanel(!staticOpen);
 	};
 
 	var footer = add(el('div', 'mf-drawer-foot'), [viewConnsBtn, staticIpBtn]);
@@ -2427,13 +2423,11 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 		staticStatusBadge.className = 'mf-badge-sm ' + (b.bound ? 'ok' : 'muted');
 		setText(staticStatusBadge, b.bound ? '已绑定' : '动态分配');
 
-		if (isDg) {
-			staticExtLink.href = api.deviceGatewayUrl || '/cgi-bin/luci/admin/network/device-gateway';
-			setText(staticExtLink, '指定网关 ›');
-		} else {
-			staticExtLink.href = api.dhcpUrl || '/cgi-bin/luci/admin/network/dhcp';
-			setText(staticExtLink, 'DHCP 设置 ›');
-		}
+		var url = isDg ? api.deviceGatewayUrl : api.dhcpUrl;
+		staticExtLink.style.display = url ? '' : 'none';
+		if (url)
+			staticExtLink.href = url;
+		setText(staticExtLink, isDg ? '指定网关 ›' : 'DHCP 设置 ›');
 
 		var defaultIp = b.ip || (looksLikeIpv4(c.ip) ? c.ip : '');
 		staticIpInput.value = defaultIp;
@@ -2482,8 +2476,13 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 			staticDnsCustomRow.style.display = 'none';
 		}
 
-		unbindStaticBtn.style.display = b.bound ? '' : 'none';
-		if (hasLegacyBadName) {
+		var writable = api.writable && info.dhcp_enabled !== false;
+		staticFormBody.querySelectorAll('input,select').forEach(function(field) { field.disabled = !writable; });
+		saveStaticBtn.style.display = writable ? '' : 'none';
+		unbindStaticBtn.style.display = writable && b.bound ? '' : 'none';
+		if (info.dhcp_enabled === false) {
+			showStaticMsg('本机未启用 DHCPv4 或 dnsmasq 未运行，请在负责分配地址的路由器上设置静态 IP。', 'warn');
+		} else if (hasLegacyBadName) {
 			showStaticMsg('当前已保存的主机名包含非法的中文或特殊字符，可能导致 dnsmasq 异常，请修改为英文字母/数字/短横线或清空后重新保存。', 'warn');
 		} else if (isDg && info.dg_enabled === false) {
 			showStaticMsg('「指定网关」插件当前处于全局停用状态，保存前请先前往指定网关页面启用。', 'warn');
@@ -2495,6 +2494,8 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 			return;
 		var targetMac = currentData.client.mac;
 		staticLoading = true;
+		staticInfo = null;
+		staticExtLink.style.display = 'none';
 		staticLoadingEl.style.display = '';
 		staticFormBody.style.display = 'none';
 		staticActions.style.display = 'none';
@@ -2535,7 +2536,7 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 	}
 
 	async function saveStaticIp(action) {
-		if (!currentData || staticSaving)
+		if (!currentData || staticSaving || !api.writable || !staticInfo || staticInfo.dhcp_enabled === false)
 			return;
 		var isDelete = action === 'delete';
 		var ipVal = staticIpInput.value.trim();
@@ -2624,7 +2625,7 @@ function createDeviceDrawer(hostRoot, api, helpers, callbacks) {
 	});
 
 	async function saveDeviceCustomization() {
-		if (!currentData || saving)
+		if (!currentData || saving || !api.writable)
 			return;
 		saving = true;
 		saveEditBtn.disabled = true;

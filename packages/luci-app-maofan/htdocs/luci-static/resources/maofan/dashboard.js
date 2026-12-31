@@ -1274,7 +1274,7 @@ function mount(root, api) {
 				if (!info)
 					return;
 				currentInfo = info;
-				var canOnline = !!(api.upgradeStart && api.upgradeStatus);
+				var canOnline = !!(api.writable && api.upgradeStart && api.upgradeStatus);
 				mirrorRow.style.display = canOnline ? '' : 'none';
 				upgBtn.style.display = canOnline ? '' : 'none';
 				if (!upgrading) {
@@ -1610,9 +1610,9 @@ function mount(root, api) {
 				backupInfoBtn
 			]),
 			exportBtn,
-			el('span', 'mf-set-sep', '·'),
-			importBtn,
-			importInput,
+			api.writable && el('span', 'mf-set-sep', '·'),
+			api.writable && importBtn,
+			api.writable && importInput,
 			backupPop
 		]);
 
@@ -1785,7 +1785,7 @@ function mount(root, api) {
 		saveBtn.type = 'button';
 		var foot = add(el('div', 'mf-upd-foot mf-set-foot'), [
 			footMeta,
-			add(el('div', 'mf-set-foot-actions'), [cancelBtn, saveBtn])
+			add(el('div', 'mf-set-foot-actions'), [cancelBtn, api.writable && saveBtn])
 		]);
 
 		checkUpdBtn.onclick = async function() {
@@ -1908,7 +1908,7 @@ function mount(root, api) {
 				scSleepSelect.value = (['0', '60', '300', '600', '1800'].indexOf(sl) >= 0) ? sl : '0';
 				scQrCheck.checked = sc.wifi_qr !== false;
 				syncScreenControlsState();
-			} else if (sc && sc.supported && !sc.installed) {
+			} else if (api.writable && sc && sc.supported && !sc.installed) {
 				scBox.style.display = 'none';
 				scInstallWrap.style.display = '';
 				scInstallBtn.disabled = scInstalling;
@@ -2000,7 +2000,9 @@ function mount(root, api) {
 		return {
 			open: function() {
 				populateForm((latest && latest.settings) || {});
-				saveBtn.disabled = saving || importing;
+				if (!api.writable)
+					body.querySelectorAll('input,select').forEach(function(field) { field.disabled = true; });
+				saveBtn.disabled = !api.writable || saving || importing;
 				setBackupPop(false);
 				setMsg('', false);
 				openState = true;
@@ -2108,7 +2110,9 @@ function mount(root, api) {
 
 	async function triggerNat() {
 		try {
-			await api.nat();
+			var res = await api.nat();
+			if (!res || !res.started)
+				throw Error((res && res.reason) || '检测未启动');
 			errorText = '';
 			schedule(300);
 		} catch (e) {
@@ -2136,15 +2140,18 @@ function mount(root, api) {
 		};
 		var topLeft = add(el('div', 'mf-top-left'), [modelEl, updatePill]);
 		var rebootBtn = button('重启路由器', async function() {
+			rebootBtn.disabled = true;
 			try {
 				await api.reboot();
 			} catch (e) {
 				errorText = '重启失败：' + (e.message || e);
 				if (latest)
 					updateView(latest);
+			} finally {
+				rebootBtn.disabled = false;
 			}
 		}, 'mf-btn mf-primary mf-reboot-btn', 'reboot');
-		var top = add(el('div', 'mf-top'), [topLeft, rebootBtn]);
+		var top = add(el('div', 'mf-top'), [topLeft, api.reboot && rebootBtn]);
 
 		// Status banner
 		var statusDot = el('span', 'mf-pulse-dot');
@@ -2222,7 +2229,7 @@ function mount(root, api) {
 		var natHead = add(el('div', 'mf-kpi-head'), [
 			icon('nat', 'mf-kpi-ico'),
 			natTitleEl,
-			natBtn
+			api.nat && natBtn
 		]);
 		var natBadge = el('span', 'mf-badge muted', '尚未检测');
 		var natValWrap = add(el('div', 'mf-kpi-val mf-kpi-badge-wrap'), [natBadge]);
@@ -2555,30 +2562,33 @@ function mount(root, api) {
 		// Wireless Summary Card (auto falls back to Quick Links on wired/x86 routers)
 		var urls = api.urls || {};
 		var wifiCard = el('section', 'mf-card mf-wifi-card');
-		var wifiManageLink = el('a', 'mf-card-link', '管理 ›');
-		wifiManageLink.href = urls.wireless || '/cgi-bin/luci/admin/network/wireless';
+		var wifiManageLink = urls.wireless && el('a', 'mf-card-link', '管理 ›');
+		if (wifiManageLink)
+			wifiManageLink.href = urls.wireless;
 		var wifiCardHead = cardHeader('wifi', '无线网络', 'mf-down', wifiManageLink);
 		var wifiListEl = el('div', 'mf-wifi-list');
 		add(wifiCard, [wifiCardHead, wifiListEl]);
 
 		var quickCard = el('section', 'mf-card mf-quick-card');
-		var quickGrid = add(el('div', 'mf-quick-grid'), [
-			add(el('a', 'mf-quick-item'), [icon('wired', 'mf-ico'), el('span', '', '网络接口')]),
-			add(el('a', 'mf-quick-item'), [icon('alert', 'mf-ico'), el('span', '', '防火墙')]),
-			add(el('a', 'mf-quick-item'), [icon('clock', 'mf-ico'), el('span', '', '系统日志')]),
-			add(el('a', 'mf-quick-item'), [icon('disk', 'mf-ico'), el('span', '', '软件包')])
-		]);
-		quickGrid.children[0].href = urls.network || '/cgi-bin/luci/admin/network/network';
-		quickGrid.children[1].href = urls.firewall || '/cgi-bin/luci/admin/network/firewall';
-		quickGrid.children[2].href = urls.syslog || '/cgi-bin/luci/admin/status/syslog';
-		quickGrid.children[3].href = urls.software || '/cgi-bin/luci/admin/system/package-manager';
+		var quickGrid = el('div', 'mf-quick-grid');
+		function addShortcut(url, glyph, label) {
+			if (!url)
+				return;
+			var link = add(el('a', 'mf-quick-item'), [icon(glyph, 'mf-ico'), el('span', '', label)]);
+			link.href = url;
+			quickGrid.appendChild(link);
+		}
+		addShortcut(urls.network, 'wired', '网络接口');
+		addShortcut(urls.firewall, 'alert', '防火墙');
+		addShortcut(urls.syslog, 'clock', '系统日志');
+		addShortcut(urls.software, 'disk', '软件包');
 		add(quickCard, [cardHeader('devices', '常用入口', ''), quickGrid]);
 		quickCard.style.display = 'none';
 
 		var rightBottomCol = add(el('div', 'mf-col-right-bottom'), [
 			hwCard,
 			wifiCard,
-			quickCard
+			quickGrid.childElementCount && quickCard
 		]);
 
 		var rowMid = add(el('div', 'mf-row-mid'), [

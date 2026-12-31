@@ -76,51 +76,91 @@ var upgradeStatus = rpc.declare({
 var nat = rpc.declare({
 	object: 'maofan',
 	method: 'nat_start',
+	reject: true,
 	expect: {}
+});
+
+var canCall = rpc.declare({
+	object: 'session',
+	method: 'access',
+	params: ['scope', 'object', 'function'],
+	expect: { access: false }
+});
+
+var pendingChanges = rpc.declare({
+	object: 'uci',
+	method: 'changes',
+	reject: true,
+	expect: { changes: {} }
 });
 
 var reboot = rpc.declare({
 	object: 'system',
 	method: 'reboot',
-	expect: {}
+	reject: true
 });
 
-function hasMenuPath(tree, path) {
-	if (!tree || typeof tree !== 'object' || !path)
-		return false;
-	var parts = String(path).split('/');
+function menuNode(tree, path) {
+	var parts = path.split('/');
 	var node = tree;
 	for (var i = 0; i < parts.length; i++) {
-		if (!node || !node.children || !node.children[parts[i]])
-			return false;
-		node = node.children[parts[i]];
+		node = node && node.children && node.children[parts[i]];
+		if (!node || !node.satisfied)
+			return null;
 	}
-	return true;
+	return node;
 }
 
-function resolveMenuUrl(tree, candidates, fallback) {
-	var picked = fallback;
-	if (tree && Array.isArray(candidates)) {
-		for (var i = 0; i < candidates.length; i++) {
-			if (hasMenuPath(tree, candidates[i])) {
-				picked = candidates[i];
-				break;
-			}
+function resolveMenuUrl(tree, candidates) {
+	var path = candidates.find(function(p) { return menuNode(tree, p); });
+	return path ? L.url(path) : null;
+}
+
+async function confirmReboot() {
+	var changes = await pendingChanges();
+	var confirmed = await new Promise(function(resolve) {
+		function answer(ok) {
+			ui.hideModal();
+			resolve(ok);
 		}
-	}
-	return (typeof L !== 'undefined' && L.url) ? L.url(picked) : ('/cgi-bin/luci/' + picked);
+		ui.showModal('重启路由器', [
+			Object.keys(changes).length
+				? E('p', { 'class': 'alert-message warning' }, _('Warning: There are unsaved changes that will get lost on reboot!'))
+				: '',
+			E('p', {}, '重启期间网络会暂时断开，确定继续吗？'),
+			E('div', { 'class': 'right' }, [
+				E('button', { 'class': 'btn', 'click': function() { answer(false); } }, '取消'),
+				E('button', { 'class': 'btn cbi-button-negative', 'click': function() { answer(true); } }, '确定重启')
+			])
+		]);
+	});
+	if (!confirmed)
+		return false;
+
+	var res = await reboot();
+	var code = typeof res === 'number' ? res : res && res.result;
+	if (code !== 0)
+		throw Error(_('The reboot command failed with code %d').format(code));
+	ui.awaitReconnect();
+	return true;
 }
 
 return view.extend({
 	load: function() {
-		if (ui && ui.menu && typeof ui.menu.load === 'function') {
-			return ui.menu.load().catch(function() { return null; });
-		}
-		return Promise.resolve(null);
+		// NAT and reboot have separate ACLs. The RPC transport supplies the
+		// current session, so neither decision depends on the dashboard write bit.
+		return Promise.all([
+			L.resolveDefault(ui.menu.load(), null),
+			L.resolveDefault(canCall('ubus', 'maofan', 'nat_start'), false),
+			L.resolveDefault(canCall('ubus', 'system', 'reboot'), false)
+		]);
 	},
-	render: function(menuTree) {
+	render: function(data) {
+		var menuTree = data[0];
+		var rebootNode = menuNode(menuTree, 'admin/system/reboot');
 		var root = E('div', { 'id': 'maofan-root' });
 		dashboard.mount(root, {
+			writable: !!L.hasViewPermission(),
 			snapshot: function(includeHistory) {
 				return snapshot(!!includeHistory);
 			},
@@ -181,14 +221,14 @@ return view.extend({
 			configImport: function(payload) {
 				return configImport(typeof payload === 'string' ? payload : JSON.stringify(payload || {}));
 			},
-			dhcpUrl: resolveMenuUrl(menuTree, ['admin/network/dhcp'], 'admin/network/dhcp'),
-			deviceGatewayUrl: resolveMenuUrl(menuTree, ['admin/network/device-gateway'], 'admin/network/device-gateway'),
+			dhcpUrl: resolveMenuUrl(menuTree, ['admin/network/dhcp']),
+			deviceGatewayUrl: resolveMenuUrl(menuTree, ['admin/network/device-gateway']),
 			urls: {
-				wireless: resolveMenuUrl(menuTree, ['admin/network/wireless'], 'admin/network/wireless'),
-				network: resolveMenuUrl(menuTree, ['admin/network/network'], 'admin/network/network'),
-				firewall: resolveMenuUrl(menuTree, ['admin/network/firewall'], 'admin/network/firewall'),
-				syslog: resolveMenuUrl(menuTree, ['admin/status/logs/syslog', 'admin/status/logs', 'admin/status/syslog'], 'admin/status/syslog'),
-				software: resolveMenuUrl(menuTree, ['admin/system/package-manager', 'admin/system/opkg'], 'admin/system/package-manager')
+				wireless: resolveMenuUrl(menuTree, ['admin/network/wireless']),
+				network: resolveMenuUrl(menuTree, ['admin/network/network']),
+				firewall: resolveMenuUrl(menuTree, ['admin/network/firewall']),
+				syslog: resolveMenuUrl(menuTree, ['admin/status/logs/syslog', 'admin/status/logs', 'admin/status/syslog']),
+				software: resolveMenuUrl(menuTree, ['admin/system/package-manager', 'admin/system/opkg'])
 			},
 			upgradeStart: function(opts) {
 				opts = opts || {};
@@ -201,33 +241,8 @@ return view.extend({
 			upgradeStatus: function() {
 				return upgradeStatus();
 			},
-			nat: nat,
-			reboot: function() {
-				return new Promise(function(resolve, reject) {
-					ui.showModal('重启路由器', [
-						E('p', {}, '重启期间网络会暂时断开，确定继续吗？'),
-						E('div', { 'class': 'right' }, [
-							E('button', {
-								'class': 'btn',
-								'click': function() {
-									ui.hideModal();
-									resolve(false);
-								}
-							}, '取消'),
-							E('button', {
-								'class': 'btn cbi-button-negative',
-								'click': function() {
-									ui.hideModal();
-									reboot().then(function() {
-										ui.awaitReconnect();
-										resolve(true);
-									}, reject);
-								}
-							}, '确定重启')
-						])
-					]);
-				});
-			}
+			nat: data[1] ? nat : null,
+			reboot: data[2] && rebootNode && !rebootNode.readonly ? confirmReboot : null
 		});
 		return root;
 	},
