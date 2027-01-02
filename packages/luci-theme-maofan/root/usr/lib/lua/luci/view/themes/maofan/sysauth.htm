@@ -1,0 +1,208 @@
+<%#
+	Standalone MaoFan login page for legacy Lua LuCI.
+-%>
+<%
+	local util = require "luci.util"
+	local http = require "luci.http"
+	local disp = require "luci.dispatcher"
+	local uci = require "luci.model.uci".cursor()
+	local version = require "luci.version"
+	local board_ok, board = pcall(util.ubus, "system", "board")
+	local boardinfo = board_ok and type(board) == "table" and board or {}
+
+	local brand_title = uci:get("maofan", "main", "brand_title")
+	if not brand_title or brand_title:match("^%s*$") then
+		brand_title = version.distname or "OpenWrt"
+	end
+	local hostname = striptags(boardinfo.hostname or "OpenWrt")
+	local model = striptags(boardinfo.model or "")
+	local action = http.getenv("REQUEST_URI") or ""
+	local gradient = math.random(4) - 1
+
+	local node_ok, admin_tree = pcall(disp.node, "admin")
+	local function child(node, name)
+		return node_ok and node and node.nodes and node.nodes[name] or nil
+	end
+	local function route_url(...)
+		if type(disp.build_url) == "function" then
+			local built, target = pcall(disp.build_url, ...)
+			if built then
+				return target
+			end
+		elseif type(url) == "function" then
+			return url(...)
+		end
+	end
+
+	local context = disp.context or {}
+	local path_parts = context.path
+	if not path_parts or #path_parts == 0 then
+		path_parts = context.requestpath or {}
+	end
+	local request_path = table.concat(path_parts, "/")
+	local is_landing = request_path == "" or request_path == "admin" or request_path == "admin/quickstart"
+	local overview = child(child(admin_tree, "maofan"), "overview")
+
+	if is_landing and overview then
+		action = route_url("admin", "maofan", "overview") or action
+	elseif is_landing and child(admin_tree, "dashboard") then
+		action = route_url("admin", "dashboard") or action
+	end
+
+	-- Auth cookies and redirects remain handled by LuCI's native login dispatcher.
+	http.prepare_content("text/html")
+-%>
+<!DOCTYPE html>
+<html lang="<%=luci.i18n.context.lang%>">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+		<title><%=pcdata(striptags(brand_title))%> - 登录</title>
+		<link rel="icon" href="<%=media%>/cat-logo.svg" type="image/svg+xml">
+		<script>
+			(function() {
+				try {
+					var mode = localStorage.getItem('maofan-mode') || 'auto';
+					var dark = mode === 'dark' || (mode === 'auto' &&
+						window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+					document.documentElement.setAttribute('data-darkmode', String(!!dark));
+				} catch (e) {}
+			})();
+		</script>
+		<link rel="stylesheet" href="<%=media%>/login.css?v=1.3.6-2">
+	</head>
+	<body class="mf-login-body" data-gradient="<%=gradient%>">
+		<div class="mf-login-bg" aria-hidden="true">
+			<div class="mf-login-gradient"></div>
+			<div class="mf-login-orb orb-1"></div>
+			<div class="mf-login-orb orb-2"></div>
+			<div class="mf-login-scrim"></div>
+		</div>
+
+		<main class="mf-login-stage">
+			<section class="mf-login-card" aria-label="路由器管理登录">
+				<header class="mf-login-head">
+					<div class="mf-login-brand">
+						<div class="mf-login-wordmark" title="<%=pcdata(brand_title)%> · 猫点饭主题">
+							<span class="mf-login-brand-name"><%=pcdata(striptags(brand_title))%></span>
+							<span class="mf-login-pill" aria-hidden="true">
+								<img class="mf-login-cat" src="<%=media%>/cat-logo.svg" alt="">
+							</span>
+						</div>
+						<% if model ~= "" then %>
+						<div class="mf-login-model"><%=pcdata(model)%></div>
+						<% end %>
+					</div>
+					<div id="mf-login-mode" class="mf-mode-switch" role="group" aria-label="深浅模式切换">
+						<button type="button" class="mf-mode-btn" data-mode="light" title="浅色模式" aria-label="浅色模式">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+						</button>
+						<button type="button" class="mf-mode-btn" data-mode="dark" title="深色模式" aria-label="深色模式">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+						</button>
+					</div>
+				</header>
+
+				<% if fuser then %>
+				<div class="mf-login-error" role="alert">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2.5 19.5h19L12 3zM12 9.5v4.5M12 17h.01"></path></svg>
+					<span>用户名或密码错误，请重试。</span>
+				</div>
+				<% end %>
+
+				<form class="mf-login-form" method="post" action="<%=pcdata(action)%>" autocomplete="on">
+					<div class="mf-field">
+						<label class="mf-field-label" for="luci_username">用户名</label>
+						<div class="mf-input-box">
+							<svg class="mf-input-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg>
+							<input id="luci_username" class="mf-input" type="text" name="luci_username" value="<%=pcdata(duser or "")%>" autocomplete="username" placeholder="root" required>
+						</div>
+					</div>
+
+					<div class="mf-field">
+						<label class="mf-field-label" for="luci_password">密码</label>
+						<div class="mf-input-box">
+							<svg class="mf-input-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+							<input id="luci_password" class="mf-input" type="password" name="luci_password" autocomplete="current-password" placeholder="请输入管理密码" required>
+							<button type="button" id="mf-pwd-toggle" class="mf-pwd-toggle" aria-label="显示或隐藏密码" title="显示密码">
+								<svg class="ico-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+								<svg class="ico-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2.5 2.5 0 0 0 3.4 3.4M6.5 6.8C4 8.5 2 12 2 12s3.8 6.5 10 6.5c1.8 0 3.4-.5 4.9-1.2M14.2 5.7C18.5 6.7 22 12 22 12s-1.2 2.1-3.2 3.8"></path></svg>
+							</button>
+						</div>
+					</div>
+
+					<button type="submit" class="mf-login-submit">
+						<span>登录</span>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+					</button>
+				</form>
+			</section>
+		</main>
+
+		<footer class="mf-login-bar">
+			<span class="mf-login-credit"><%=pcdata(hostname)%> · Powered by LuCI · 猫点饭</span>
+			<button type="button" id="mf-bg-next" class="mf-bg-btn" title="随机切换背景">
+				<svg class="mf-bg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5"></path></svg>
+				<span>换一张</span>
+			</button>
+		</footer>
+
+		<script>
+			(function() {
+				var root = document.documentElement;
+				var body = document.body;
+				var modeWrap = document.getElementById('mf-login-mode');
+				var password = document.getElementById('luci_password');
+				var passwordToggle = document.getElementById('mf-pwd-toggle');
+				var backgroundButton = document.getElementById('mf-bg-next');
+				var currentMode = 'auto';
+				var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+				try { currentMode = localStorage.getItem('maofan-mode') || 'auto'; } catch (e) {}
+
+				function systemDark() {
+					return !!(darkQuery && darkQuery.matches);
+				}
+				function applyMode(mode) {
+					currentMode = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+					var dark = currentMode === 'dark' || (currentMode === 'auto' && systemDark());
+					root.setAttribute('data-darkmode', String(dark));
+					if (!modeWrap) return;
+					modeWrap.querySelectorAll('[data-mode]').forEach(function(button) {
+						button.classList.toggle('is-active', (button.getAttribute('data-mode') === 'dark') === dark);
+					});
+				}
+				applyMode(currentMode);
+
+				if (modeWrap) modeWrap.addEventListener('click', function(event) {
+					var button = event.target.closest('[data-mode]');
+					if (!button) return;
+					var next = button.getAttribute('data-mode');
+					applyMode(next);
+					try { localStorage.setItem('maofan-mode', next); } catch (e) {}
+				});
+				if (darkQuery) {
+					var onDarkChange = function() {
+						if (currentMode === 'auto') applyMode('auto');
+					};
+					if (darkQuery.addEventListener)
+						darkQuery.addEventListener('change', onDarkChange);
+					else if (darkQuery.addListener)
+						darkQuery.addListener(onDarkChange);
+				}
+
+				if (passwordToggle && password) passwordToggle.addEventListener('click', function() {
+					var show = password.type === 'password';
+					password.type = show ? 'text' : 'password';
+					passwordToggle.classList.toggle('is-shown', show);
+					password.focus();
+				});
+
+				if (backgroundButton) backgroundButton.addEventListener('click', function() {
+					var next = (parseInt(body.getAttribute('data-gradient'), 10) || 0) + 1;
+					body.setAttribute('data-gradient', String(next % 4));
+				});
+				if (password) password.focus();
+			})();
+		</script>
+	</body>
+</html>

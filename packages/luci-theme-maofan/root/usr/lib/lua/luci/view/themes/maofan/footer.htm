@@ -1,0 +1,21 @@
+<%#
+	Closes the Lua-rendered MaoFan shell and loads only the shared theme behavior.
+-%>
+<%
+	local version = require "luci.version"
+-%>
+		</div>
+		<footer>
+			<span>
+				<span class="mf-footer-prefix">Powered by </span><a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer"><%=pcdata(version.luciname or "LuCI")%></a>
+				<span class="mf-footer-sep">/</span>
+				<a class="mf-footer-dist" href="<%=pcdata(version.disturl or "#")%>" target="_blank" rel="noreferrer"><%=pcdata((version.distname or "") .. " " .. (version.distversion or ""))%></a>
+				<span class="mf-footer-sep">/</span>
+				<a class="mf-footer-theme" href="https://github.com/huladabang/luci-theme-maofan/releases" target="_blank" rel="noreferrer">MaoFan 猫点饭主题 1.3.6</a>
+				<span class="mf-footer-lua"> / Lua compatibility mode</span>
+			</span>
+			<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
+		</footer>
+		<script src="<%=media%>/theme.js?v=1.3.6-2"></script>
+	</body>
+</html>

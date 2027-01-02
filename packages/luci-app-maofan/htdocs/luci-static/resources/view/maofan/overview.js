@@ -182,13 +182,18 @@ return view.extend({
 				return configImport(typeof payload === 'string' ? payload : JSON.stringify(payload || {}));
 			},
 			dhcpUrl: resolveMenuUrl(menuTree, ['admin/network/dhcp'], 'admin/network/dhcp'),
-			deviceGatewayUrl: resolveMenuUrl(menuTree, ['admin/network/device-gateway'], 'admin/network/device-gateway'),
+			// Lean firmware names the same views dhcp and packages.
+			deviceGatewayUrl: resolveMenuUrl(menuTree,
+				['admin/network/device-gateway', 'admin/network/dhcp'],
+				'admin/network/dhcp'),
 			urls: {
 				wireless: resolveMenuUrl(menuTree, ['admin/network/wireless'], 'admin/network/wireless'),
 				network: resolveMenuUrl(menuTree, ['admin/network/network'], 'admin/network/network'),
 				firewall: resolveMenuUrl(menuTree, ['admin/network/firewall'], 'admin/network/firewall'),
 				syslog: resolveMenuUrl(menuTree, ['admin/status/logs/syslog', 'admin/status/logs', 'admin/status/syslog'], 'admin/status/syslog'),
-				software: resolveMenuUrl(menuTree, ['admin/system/package-manager', 'admin/system/opkg'], 'admin/system/package-manager')
+				software: resolveMenuUrl(menuTree,
+					['admin/system/package-manager', 'admin/system/opkg', 'admin/system/packages'],
+					'admin/system/package-manager')
 			},
 			upgradeStart: function(opts) {
 				opts = opts || {};

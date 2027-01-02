@@ -1,6 +1,6 @@
 # MaoFan（猫点饭 OpenWrt 主题与家庭网络仪表盘）
 
-专为 **OpenWrt / ImmortalWrt / iStoreOS（23.05 / 24.10 / 25.12+ ucode LuCI）** 打造的现代极简主题与家庭网络仪表盘。  
+专为 **OpenWrt / ImmortalWrt / iStoreOS（23.05 / 24.10 / 25.12+ ucode LuCI）** 打造的现代极简主题与家庭网络仪表盘，并兼容仍在使用 **Lean Lua LuCI Master** 的固件。
 设计目标：**克制、清晰、数据诚实、低闪存写入、全端自适应**，在不修改原有网络、防火墙、无线与加速配置的前提下，为 OpenWrt 带来接近商业旗舰路由器的日常管理体验。
 
 ---
@@ -72,7 +72,10 @@ curl -fsSL https://mao.fan/openwrt/theme/install.sh | sh -s -- --uninstall
 | **OpenWrt / ImmortalWrt 23.05** | `opkg` | 支持 | 需 ucode LuCI（23.05 默认已包含） |
 | **OpenWrt 25.12+ / Main** | `apk` | 兼容支持 | 一键脚本自动启用 `apk` 兼容安装与清单管理 |
 | **iStoreOS（基于 23.05 / 24.10）** | `opkg` | 支持 | 保留 iStore 侧栏入口与原生菜单 |
-| OpenWrt 21.02 / 22.03 / 旧版 Lua LEDE | `opkg` | 不支持 | 仅支持 ucode 模板引擎的现代 LuCI |
+| **Lean Lua LuCI Master（LEAN / LEDE 系衍生固件）** | `opkg` | 支持 | 需要 `luci-lua-runtime`；自动启用 Lua 主题模板、命名空间仪表盘路由与 RPC 桥接 |
+| OpenWrt 21.02 / 22.03 / 早期 Lua CBI | `opkg` | 不支持 | 仅适配 ucode LuCI 与 Lean Lua LuCI Master，不覆盖旧版 CBI 前端 |
+
+> Lean Lua LuCI 下，MaoFan 使用独立的 `admin/maofan/overview` 路由，不覆盖固件自带的主页；主题会自动检测现有菜单并选择正确入口。仅安装主题、未安装 `luci-app-maofan` 时，也会回退到固件原有主页或现有菜单。
 
 > **零额外依赖开箱即用**：整套安装体积不足 0.5 MB。内置约 60 KB 纯 C 静态 `maofan-stun` 工具（全架构零库依赖，摆脱 `ucode-mod-socket` 冲突）；未安装 `nlbwmon` 时自动启用内核 `nf_conntrack_acct` 统计单设备实时速率与今日/近 7 天流量（已安装 `nlbwmon` 时自动优先使用并支持月度统计）。
 

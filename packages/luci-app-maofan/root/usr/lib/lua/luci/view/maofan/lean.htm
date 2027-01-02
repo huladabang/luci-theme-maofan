@@ -1,0 +1,16 @@
+<%#
+	Native Lua LuCI mount point for the existing ucode dashboard bundle.
+-%>
+<%+header%>
+<%
+	local base_url = (controller or "/cgi-bin/luci"):gsub("/+$", "")
+	local rpc_url = url("admin", "maofan", "rpc")
+-%>
+<div id="maofan-view"
+	data-rpc-url="<%=pcdata(rpc_url)%>"
+	data-base-url="<%=pcdata(base_url)%>"
+	data-resource-url="<%=pcdata(resource)%>">
+	<div class="mf-compat-loading" role="status">正在加载 MaoFan 仪表盘…</div>
+</div>
+<script src="<%=resource%>/maofan/lean-compat.js?v=1.3.6-2"></script>
+<%+footer%>

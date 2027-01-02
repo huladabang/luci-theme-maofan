@@ -8,7 +8,8 @@
 		},
 		"write": {
 			"ubus": {
-				"maofan": [ "device_save", "static_ip_save", "settings_save", "upgrade_start", "config_import" ]
+				"maofan": [ "device_save", "static_ip_save", "settings_save", "upgrade_start", "config_import" ],
+				"system": [ "reboot" ]
 			}
 		}
 	},
